@@ -2546,12 +2546,12 @@ function battleLoop(ts){
       const ease=1-Math.pow(1-p,3);
       if(an.hue&&!an._hv&&(an.img&&(an.img.tagName==='CANVAS'||(an.img.complete&&an.img.naturalWidth)))){an._hv=1;try{const mk=im2=>{if(!im2||!im2.width)return null;const c=document.createElement('canvas');c.width=im2.width;c.height=im2.height;const g2=c.getContext('2d');g2.filter='hue-rotate('+an.hue+'deg)';g2.drawImage(im2,0,0);return c;};an._imgV=mk(an.img);an._glowV=mk(an.glow);an._img2V=mk(an.img2);}catch(e){}}
       const imgU=an._imgV||an.img,glowU=an._glowV||an.glow,img2U=an._img2V||an.img2;
-      ctx.save();ctx.globalCompositeOperation='source-over';
+      ctx.save();ctx.globalCompositeOperation='screen';
       const fade=p<0.14?p/0.14:(p>0.78?(1-p)/0.22:1);
       if(imgU&&(imgU.tagName==='CANVAS'||(imgU.complete&&imgU.naturalWidth))){
         const sz=(215+65*an.tier)*(an.small||1)*(an.big||1)*(0.34+0.34*ease);
         ctx.translate(an.x,an.y-10*ease);
-        ctx.globalAlpha=fade*0.92;ctx.rotate(an.dir*ease*0.22);ctx.drawImage(imgU,-sz/2,-sz/2,sz,sz);
+        ctx.globalAlpha=fade*0.9;ctx.rotate(an.dir*ease*0.22);ctx.drawImage(imgU,-sz/2,-sz/2,sz,sz);
         ctx.translate(-an.x,-an.y+10*ease);
         if(Math.random()<0.05)B.effects.push({x:an.x+(Math.random()*150-75),y:an.y+(Math.random()*120-60),life:16,type:Math.random()<0.5?'spark':'boom'});
       }
