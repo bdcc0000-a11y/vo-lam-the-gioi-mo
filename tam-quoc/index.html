@@ -163,6 +163,20 @@ button:not(.node){transition:filter .15s ease,transform .08s ease}
 .node .dot{transition:transform .15s ease}
 @media(hover:hover){.node:hover .dot{transform:scale(1.13)}}
 #toast.gold{border:2px solid #ffd94a;box-shadow:0 0 18px rgba(255,217,74,.5)}
+@media(max-width:640px){
+ #cityMenu{width:min(268px,82vw);max-height:50vh;padding:7px 8px;border-radius:10px}
+ #cityMenu .cmHead b{font-size:14px}
+ #cityMenu .cmHead span{font-size:11px}
+ #cityMenu .cmInfo{font-size:11.5px;margin:3px 0;line-height:1.35}
+ #cityMenu .cmSub{font-size:11.5px;margin:5px 0 2px}
+ #cityMenu .cmBtn{padding:6px 8px;font-size:12.5px;margin:3px 0;border-radius:7px}
+ #cityMenu [data-mtab]{padding:4px 1px!important;font-size:11.5px!important;border-radius:7px!important}
+ #cityMenu [data-bld]{padding:4px 5px!important;font-size:11.5px!important}
+ #cityMenu [data-bld] small:first-of-type{display:none}
+ #cityMenu [data-dev]{padding:3px 6px!important;font-size:11.5px!important}
+ #cityMenu .gchip{min-width:50px;padding:3px 4px;font-size:9.5px}
+ #cityMenu .gchip img{width:34px;height:34px}
+}
 @media(max-width:640px){.node{width:58px}.node .dot{width:27px;height:27px;font-size:13px;border-width:2px}.node .nm{font-size:10px}.node .tr{font-size:9px}#mapWrap{margin:6px 4px}#panel{padding:10px;margin:0 4px 20px}.portrait{width:56px;height:56px}.bside .troops{font-size:23px}}
 @media(max-width:400px){.node{width:52px}.node .dot{width:22px;height:22px;font-size:11px}.node .nm{font-size:9px}.node .tr{font-size:8.5px}}
 
