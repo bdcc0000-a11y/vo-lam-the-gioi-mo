@@ -2757,7 +2757,8 @@ function finishBattle(){
   // ===== fallen generals: captured or truly dead (losing side); retreating survivors may be caught =====
   const winnerSide=atkWin?'atk':'def', loserSide=atkWin?'def':'atk';
   const captured=[],deadForever=[];
-  for(const g of B.genUnits){if(g.dead&&g.side===loserSide){if(Math.random()<0.40)captured.push(g.name);else deadForever.push(g.name);}}
+  const capChance=n=>isLord(n)?0.85:({SR:0.70,S:0.55,R:0.45,N:0.35}[(HMAP[n]&&HMAP[n].tier)||'N']||0.35);
+  for(const g of B.genUnits){if(g.dead&&g.side===loserSide){if(Math.random()<capChance(g.name))captured.push(g.name);else deadForever.push(g.name);}}
   if(B.retreat&&B.retreatSide){for(const g of B.genUnits){if(!g.dead&&g.side===B.retreatSide&&Math.random()<0.20)captured.push(g.name);}}
   const gone=new Set([...captured,...deadForever]);
   if(cityTaken){
