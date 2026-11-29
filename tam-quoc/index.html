@@ -149,6 +149,19 @@ button:not(.node):active{transform:translateY(1px)}
 .fcard{box-shadow:0 4px 14px rgba(0,0,0,.35)}
 @media(hover:hover){.fcard:hover{transform:translateY(-3px)}.mbox button:hover{filter:brightness(1.13)}}
 @media(max-width:640px){#startBanner{height:150px}}
+/* ===== SMOOTH ===== */
+html{scroll-behavior:smooth}
+.modal{animation:fadeIn .18s ease-out}
+@keyframes fadeIn{from{opacity:0}}
+.mbox{animation:popIn .24s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes popIn{from{opacity:0;transform:scale(.95) translateY(10px)}}
+#cityMenu{animation:cmIn .18s ease-out}
+@keyframes cmIn{from{opacity:0;transform:translateY(7px)}}
+button:not(.node){transition:filter .15s ease,transform .08s ease}
+.node{animation:nodeIn .3s ease-out}
+@keyframes nodeIn{from{opacity:0}}
+.node .dot{transition:transform .15s ease}
+@media(hover:hover){.node:hover .dot{transform:scale(1.13)}}
 #toast.gold{border:2px solid #ffd94a;box-shadow:0 0 18px rgba(255,217,74,.5)}
 @media(max-width:640px){.node{width:58px}.node .dot{width:27px;height:27px;font-size:13px;border-width:2px}.node .nm{font-size:10px}.node .tr{font-size:9px}#mapWrap{margin:6px 4px}#panel{padding:10px;margin:0 4px 20px}.portrait{width:56px;height:56px}.bside .troops{font-size:23px}}
 @media(max-width:400px){.node{width:52px}.node .dot{width:22px;height:22px;font-size:11px}.node .nm{font-size:9px}.node .tr{font-size:8.5px}}
@@ -1164,8 +1177,8 @@ function openPrisoners(){
 function devCity(id,key){
   const st=S.regions[id];if(!st||st.owner!==S.player)return;
   if((S.acted[id]&&S.acted[id].dev)||st[key]>=100)return;
-  const off=monthType()!=='noi';
-  const cost=Math.round((60+st[key]*2)*(off?TUNING.offMonthBuildCost:1));
+  if(monthType()!=='noi'){toast('🏯 Phát triển chỉ làm vào tháng Nội chính, ba nhé.');return;}
+  const cost=60+st[key]*2;
   if(S.gold[S.player]<cost){toast('Không đủ vàng (cần '+cost+').');return;}
   S.gold[S.player]-=cost;st[key]=Math.min(100,st[key]+8);(S.acted[id]=S.acted[id]||{}).dev=true;questProg('dev',1);
   save();renderTop();renderPanel();refreshNodes();
@@ -1175,7 +1188,8 @@ function buildCity(id,k){
   st.bld=st.bld||{};const lv=st.bld[k]||0;
   if(lv>=3||(S.acted[id]&&S.acted[id].built))return;
   if(!st.bld[k]&&Object.keys(st.bld).length>=3){toast('Mỗi thành tối đa 3 loại công trình.');return;}
-  let cost=Math.round(BLD_COST[lv+1]*(monthType()!=='noi'?TUNING.offMonthBuildCost:1));let free=false;
+  if(monthType()!=='noi'){toast('🏯 Xây dựng chỉ làm vào tháng Nội chính, ba nhé.');return;}
+  let cost=BLD_COST[lv+1];let free=false;
   if(S.freeBuild&&S.freeBuild[id]){cost=0;free=true;}
   if(S.gold[S.player]<cost){toast('Không đủ vàng (cần '+cost+').');return;}
   if(free)delete S.freeBuild[id];
@@ -1321,13 +1335,14 @@ function openCityMenu(id){
         if(mvMode&&MOVE_SEL.size)h+='<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">'+mvOthers.map(x=>{const ok=hasPath(id,x.id);return '<button data-movedest="'+x.id+'" '+(ok?'':'disabled')+'>'+(ok?'➡️ ':'🚫 ')+x.name+' ('+S.regions[x.id].garrison.length+'/6)</button>';}).join('')+'</div>';
       }
     }else if(effTab==='noi'){
-      if(monthType()!=='noi')h+='<div class="cmInfo">📅 Trái tháng: tuyển quân '+TUNING.offMonthRecruitCost+' vàng &amp; quân ×'+TUNING.offMonthRecruitYield+'; phát triển/xây giá ×'+TUNING.offMonthBuildCost+'. Đúng tháng 🏯 Nội chính: giá gốc, quân đủ 100%.</div>';
-      const devB=(key,icon,label)=>{const v=st[key]||0;const cost=Math.round((60+v*2)*(monthType()!=='noi'?TUNING.offMonthBuildCost:1));return '<div style="display:flex;align-items:center;gap:5px;margin:4px 0"><span style="width:74px;font-size:12.5px;white-space:nowrap">'+icon+' '+label+'</span><b style="width:24px;text-align:right">'+v+'</b><span style="flex:1;height:7px;background:#2a2013;border-radius:4px;overflow:hidden;min-width:36px"><span style="display:block;height:100%;width:'+v+'%;background:#8fbf5a"></span></span><button data-dev="'+key+'" '+((acted.dev||v>=100||S.gold[S.player]<cost)?'disabled':'')+' style="white-space:nowrap">+8 · '+cost+'💰'+(monthType()!=='noi'?' (trái tháng ×'+TUNING.offMonthBuildCost+')':'')+'</button></div>';};
-      h+='<button class="cmBtn" id="cmRecruit" '+((acted.recruit||S.gold[S.player]<(monthType()!=='noi'?TUNING.offMonthRecruitCost:150)||st.troops>=cityCap(st)||(S.noRecruit&&S.noRecruit[id]))?'disabled':'')+'>🪖 Tuyển quân +'+(monthType()!=='noi'?Math.floor(recruitAmt(st)*TUNING.offMonthRecruitYield):recruitAmt(st))+' ('+(monthType()!=='noi'?TUNING.offMonthRecruitCost+' vàng · trái tháng':'150 vàng')+')</button>'
+      const noiOff=monthType()!=='noi';let noiWait=0;if(noiOff){for(let i=1;i<=12-curMonth();i++){if((S.yearPlan||[])[curMonth()-1+i]==='noi'){noiWait=i;break;}}}
+      if(noiOff)h+='<div class="cmInfo">🔒 Tháng này không phải tháng 🏯 Nội chính — tuyển quân, phát triển và xây dựng chỉ mở vào tháng Nội chính'+(noiWait?(' (còn '+noiWait+' tháng nữa)'):' (lịch năm sau sẽ có)')+'.</div>';if(false)h+='<div class="cmInfo">📅 Trái tháng: tuyển quân '+TUNING.offMonthRecruitCost+' vàng &amp; quân ×'+TUNING.offMonthRecruitYield+'; phát triển/xây giá ×'+TUNING.offMonthBuildCost+'. Đúng tháng 🏯 Nội chính: giá gốc, quân đủ 100%.</div>';
+      const devB=(key,icon,label)=>{const v=st[key]||0;const cost=60+v*2;return '<div style="display:flex;align-items:center;gap:5px;margin:4px 0"><span style="width:74px;font-size:12.5px;white-space:nowrap">'+icon+' '+label+'</span><b style="width:24px;text-align:right">'+v+'</b><span style="flex:1;height:7px;background:#2a2013;border-radius:4px;overflow:hidden;min-width:36px"><span style="display:block;height:100%;width:'+v+'%;background:#8fbf5a"></span></span><button data-dev="'+key+'" '+((noiOff||acted.dev||v>=100||S.gold[S.player]<cost)?'disabled':'')+' style="white-space:nowrap">+8 · '+cost+'💰</button></div>';};
+      h+='<button class="cmBtn" id="cmRecruit" '+((noiOff||acted.recruit||S.gold[S.player]<150||st.troops>=cityCap(st)||(S.noRecruit&&S.noRecruit[id]))?'disabled':'')+'>🪖 Tuyển quân +'+recruitAmt(st)+' (150 vàng)'+(noiOff?' · 🔒 chờ tháng Nội chính':'')+'</button>'
         +'<div class="cmInfo">Mỗi tháng: tuyển quân 1 lần, phát triển 1 lần, xây/nâng 1 công trình.</div>'
         +devB('agri','🌾','Nông')+devB('comm','💰','Thương')+devB('pop','👥','Dân')
         +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px">'
-        +Object.keys(BUILDINGS).map(k=>{const bd=BUILDINGS[k];const lv=bldLv(st,k);const cost=lv<3?Math.round(BLD_COST[lv+1]*(monthType()!=='noi'?TUNING.offMonthBuildCost:1)):0;const slots=Object.keys(st.bld||{}).length;const dis=lv>=3||acted.built||S.gold[S.player]<cost||(lv===0&&slots>=3);
+        +Object.keys(BUILDINGS).map(k=>{const bd=BUILDINGS[k];const lv=bldLv(st,k);const cost=lv<3?BLD_COST[lv+1]:0;const slots=Object.keys(st.bld||{}).length;const dis=noiOff||lv>=3||acted.built||S.gold[S.player]<cost||(lv===0&&slots>=3);
           return '<button data-bld="'+k+'" '+(dis?'disabled':'')+' style="text-align:left;padding:5px 7px;font-size:12.5px">'+bd.icon+' <b>'+bd.name+'</b>'+(lv?' · cấp '+lv:'')+'<br><small>'+bd.desc+'</small>'+(lv<3?'<br><small>🏗️ '+(lv?'Nâng':'Xây')+': '+cost+'💰</small>':'<br><small>Đã tối đa</small>')+'</button>';}).join('')
         +'</div>';
     }else if(effTab==='mil'){
@@ -1396,7 +1411,7 @@ function openCityMenu(id){
   m.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>devCity(id,b.dataset.dev));
   m.querySelectorAll('[data-bld]').forEach(b=>b.onclick=()=>buildCity(id,b.dataset.bld));
   m.querySelectorAll('[data-freerec]').forEach(b=>b.onclick=()=>{recruitFree(b.dataset.freerec,id);renderTop();openCityMenu(id);});
-  const rc=$('cmRecruit');if(rc)rc.onclick=()=>{const off=monthType()!=='noi';const price=off?TUNING.offMonthRecruitCost:150;if(S.gold[S.player]<price){toast('Không đủ vàng (cần '+price+').');return;}const amt=Math.min(Math.floor(recruitAmt(st)*(off?TUNING.offMonthRecruitYield:1)),cityCap(st)-st.troops);if(amt<=0)return;S.gold[S.player]-=price;st.troops+=amt;(S.acted[id]=S.acted[id]||{}).recruit=true;log('Tuyển thêm '+amt+' quân ở '+r.name+(off?' (trái tháng: giá '+price+' vàng, quân ×'+TUNING.offMonthRecruitYield+')':'')+'.');tutStep('recruit');ftue('first_recruit');questProg('recruit',1);save();refreshNodes();renderPanel();openCityMenu(id);};
+  const rc=$('cmRecruit');if(rc)rc.onclick=()=>{if(monthType()!=='noi'){toast('🏯 Tuyển quân chỉ làm vào tháng Nội chính, ba nhé.');return;}if(S.gold[S.player]<150){toast('Không đủ vàng (cần 150).');return;}const amt=Math.min(recruitAmt(st),cityCap(st)-st.troops);if(amt<=0)return;S.gold[S.player]-=150;st.troops+=amt;(S.acted[id]=S.acted[id]||{}).recruit=true;log('Tuyển thêm '+amt+' quân ở '+r.name+'.');tutStep('recruit');ftue('first_recruit');questProg('recruit',1);save();refreshNodes();renderPanel();openCityMenu(id);};
   const cw=$('cmWar');if(cw)cw.onclick=()=>startWar(id);
   const cwe=$('cmWarE');if(cwe)cwe.onclick=()=>{const origins=r.nb.filter(n=>S.regions[n].owner===S.player&&canAttackFrom(n));if(origins.length===1){closeCityMenu();askWar(origins[0],id);}else pickWarOrigin(id);};
   $('cmClose').onclick=closeCityMenu;
