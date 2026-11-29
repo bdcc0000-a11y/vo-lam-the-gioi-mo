@@ -37,7 +37,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes cloudDrift{from{transform:translateX(0)}to{transform:translateX(330%)}}
 .node.cap .dot{box-shadow:0 0 0 2px #ffd94a,0 0 14px rgba(255,217,74,.8)}
 .node.cap .nm{color:#ffe9a0}
-#startBanner{height:118px;border-radius:12px;border:2px solid #4a3a24;background:linear-gradient(rgba(10,8,4,.08),rgba(10,8,4,.38)),url('assets/bg/battle-bg.jpg') center 64%/cover no-repeat;margin-bottom:6px}
+#startBanner{height:200px;border-radius:12px;border:2px solid #6a5636;background:linear-gradient(rgba(10,8,4,0),rgba(10,8,4,.34)),url('assets/bg/start-epic.jpg') center 58%/cover no-repeat;margin-bottom:6px;box-shadow:inset 0 0 0 1px rgba(232,199,102,.35),inset 0 -34px 44px rgba(0,0,0,.42),0 8px 26px rgba(0,0,0,.45)}
 #mapWrap svg.links{position:absolute;inset:0;width:100%;height:100%}
 #mapInner{position:relative;width:100%;padding-top:78%;z-index:2}
 .node{position:absolute;transform:translate(-50%,-50%);width:78px;text-align:center;background:none;border:0;z-index:2}
@@ -138,6 +138,17 @@ button:not(.node):active{transform:translateY(1px)}
 @keyframes selPing{0%{box-shadow:0 0 0 0 rgba(255,217,74,.8)}100%{box-shadow:0 0 0 13px rgba(255,217,74,0)}}
 .modal::-webkit-scrollbar,#cityMenu::-webkit-scrollbar{width:8px}
 .modal::-webkit-scrollbar-thumb,#cityMenu::-webkit-scrollbar-thumb{background:#6a5636;border-radius:4px}
+/* ===== PRO POLISH ===== */
+::selection{background:#8a6a2a;color:#fff}
+:focus-visible{outline:2px solid rgba(232,199,102,.75);outline-offset:1px}
+#startScreen h1{background:linear-gradient(180deg,#fff2c4 15%,#e8c766 55%,#a87f2e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+.mbox{background:linear-gradient(rgba(27,22,12,.93),rgba(19,15,8,.96)),url('assets/bg/map-bg.jpg') center/cover}
+#log{line-height:1.55}
+#log .lgM{color:#ffd873;font-weight:700;margin-top:6px;padding-top:5px;border-top:1px dashed rgba(216,178,92,.28)}
+#bTop{background:linear-gradient(180deg,rgba(30,24,12,.92),rgba(16,12,6,.94));border-bottom:2px solid #6a5636;box-shadow:0 3px 12px rgba(0,0,0,.4)}
+.fcard{box-shadow:0 4px 14px rgba(0,0,0,.35)}
+@media(hover:hover){.fcard:hover{transform:translateY(-3px)}.mbox button:hover{filter:brightness(1.13)}}
+@media(max-width:640px){#startBanner{height:150px}}
 #toast.gold{border:2px solid #ffd94a;box-shadow:0 0 18px rgba(255,217,74,.5)}
 @media(max-width:640px){.node{width:58px}.node .dot{width:27px;height:27px;font-size:13px;border-width:2px}.node .nm{font-size:10px}.node .tr{font-size:9px}#mapWrap{margin:6px 4px}#panel{padding:10px;margin:0 4px 20px}.portrait{width:56px;height:56px}.bside .troops{font-size:23px}}
 @media(max-width:400px){.node{width:52px}.node .dot{width:22px;height:22px;font-size:11px}.node .nm{font-size:9px}.node .tr{font-size:8.5px}}
@@ -976,7 +987,7 @@ const $=id=>document.getElementById(id);
 function toastGold(msg,ms){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');t.classList.add('gold');clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.add('hidden');t.classList.remove('gold');},ms||3200);}
 function toast(msg,ms){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),ms||2600);}
 function log(msg){if(!S)return;S.log.unshift('Th.'+curMonth()+'/'+curYear()+': '+msg);S.log=S.log.slice(0,30);renderLog();}
-function renderLog(){$('log').innerHTML=S.log.map(l=>'<div>'+l+'</div>').join('');}
+function renderLog(){$('log').innerHTML=S.log.map(l=>l.indexOf('— Tháng')===0?'<div class="lgM">'+l+'</div>':'<div>'+l+'</div>').join('');}
 const SAVE_VERSION=2;
 function save(){try{localStorage.setItem('huyetma_tq_v1',JSON.stringify(S));}catch(e){}}
 function load(){try{const s=localStorage.getItem('huyetma_tq_v1');return s?JSON.parse(s):null;}catch(e){return null;}}
@@ -2400,7 +2411,7 @@ function battleLoop(ts){
         if(egu&&genDist<52){
           u.cd=30+Math.random()*14;u.atkAnim=6;
           const myPow=u.side==='atk'?atkPow:defPow;
-          const _sgd=u.per*0.091*u.dmgF*(0.6+myPow/90)*dmgCap(stanceMult(u.side).dealt*B.rpsMult[u.side]*(B.order[u.side]==='san'?1.6:1))*((egu.passive&&egu.passive.def)||1)*(egu.shieldT>0?0:1);egu.hp-=_sgd;B.solDmg[u.side]+=_sgd;
+          const _sgd=u.per*0.109*u.dmgF*(0.6+myPow/90)*dmgCap(stanceMult(u.side).dealt*B.rpsMult[u.side]*(B.order[u.side]==='san'?1.6:1))*((egu.passive&&egu.passive.def)||1)*(egu.shieldT>0?0:1);egu.hp-=_sgd;B.solDmg[u.side]+=_sgd;
           egu.flash=6;
           if(egu.hp<=0)killGeneral(egu);
         }else if(best&&bestDist<(u.cls==='giao'?30:24)){
@@ -2414,7 +2425,7 @@ function battleLoop(ts){
           if(u.cls==='ky'&&!u.chargeUsed){chM=2.2+(u.chargeB||0);u.chargeUsed=1;best.x+=u.passDir*22;best.y+=(Math.random()*10-5);best.cd=Math.max(best.cd,14);
             B.effects.push({x:best.x,y:best.y+4,life:14,type:'dust'});B.effects.push({x:best.x,y:best.y-4,life:11,type:'dust'});if(Math.random()<0.6)playSmp('thud2',0.2,1,(best.x/W)*1.3-0.65);
             if(!B.lastGallop||B.t-B.lastGallop>75){B.lastGallop=B.t;playSmp('gallop',0.17,1,(best.x/W)*1.3-0.65);}}
-          let _dmg=u.per*0.221*(0.6+myPow/90)*(0.9+Math.random()*0.3)*u.dmgF*counterMult(u.cls,best.cls)*fd*chM*(u.inFrost>0?0.8:1)
+          let _dmg=u.per*0.265*(0.6+myPow/90)*(0.9+Math.random()*0.3)*u.dmgF*counterMult(u.cls,best.cls)*fd*chM*(u.inFrost>0?0.8:1)
             *dmgCap(stanceMult(u.side).dealt*stanceMult(best.side).taken*B.rpsMult[u.side]);
           if(u.crit&&Math.random()<u.crit){_dmg*=1.6;if(B.effects.length<90)B.effects.push({x:best.x,y:best.y-16,life:9,type:'spark'});}
           _dmg*=(best.defM||1);
