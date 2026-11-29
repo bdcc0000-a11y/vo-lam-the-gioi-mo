@@ -30,9 +30,17 @@ button{font-family:inherit;cursor:pointer}
 #topbar b{color:var(--gold)}
 .tbtn{background:#3a2d1a;color:#f0e6d2;border:1px solid #6a5636;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600}
 .tbtn.gold{background:var(--gold);color:#241a08;border-color:var(--gold)}
-#mapWrap{position:relative;max-width:980px;margin:10px auto;border:2px solid #4a3a24;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#3d4a2a 0%,#2c3a22 45%,#22301f 100%)}
+#mapWrap{position:relative;max-width:980px;margin:10px auto;border:2px solid #4a3a24;border-radius:14px;overflow:hidden;background:linear-gradient(rgba(22,26,13,.40),rgba(22,26,13,.47)),url('assets/bg/map-bg.jpg') center/cover no-repeat,#2c3a22}
+#mapClouds{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+#mapClouds i{position:absolute;left:-48%;width:46%;height:24%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(8,12,5,.22),rgba(8,12,5,0) 70%);filter:blur(7px);animation:cloudDrift 120s linear infinite}
+@keyframes cloudDrift{from{transform:translateX(0)}to{transform:translateX(330%)}}
+#linkSvg line{animation:roadDash 24s linear infinite}
+@keyframes roadDash{to{stroke-dashoffset:-54}}
+.node.cap .dot{box-shadow:0 0 0 2px #ffd94a,0 0 14px rgba(255,217,74,.8)}
+.node.cap .nm{color:#ffe9a0}
+#startBanner{height:118px;border-radius:12px;border:2px solid #4a3a24;background:linear-gradient(rgba(10,8,4,.08),rgba(10,8,4,.38)),url('assets/bg/battle-bg.jpg') center 64%/cover no-repeat;margin-bottom:6px}
 #mapWrap svg.links{position:absolute;inset:0;width:100%;height:100%}
-#mapInner{position:relative;width:100%;padding-top:78%}
+#mapInner{position:relative;width:100%;padding-top:78%;z-index:2}
 .node{position:absolute;transform:translate(-50%,-50%);width:78px;text-align:center;background:none;border:0;z-index:2}
 .node .dot{width:30px;height:30px;margin:0 auto;border-radius:50%;border:3px solid #0e0c08;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .node .nm{font-size:12.5px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;margin-top:1px}
@@ -187,6 +195,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 
 <!-- START -->
 <div id="startScreen">
+  <div id="startBanner"></div>
   <h1>⚔️ HUYẾT MA TAM QUỐC ⚔️</h1>
   <div class="sub" id="startSub">Dàn trận tranh thiên hạ — 262 danh tướng, 80 binh chủng, 32 vùng đất.<br>Vào trận, hai đạo quân ủi nhau như Spectral Force: tướng mạnh, quân đông, sĩ khí cao là đẩy được đối phương tới vỡ trận.</div>
   <div style="display:flex;gap:10px;justify-content:center;margin:10px 0 2px;flex-wrap:wrap">
@@ -220,7 +229,7 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
   <div id="calBar" style="padding:5px 10px;font-size:12.5px;background:#1d1508;border-bottom:1px solid #4a3a14;color:#d8c491"></div>
   <div id="monthHint" style="padding:4px 10px;font-size:12.5px;background:#171008;border-bottom:1px solid #4a3a14;color:#ffe1a8"></div>
   <div id="warBar" class="hidden"><span id="warMsg"></span><button id="warCancel">✖ Hủy</button></div>
-  <div id="mapWrap"><div id="tutBox" class="hidden" style="position:absolute;top:8px;left:8px;z-index:6;max-width:300px;background:rgba(24,17,8,.94);border:1.5px solid #ffd94a;border-radius:10px;padding:7px 10px;font-size:12.5px;color:#f2e4bb;box-shadow:0 4px 18px rgba(0,0,0,.5)"></div><div id="dailyBox" class="hidden" style="position:absolute;top:8px;left:8px;z-index:6;max-width:330px;background:rgba(24,17,8,.94);border:1.5px solid #7ec8ff;border-radius:10px;padding:7px 10px;font-size:12.5px;color:#f2e4bb;box-shadow:0 4px 18px rgba(0,0,0,.5)"></div><div id="nextBox" class="hidden" style="position:absolute;top:8px;left:8px;z-index:6;max-width:330px;background:rgba(24,17,8,.94);border:1.5px solid #ffd94a;border-radius:10px;padding:7px 10px;font-size:12.5px;color:#f2e4bb;box-shadow:0 4px 18px rgba(0,0,0,.5)"></div><svg class="links" id="linkSvg" preserveAspectRatio="none" viewBox="0 0 100 78"></svg><div id="mapInner"></div><div id="cityMenu" class="hidden"></div></div>
+  <div id="mapWrap"><div id="tutBox" class="hidden" style="position:absolute;top:8px;left:8px;z-index:6;max-width:300px;background:rgba(24,17,8,.94);border:1.5px solid #ffd94a;border-radius:10px;padding:7px 10px;font-size:12.5px;color:#f2e4bb;box-shadow:0 4px 18px rgba(0,0,0,.5)"></div><div id="dailyBox" class="hidden" style="position:absolute;top:8px;left:8px;z-index:6;max-width:330px;background:rgba(24,17,8,.94);border:1.5px solid #7ec8ff;border-radius:10px;padding:7px 10px;font-size:12.5px;color:#f2e4bb;box-shadow:0 4px 18px rgba(0,0,0,.5)"></div><div id="nextBox" class="hidden" style="position:absolute;top:8px;left:8px;z-index:6;max-width:330px;background:rgba(24,17,8,.94);border:1.5px solid #ffd94a;border-radius:10px;padding:7px 10px;font-size:12.5px;color:#f2e4bb;box-shadow:0 4px 18px rgba(0,0,0,.5)"></div><svg class="links" id="linkSvg" preserveAspectRatio="none" viewBox="0 0 100 78"></svg><div id="mapClouds"><i style="top:5%"></i><i style="top:37%;animation-duration:165s;animation-delay:-70s"></i><i style="top:69%;animation-duration:140s;animation-delay:-35s"></i></div><div id="mapInner"></div><div id="cityMenu" class="hidden"></div></div>
   <div id="log"></div>
 </div>
 
@@ -1213,7 +1222,7 @@ function refreshNodes(){
     const f=FACTIONS[st.owner];
     const warT=S.warFrom?(RMAP[S.warFrom].nb.includes(r.id)&&st.owner!==S.player):false;
     const warO=S.warTarget?(st.owner===S.player&&r.nb.includes(S.warTarget)):false;
-    b.className='node'+(S.sel===r.id?' sel':'')+((S.sel&&RMAP[S.sel]&&S.regions[S.sel].owner===S.player&&r.nb.includes(S.sel)&&st.owner!==S.player)?' enemyR':'')+(warT?' warT':'')+(warO?' warO':'')+(S.warFrom===r.id?' warFrom':'');
+    b.className='node'+(CAPITALS[st.owner]===r.id?' cap':'')+(S.sel===r.id?' sel':'')+((S.sel&&RMAP[S.sel]&&S.regions[S.sel].owner===S.player&&r.nb.includes(S.sel)&&st.owner!==S.player)?' enemyR':'')+(warT?' warT':'')+(warO?' warO':'')+(S.warFrom===r.id?' warFrom':'');
     $('mapWrap').classList.toggle('warMode',!!(S.warFrom||S.warTarget));
     b.innerHTML='<div class="dot" style="background:'+f.color+'">'+f.icon+'</div><div class="nm">'+r.name+'</div><div class="tr">🪖 '+st.troops+'</div>';
   });
@@ -1618,11 +1627,13 @@ function drawSoldier(ctx,u,t){
   ctx.restore();
 }
 /* ================= BATTLEFIELD (pre-rendered decor) ================= */
+const BATTLE_BG=new Image();BATTLE_BG.src='assets/bg/battle-bg.jpg';
 function buildBattlefield(){
   const cv=$('cv'),W=cv.width,H=cv.height;
   const bg=document.createElement('canvas');bg.width=W;bg.height=H;const x=bg.getContext('2d');
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#678544');g.addColorStop(.5,'#56743a');g.addColorStop(1,'#425c2d');
   x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(BATTLE_BG.complete&&BATTLE_BG.naturalWidth){try{const iw=BATTLE_BG.naturalWidth,ih=BATTLE_BG.naturalHeight,sc=Math.max(W/iw,H/ih),dw=iw*sc,dh=ih*sc;x.save();x.globalAlpha=.46;x.drawImage(BATTLE_BG,(W-dw)/2,(H-dh)/2,dw,dh);x.restore();x.fillStyle='rgba(70,96,44,.22)';x.fillRect(0,0,W,H);}catch(e){}}
   for(let i=0;i<8;i++){x.fillStyle=i%2?'rgba(255,255,220,.035)':'rgba(0,0,0,.035)';x.fillRect(0,H*i/8,W,H/8);}
   let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
   for(let i=0;i<900;i++){x.fillStyle=rnd()>.5?'rgba(0,0,0,.05)':'rgba(255,255,210,.045)';x.fillRect(rnd()*W,rnd()*H,2.4,2.4);}
