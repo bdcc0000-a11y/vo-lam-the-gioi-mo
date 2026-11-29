@@ -125,10 +125,11 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 .tbtn.gold{background:linear-gradient(180deg,#ffe9a0,#e8c766 55%,#c9a13f);box-shadow:0 3px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.55)}
 .tbtn,.acts button,.ftabs button,#warBar button{background:linear-gradient(180deg,#46351d,#33260f);box-shadow:0 2px 6px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,235,190,.13)}
 .tbtn.gold{border-color:#8a6d2f}
-button:active{transform:translateY(1px)}
+button:not(.node):active{transform:translateY(1px)}
 .fcard .lord img{filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
 .fcard:hover{box-shadow:0 12px 28px rgba(0,0,0,.55)}
 #cityMenu{background:linear-gradient(180deg,rgba(44,33,19,.93),rgba(26,18,8,.96)),url('assets/bg/map-bg.jpg') center/cover}
+.node::after{content:'';position:absolute;left:50%;top:15px;width:56px;height:56px;transform:translate(-50%,-50%);border-radius:50%}
 .node.cap .dot{position:relative;overflow:visible}
 .node.cap .dot::before{content:'';position:absolute;left:50%;top:-13px;width:2px;height:13px;background:#d8c58a}
 .node.cap .dot::after{content:'';position:absolute;left:calc(50% + 2px);top:-13px;border:4px solid transparent;border-left:8px solid #ff5347;border-right:0;transform-origin:left center;animation:flagWave 1.7s ease-in-out infinite}
@@ -138,7 +139,7 @@ button:active{transform:translateY(1px)}
 .modal::-webkit-scrollbar,#cityMenu::-webkit-scrollbar{width:8px}
 .modal::-webkit-scrollbar-thumb,#cityMenu::-webkit-scrollbar-thumb{background:#6a5636;border-radius:4px}
 #toast.gold{border:2px solid #ffd94a;box-shadow:0 0 18px rgba(255,217,74,.5)}
-@media(max-width:640px){.node{width:58px}.node .dot{width:24px;height:24px;font-size:12px;border-width:2px}.node .nm{font-size:10px}.node .tr{font-size:9px}#mapWrap{margin:6px 4px}#panel{padding:10px;margin:0 4px 20px}.portrait{width:56px;height:56px}.bside .troops{font-size:23px}}
+@media(max-width:640px){.node{width:58px}.node .dot{width:27px;height:27px;font-size:13px;border-width:2px}.node .nm{font-size:10px}.node .tr{font-size:9px}#mapWrap{margin:6px 4px}#panel{padding:10px;margin:0 4px 20px}.portrait{width:56px;height:56px}.bside .troops{font-size:23px}}
 @media(max-width:400px){.node{width:52px}.node .dot{width:22px;height:22px;font-size:11px}.node .nm{font-size:9px}.node .tr{font-size:8.5px}}
 
 .prepVs{display:flex;flex-direction:column;gap:8px;margin:10px 0}
@@ -1679,6 +1680,16 @@ function buildBattlefield(){
   const bush=(bx,by,r)=>{x.fillStyle='#2f4d24';x.beginPath();x.arc(bx,by,r,0,6.29);x.arc(bx+r*0.8,by+r*0.25,r*0.72,0,6.29);x.arc(bx-r*0.8,by+r*0.3,r*0.66,0,6.29);x.fill();x.fillStyle='rgba(190,230,150,.20)';x.beginPath();x.arc(bx-r*0.3,by-r*0.35,r*0.42,0,6.29);x.fill();};
   for(let i=0;i<9;i++){bush(rnd()*W,H*0.055+rnd()*H*0.03,9+rnd()*10);bush(rnd()*W,H*0.955-rnd()*H*0.03,9+rnd()*10);}
   for(let i=0;i<7;i++){x.fillStyle='rgba(120,120,118,.5)';x.beginPath();x.ellipse(rnd()*W,rnd()<.5?rnd()*H*0.1:H*0.9+rnd()*H*0.08,4+rnd()*6,3+rnd()*3,0,0,6.29);x.fill();}
+  // realistic ground detail: grass tufts, trampled earth, battle debris, real trees, sunlight
+  x.lineWidth=1.2;
+  for(let i=0;i<380;i++){const gx=rnd()*W,gy=rnd()*H;x.strokeStyle=rnd()>.45?'rgba(38,66,28,.5)':'rgba(140,175,95,.4)';x.beginPath();x.moveTo(gx,gy);x.lineTo(gx-2,gy-4-rnd()*4);x.moveTo(gx,gy);x.lineTo(gx+0.5,gy-5-rnd()*4);x.moveTo(gx,gy);x.lineTo(gx+2.4,gy-3.6-rnd()*3);x.stroke();}
+  for(let i=0;i<12;i++){x.fillStyle='rgba(110,86,52,'+(0.05+rnd()*0.05)+')';x.beginPath();x.ellipse(W*0.2+rnd()*W*0.6,H*0.25+rnd()*H*0.5,26+rnd()*54,9+rnd()*15,rnd()*3,0,6.29);x.fill();}
+  for(let i=0;i<26;i++){const dx=rnd()*W,dy=H*0.3+rnd()*H*0.45,a=rnd()*3.14;
+    if(rnd()>.5){x.strokeStyle='rgba(96,74,44,.65)';x.lineWidth=1.6;x.beginPath();x.moveTo(dx,dy);x.lineTo(dx+Math.cos(a)*11,dy+Math.sin(a)*11);x.stroke();x.fillStyle='rgba(150,150,148,.7)';x.beginPath();x.moveTo(dx+Math.cos(a)*11,dy+Math.sin(a)*11);x.lineTo(dx+Math.cos(a)*8-Math.sin(a)*2.4,dy+Math.sin(a)*8+Math.cos(a)*2.4);x.lineTo(dx+Math.cos(a)*8+Math.sin(a)*2.4,dy+Math.sin(a)*8-Math.cos(a)*2.4);x.closePath();x.fill();}
+    else{x.fillStyle='rgba(104,80,50,.55)';x.beginPath();x.arc(dx,dy,3+rnd()*2.6,0,6.29);x.fill();x.fillStyle='rgba(160,160,155,.5)';x.beginPath();x.arc(dx-0.8,dy-0.8,1.3,0,6.29);x.fill();}}
+  const tree=(tx,ty,sc)=>{x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(tx,ty+13*sc,13*sc,3.6*sc,0,0,6.29);x.fill();x.fillStyle='#5d422a';x.fillRect(tx-1.6*sc,ty,3.2*sc,13*sc);x.fillStyle='#2c4c22';x.beginPath();x.arc(tx,ty-6*sc,11*sc,0,6.29);x.arc(tx-8*sc,ty-1*sc,8*sc,0,6.29);x.arc(tx+8*sc,ty-1*sc,8.4*sc,0,6.29);x.fill();x.fillStyle='rgba(170,220,130,.20)';x.beginPath();x.arc(tx-4*sc,ty-10*sc,5*sc,0,6.29);x.fill();};
+  tree(W*0.16,H*0.035,1.15);tree(W*0.36,H*0.02,0.9);tree(W*0.66,H*0.04,1.05);tree(W*0.84,H*0.025,0.85);tree(W*0.24,H*0.965,1.0);tree(W*0.55,H*0.975,1.2);tree(W*0.76,H*0.96,0.9);
+  const lg=x.createLinearGradient(0,0,W,H);lg.addColorStop(0,'rgba(255,232,170,.08)');lg.addColorStop(0.55,'rgba(255,232,170,0)');x.fillStyle=lg;x.fillRect(0,0,W,H);
   const vg=x.createRadialGradient(W/2,H/2,H*0.42,W/2,H/2,W*0.72);
   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.30)');
   x.fillStyle=vg;x.fillRect(0,0,W,H);
@@ -2211,6 +2222,8 @@ function battleLoop(ts){
   B.t+=dt;
   if(B.phase==='fight'&&!B.challengeDone&&B.t>80&&!B.over&&!(B.duel&&!B.duel.done)&&!(B.debate&&!B.debate.done))maybeChallenge();
   if(B.bg&&B.bg.width===W&&B.bg.height===H)ctx.drawImage(B.bg,0,0);else{ctx.fillStyle='#56743a';ctx.fillRect(0,0,W,H);}
+  if(!B.smokes){B.smokes=[];for(let i=0;i<8;i++)B.smokes.push({cx:i%2?W*0.955:W*0.045,ph:i*0.37});}
+  for(const sm of B.smokes){const pr=((B.t*0.006+sm.ph)%1);ctx.fillStyle='rgba(228,222,205,'+(0.12*(1-pr)).toFixed(3)+')';ctx.beginPath();ctx.arc(sm.cx+Math.sin(B.t*0.01+sm.ph*9)*5+pr*16,H*0.20-pr*H*0.14,3+pr*13,0,6.29);ctx.fill();}
   if(!B.motes){B.motes=[];for(let i=0;i<26;i++)B.motes.push({x:Math.random()*W,y:Math.random()*H,s:.6+Math.random()*1.5,ph:Math.random()*6.28,sp:.10+Math.random()*.25});}
   ctx.fillStyle='rgba(255,240,190,.10)';for(const m of B.motes){m.x+=m.sp+Math.sin(B.t*0.02+m.ph)*.18;m.y-=0.05+0.05*Math.sin(B.t*0.013+m.ph);if(m.x>W+4){m.x=-4;m.y=Math.random()*H;}if(m.y<-4)m.y=H+4;ctx.beginPath();ctx.arc(m.x,m.y,m.s,0,6.29);ctx.fill();}
   drawFlags(ctx,B.t*16);
