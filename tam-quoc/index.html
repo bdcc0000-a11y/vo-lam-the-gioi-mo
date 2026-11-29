@@ -891,12 +891,14 @@ HEROES.forEach(h=>{
     return pool[nameHash(h.name+'#'+tier)%pool.length];
   });
 });
-const UP_COST=[0,150,300,550,900];
+const UP_COST=[0,300,600,1100,1800];
+const TROOP_CAP={N:1,R:2,S:3,SR:4}; // trần bậc lính theo hạng tướng: bậc lính 0..4 = hạng N/N/R/S/SR — chỉ tướng SR mới lĩnh được lính SR
+function maxTroopStep(h){return h?(TROOP_CAP[h.tier]!=null?TROOP_CAP[h.tier]:4):4;}
 const CLS_BASE={giao:[7,6],kiem:[8,5],giap:[6,10],ky:[9,5]};
 function troopPowIdx(cls,atk,def,tier){const tb=(tier||1)-1;const b=CLS_BASE[cls]||[7,6];const cur=(0.55+atk/9)*(1+0.08*tb)*(0.65+def/11)*(1+0.10*tb);const base=(0.55+b[0]/9)*(0.65+b[1]/11);return Math.round(cur/base*10)/10;}
 function effTroop(name,fac){
   const lad=GEN_LADDER[name];if(!lad)return troopOf(name);
-  const _h=HMAP[name];const step=Math.min(4,(S&&S.genTroop&&S.genTroop[name]!=null)?S.genTroop[name]:(_h&&_h.tier==='SR'?2:_h&&_h.tier==='S'?1:0));
+  const _h=HMAP[name];const step=Math.min(maxTroopStep(_h),(S&&S.genTroop&&S.genTroop[name]!=null)?S.genTroop[name]:(_h&&_h.tier==='SR'?2:_h&&_h.tier==='S'?1:0));
   const t=lad[step];const tb=t.tier-1;
   return {name:t.name,cls:t.cls,clsLabel:t.clsLabel,tier:t.tier,rank:t.rank,img:t.img,step,passive:t.passive,
     atk:Math.round(t.atk*(1+0.22*tb)*10)/10,def:Math.round(t.def*(1+0.25*tb)*10)/10,spd:Math.round(t.spd*(1+0.06*tb)*10)/10};
@@ -905,7 +907,8 @@ function upgradeGen(name){
   if(!S||!HMAP[name])return false;
   if(monthType()!=='noi'){gateToast();return false;}
   const step=effTroop(name,S.player).step;
-  if(step>=4)return false;
+  const cap=maxTroopStep(HMAP[name]);
+  if(step>=cap){toast('🪖 '+name+' là tướng hạng '+HMAP[name].tier+' — chỉ lĩnh được lính tới hạng '+GEN_LADDER[name][cap].rank+' (bậc '+(cap+1)+'/5) là tối đa.');return false;}
   let cost=UP_COST[step+1];
   if((S.freeUpgrades||0)>0){S.freeUpgrades--;cost=0;log('🎁 '+name+' dùng 1 lượt nâng binh kỹ miễn phí (thưởng nhiệm vụ mở đầu).');}
   const _td=((S.techDiscountF&&S.techDiscountF[S.player])||S.techDiscount||0);if(_td){cost=Math.round(cost*(1-_td));if(S.techDiscountF)S.techDiscountF[S.player]=0;S.techDiscount=0;}
@@ -923,8 +926,8 @@ function aiTechStep(f){
   const mine=HEROES.filter(h=>h.faction===f&&REGIONS.some(r=>S.regions[r.id].owner===f&&S.regions[r.id].garrison.includes(h.name)));
   if(!mine.length)return;
   const h=mine[Math.floor(Math.random()*mine.length)];
-  const cur=S.genTroop[h.name]||0;
-  if(cur<cap&&Math.random()<0.5)S.genTroop[h.name]=cur+1;
+  const cur=effTroop(h.name,f).step;
+  if(cur<Math.min(cap,maxTroopStep(h))&&Math.random()<0.5)S.genTroop[h.name]=cur+1;
 }
 function counterMult(myCls,foeCls){if(!myCls||!foeCls)return 1;if(COUNTER[myCls]===foeCls)return 1.18;if(COUNTER[foeCls]===myCls)return 0.88;return 1;}
 const FORMS={
@@ -3100,9 +3103,9 @@ function showHeroDetail(name){questProg('viewhero',1);
     +'✦ <b>Talent ('+TALENT_DOM[h.talentDom]+') — '+(td?td.icon+' ':'')+'<span data-talent="'+h.talent+'" style="text-decoration:underline dotted;cursor:pointer">'+h.talent+'</span></b>: '+(td?td.desc:'')+' · hồi chiêu '+(td?td.cd:0)+' tháng · tỷ lệ thành công '+(td?Math.round((td.rate||0.8)*100):0)+'%<br>'
 
     +((homes.length&&S.regions[homes[0].id].owner===S.player)?'<div style="margin-top:6px"><button id="hdMove" class="tbtn">➡️ Điều tướng sang thành khác</button><div id="moveTargets" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"></div></div>':'')
-    +'🪖 <b>Cây binh kỹ riêng</b> ('+CLS_NAME[h.cls]+' binh) — đang ở bậc '+(((S&&S.genTroop&&S.genTroop[name])||0)+1)+'/5:<br>'
-    +GEN_LADDER[name].map((t,i)=>{const st=(S&&S.genTroop&&S.genTroop[name])||0;return '<span style="display:inline-flex;align-items:center;gap:2px;padding:2px 5px;border-radius:6px;margin:2px 0;'+(i===st?'background:#3a2f14;outline:1.5px solid #ffd94a':'opacity:.55')+'"><img src="'+t.img+'" style="width:24px;height:24px;object-fit:contain"><small>'+t.name+'</small><span class="tier t'+t.rank+'">'+t.rank+'</span></span>'+(i<4?' › ':'');}).join('')
-    +'<br>🏯 <b>Đang trấn giữ</b>: '+(homes.length?homes.map(r=>r.name).join(', '):'chưa đóng ở thành nào')+'</div>';
+    +'🪖 <b>Cây binh kỹ riêng</b> ('+CLS_NAME[h.cls]+' binh) — đang ở bậc '+(effTroop(name).step+1)+'/5:<br>'
+    +GEN_LADDER[name].map((t,i)=>{const st=effTroop(name).step;return '<span style="display:inline-flex;align-items:center;gap:2px;padding:2px 5px;border-radius:6px;margin:2px 0;'+(i===st?'background:#3a2f14;outline:1.5px solid #ffd94a':'opacity:.55')+'"><img src="'+t.img+'" style="width:24px;height:24px;object-fit:contain"><small>'+t.name+'</small><span class="tier t'+t.rank+'">'+t.rank+'</span></span>'+(i<4?' › ':'');}).join('')
+    +(maxTroopStep(h)<4?'<br><small style="color:#c9a44a">🔒 Tướng hạng '+h.tier+' chỉ nâng lính tới hạng '+GEN_LADDER[name][maxTroopStep(h)].rank+' (bậc '+(maxTroopStep(h)+1)+'/5) — chỉ tướng SR mới lĩnh được lính SR.</small>':'')+'<br>🏯 <b>Đang trấn giữ</b>: '+(homes.length?homes.map(r=>r.name).join(', '):'chưa đóng ở thành nào')+'</div>';
   $('heroDetail').classList.remove('hidden');
   const hu=$('hdUp');if(hu)hu.onclick=()=>{if(upgradeGen(name)){showHeroDetail(name);renderPanel();}};
   const hm=$('hdMove');if(hm)hm.onclick=()=>{const box=$('moveTargets');if(!box)return;const fromId=homes[0].id;
@@ -3141,14 +3144,14 @@ function renderTech(){
   const ord={SR:0,S:1,R:2,N:3};
   mine.sort((a,b)=>ord[HMAP[a.n].tier]-ord[HMAP[b.n].tier]||a.n.localeCompare(b.n));
   $('techGrid').innerHTML=mine.map(({n,city})=>{
-    const h=HMAP[n];const step=(S.genTroop&&S.genTroop[n])||0;const cur=effTroop(n);const lad=GEN_LADDER[n];
-    const nxt=step<4?lad[step+1]:null;
-    const cost=step<4?Math.round(UP_COST[step+1]*(1-(((S.techDiscountF&&S.techDiscountF[S.player])||S.techDiscount||0)))):0;
+    const h=HMAP[n];const cur=effTroop(n);const step=cur.step;const lad=GEN_LADDER[n];
+    const nxt=step<maxTroopStep(h)?lad[step+1]:null;
+    const cost=step<maxTroopStep(h)?Math.round(UP_COST[step+1]*(1-(((S.techDiscountF&&S.techDiscountF[S.player])||S.techDiscount||0)))):0;
     return '<div style="display:flex;gap:10px;align-items:center;background:#171208;border:1px solid #54432a;border-radius:12px;padding:8px 10px">'
       +'<img src="'+h.img+'" style="width:46px;height:46px;object-fit:contain">'
       +'<div style="flex:1;min-width:0"><span class="tier t'+h.tier+'">'+h.tier+'</span> <b>'+n+'</b> <small style="color:#9a8a6a">· '+city+' · '+CLS_NAME[h.cls]+' binh</small><br>'
       +'<span style="display:inline-flex;gap:3px;align-items:center;flex-wrap:wrap">'+lad.map((t,i)=>'<span style="display:inline-flex;align-items:center;gap:2px;padding:2px 5px;border-radius:6px;'+(i===step?'background:#3a2f14;outline:1.5px solid #ffd94a':'opacity:.55')+'"><img src="'+t.img+'" style="width:22px;height:22px;object-fit:contain"><small>'+t.name+'</small><span class="tier t'+t.rank+'">'+t.rank+'</span></span>'+(i<4?'<span style="color:#9a8a6a">›</span>':'')).join('')+'</span><br><small style="color:#8fd0ff">✦ Nội tại lính ('+cur.name+'): '+(cur.passive?'<b>'+cur.passive.name+'</b> — '+cur.passive.desc:'—')+'</small></div>'
-      +(nxt?'<button class="tbtn gold" data-up="'+n+'" '+(S.gold[S.player]<cost?'disabled':'')+'>⬆ '+cost+' vàng</button>':'<span style="color:#ffd94a;font-weight:800">MAX</span>')
+      +(nxt?'<button class="tbtn gold" data-up="'+n+'" '+(S.gold[S.player]<cost?'disabled':'')+'>⬆ '+cost+' vàng</button>':'<span style="color:#ffd94a;font-weight:800">'+(step<4?'MAX · trần hạng '+h.tier:'MAX')+'</span>')
       +'</div>';
   }).join('')||'<div class="info">Chưa có tướng nào đóng quân ở thành của ta.</div>';
   $('techGrid').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{if(upgradeGen(b.dataset.up)){renderTech();renderPanel();}});
