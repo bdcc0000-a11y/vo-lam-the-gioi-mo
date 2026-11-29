@@ -867,6 +867,7 @@ function aiFreeRecruit(f){
       if(st.garrison.length<6&&((S.cmd||{})[r.id]||0)>=cost&&Math.random()<(S.difficulty==='bavuong'?0.5:0.3)){_frN++;S.cmd[r.id]-=cost;st.garrison.push(n);S.freePool=S.freePool.filter(x=>x!==n);S.freeVisits[r.id]=S.freeVisits[r.id].filter(x=>x!==n);
         if(h.tier==='SR'||h.tier==='S')log('🎲 '+FACTIONS[f].name+' chiêu mộ được tướng tự do '+n+' (hạng '+h.tier+') tại '+r.name+'!');if(S.wishlist&&S.wishlist.includes(n))log('★ '+FACTIONS[f].name+' đã chiêu mộ '+n+' — mục tiêu ba đã ghim! Cố chiêu mộ ở ván khác nhé.');if(S.difficulty==='bavuong'&&_frN>=2)return;}}}
 }
+function recoverGenerals(){if(!S||!S.genHp)return;if(!S.genHpT)S.genHpT={};for(const n in S.genHp){const t=S.genHpT[n]||0;const rate=[0.10,0.15,0.20][Math.min(t,2)];const nf=S.genHp[n]+rate;if(nf>=0.999){delete S.genHp[n];delete S.genHpT[n];const hm=heroHome(n);if(hm&&S.regions[hm].owner===S.player)log('💪 '+n+' đã hồi phục hoàn toàn, sẵn sàng ra trận!');}else{S.genHp[n]=+nf.toFixed(3);S.genHpT[n]=t+1;}}}
 function processTurnFlags(){
   const dec=(obj)=>{if(!obj)return;Object.keys(obj).forEach(k=>{obj[k]--;if(obj[k]<=0)delete obj[k];});};
   dec(S.talentCd);dec(S.truce);dec(S.blocked);dec(S.noRecruit);
@@ -875,7 +876,7 @@ function processTurnFlags(){
    if(heg&&hn>=TUNING.hegemonCities){if(!S._hegLogged){S._hegLogged=1;log('🌟 Thiên hạ đại thế: '+FACTIONS[heg].name+' đã thành bá chủ ('+hn+'/32 thành) — quân các phe còn lại bắt đầu ly tán!');}
      for(const r of REGIONS){const st=S.regions[r.id];if(st.owner!==heg&&st.troops>60)st.troops=Math.max(60,Math.floor(st.troops*(1-TUNING.hegemonDesert)));}}}
   S.talentCount={};
-  processPrisoners();
+  processPrisoners();recoverGenerals();
   if(S.talentCd)Object.keys(S.talentCd).forEach(n=>{const home=REGIONS.find(r=>S.regions[r.id].garrison.includes(n));if(home){const lv=bldLv(S.regions[home.id],'hoc');if(lv>0){S.talentCd[n]-=lv;if(S.talentCd[n]<=0)delete S.talentCd[n];}}});
   if(S.defBonus)Object.keys(S.defBonus).forEach(k=>{S.defBonus[k].turns--;if(S.defBonus[k].turns<=0)delete S.defBonus[k];});
   if(S.defPenalty)Object.keys(S.defPenalty).forEach(k=>{S.defPenalty[k].turns--;if(S.defPenalty[k].turns<=0)delete S.defPenalty[k];});
@@ -1300,7 +1301,7 @@ function monthHint(){
 /* ================= MAP / UI ================= */
 function showGame(){
   if(S&&!S.tutorial)S.tutorial={step:3,done:true};if(S&&!S.wishlist)S.wishlist=[];if(S&&S.freeUpgrades===undefined)S.freeUpgrades=0;
-  if(S&&(!S.album||!S.album.length))S.album=REGIONS.filter(r=>S.regions[r.id]&&S.regions[r.id].owner===S.player).flatMap(r=>S.regions[r.id].garrison.slice());if(S&&!S._albumSeeded)S._albumSeeded=1;if(S&&S.pityFree===undefined)S.pityFree=0;if(S&&S.streak===undefined)S.streak=0;if(S&&!S.chronicle)S.chronicle=[];if(S&&S.daily===undefined)S.daily=null;if(S&&!S.eventsDone)S.eventsDone={};if(S&&!S.difficulty)S.difficulty='normal';if(S&&!S.lords)S.lords=Object.assign({},S.scenario==='dongtrac'?LORDS_DT:LORDS_CLASSIC);if(S&&!S.lordSet){S.lordSet={};if(S.lords)Object.values(S.lords).forEach(n=>S.lordSet[n]=1);}if(S&&S.rebelFacs)for(const k in S.rebelFacs){FACTIONS[k]={name:S.rebelFacs[k].name,color:S.rebelFacs[k].color,icon:S.rebelFacs[k].icon};CAPITALS[k]=S.rebelFacs[k].capital;}if(S)S.ver=SAVE_VERSION;
+  if(S&&(!S.album||!S.album.length))S.album=REGIONS.filter(r=>S.regions[r.id]&&S.regions[r.id].owner===S.player).flatMap(r=>S.regions[r.id].garrison.slice());if(S&&!S._albumSeeded)S._albumSeeded=1;if(S&&S.pityFree===undefined)S.pityFree=0;if(S&&S.streak===undefined)S.streak=0;if(S&&!S.chronicle)S.chronicle=[];if(S&&S.daily===undefined)S.daily=null;if(S&&!S.eventsDone)S.eventsDone={};if(S&&!S.difficulty)S.difficulty='normal';if(S&&!S.lords)S.lords=Object.assign({},S.scenario==='dongtrac'?LORDS_DT:LORDS_CLASSIC);if(S&&!S.genHp)S.genHp={};if(S&&!S.genHpT)S.genHpT={};if(S&&!S.lordSet){S.lordSet={};if(S.lords)Object.values(S.lords).forEach(n=>S.lordSet[n]=1);}if(S&&S.rebelFacs)for(const k in S.rebelFacs){FACTIONS[k]={name:S.rebelFacs[k].name,color:S.rebelFacs[k].color,icon:S.rebelFacs[k].icon};CAPITALS[k]=S.rebelFacs[k].capital;}if(S)S.ver=SAVE_VERSION;
   if(S&&!S.freePool)S.freePool=FREE_NAMES().filter(n=>!REGIONS.some(r=>S.regions[r.id]&&S.regions[r.id].garrison.includes(n)));
   if(S&&!S.freeVisits)S.freeVisits={};if(S&&!S.cmd)S.cmd={};
   $('startScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');
@@ -1343,7 +1344,7 @@ function renderTop(){
 }
 function garrisonHTML(st){
   if(!st.garrison.length)return '<span style="color:#9a8a6a">Không có tướng trấn giữ</span>';
-  return st.garrison.map(n=>{const h=HMAP[n];const t=effTroop(n,st.owner);return '<span class="gchip" data-hero="'+n+'" style="cursor:pointer"><img src="'+h.img+'" alt=""><span><b><span class="tier t'+h.tier+'">'+h.tier+'</span> '+n+'</b><br><small style="color:#c9b98f">Võ '+h.vo+' · Trí '+h.tri+' · Chỉ '+h.chi+(t?'<br>Quân: '+t.name+' ('+t.clsLabel+', hạng '+t.rank+')':'')+'</small></span></span>';}).join('');
+  return st.garrison.map(n=>{const h=HMAP[n];const t=effTroop(n,st.owner);return '<span class="gchip" data-hero="'+n+'" style="cursor:pointer"><img src="'+h.img+'" alt=""><span><b><span class="tier t'+h.tier+'">'+h.tier+'</span> '+n+'</b><br><small style="color:#c9b98f">Võ '+h.vo+' · Trí '+h.tri+' · Chỉ '+h.chi+(t?'<br>Quân: '+t.name+' ('+t.clsLabel+', hạng '+t.rank+')':'')+((typeof S!=='undefined'&&S&&S.genHp&&S.genHp[n]!=null&&S.genHp[n]<0.999)?'<br>🩹 Máu còn '+Math.round(S.genHp[n]*100)+'% — đang dưỡng thương':'')+'</small></span></span>';}).join('');
 }
 (function(){const m=document.getElementById('cityMenu');if(!m)return;let ly=null;
   m.addEventListener('touchstart',e=>{ly=e.touches[0].clientY;},{passive:true});
@@ -1931,7 +1932,7 @@ function spawnGenerals(){
       const range=h.role==='Mưu sĩ'?168:(isBow?150:(tr&&tr.cls==='giao'?52:38));
       B.genUnits.push({side,name:n,img:h.img,vo:h.vo,role:h.role,lead:i===0,dead:false,fleeing:false,dmgDealt:0,skillUsed:false,castEvery:castEveryFor(h),hitCount:0,silenceT:0,
         range,projType:h.role==='Mưu sĩ'?'magic':(isBow?'arrow':null),skillCd:0,face:side==='atk'?1:-1,tier:h.tier,skill:h.skill,passive:h.passive,talent:h.talent,talentCd:0,shieldT:0,dmgBuffT:0,dmgBuffMult:1,slowT:0,
-        x:side==='atk'?W*0.075:W*0.925,y:H*(0.34+0.20*i),hx:side==='atk'?W*0.075:W*0.925,hy:H*(0.34+0.20*i),hp,maxHp:hp,cd:20+i*9,flash:0,ph:Math.random()*6.28});
+        x:side==='atk'?W*0.075:W*0.925,y:H*(0.34+0.20*i),hx:side==='atk'?W*0.075:W*0.925,hy:H*(0.34+0.20*i),hp:Math.max(1,Math.round(hp*((typeof S!=='undefined'&&S&&S.genHp&&S.genHp[n]!=null)?S.genHp[n]:1))),maxHp:hp,cd:20+i*9,flash:0,ph:Math.random()*6.28});
     });
   };
   mk(B.atkGens,'atk');mk(B.defGens,'def');
@@ -2861,6 +2862,8 @@ function finishBattle(){
   if(S.monthStats&&S.monthStats.turn===S.turn){S.monthStats.battles++;if(playerWon)S.monthStats.wins++;}
   if(playerWon){questProg('win',1);if(cityTaken)questProg('capture',1);}
   if(playerWon)tutStep('win');ftue('first_battle_end');
+  if(!S.genHp)S.genHp={};if(!S.genHpT)S.genHpT={};
+  B.genUnits.forEach(g=>{if(gone.has(g.name)){delete S.genHp[g.name];delete S.genHpT[g.name];return;}const f=g.dead?0.3:Math.max(0.05,Math.min(1,g.hp/Math.max(1,g.maxHp)));if(f>=0.999){delete S.genHp[g.name];delete S.genHpT[g.name];}else{S.genHp[g.name]=+f.toFixed(3);S.genHpT[g.name]=0;}});
   B=null;S.pick=null;S.pickFor=null;save();refreshNodes();renderPanel();checkEnd();
 }
 function retreatGenerals(names,fac,fromId){
@@ -3314,6 +3317,7 @@ function showHeroDetail(name){questProg('viewhero',1);
     +'🛡️ <b>Bị động — '+h.passive.name+'</b>: '+h.passive.desc+'<br>'
     +'✦ <b>Talent ('+TALENT_DOM[h.talentDom]+') — '+(td?td.icon+' ':'')+'<span data-talent="'+h.talent+'" style="text-decoration:underline dotted;cursor:pointer">'+h.talent+'</span></b>: '+(td?td.desc:'')+' · hồi chiêu '+(td?td.cd:0)+' tháng · tỷ lệ thành công '+(td?Math.round((td.rate||0.8)*100):0)+'%<br>'
     +(lordFacOf(name)?('👑 <b>Chủ thế lực '+FACTIONS[lordFacOf(name)].name+'</b> — không thể bị chiêu mộ; nếu bị bắt hay tử trận, ngôi ưu tiên truyền cho người cùng họ; tướng mạnh khác họ bị lép vế có thể làm phản bỏ đi hoặc chiếm thành tự xưng vương.<br>'):'')
+    +((typeof S!=='undefined'&&S&&S.genHp&&S.genHp[name]!=null&&S.genHp[name]<0.999)?('🩹 <b>Đang dưỡng thương — máu còn '+Math.round(S.genHp[name]*100)+'%</b>, tháng này hồi +'+[10,15,20][Math.min((S.genHpT&&S.genHpT[name])||0,2)]+'% (nhịp hồi: tháng đầu 10%, tháng tiếp 15%, từ tháng thứ ba 20%).<br>'):'')
     +(BOND_OF[name]?('💞 <b>Duyên phận — '+BOND_OF[name].mate+'</b>: cùng ra trận, khi cả hai cùng đủ đòn sẽ tung chiêu chung <b>'+BOND_OF[name].name+'</b> mạnh gấp 2,5 lần chiêu thường.<br>'):'')
 
     +((homes.length&&S.regions[homes[0].id].owner===S.player)?'<div style="margin-top:6px"><button id="hdMove" class="tbtn">➡️ Điều tướng sang thành khác</button><div id="moveTargets" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"></div></div>':'')
