@@ -192,6 +192,9 @@ button:not(.node){transition:filter .15s ease,transform .08s ease}
 #cutin .cs{font-size:25px;font-weight:900;color:#ffd94a;text-shadow:0 2px 10px rgba(255,150,0,.5)}
 #stanceBtn1,#stanceBtn2{background:#3a2d1a;color:#f0e6d2;border:2px solid #6a5636;padding:11px 13px;border-radius:10px;font-weight:700;cursor:pointer}
 #stanceBtn1.on,#stanceBtn2.on{border-color:#ffd94a;background:rgba(255,217,74,.16);color:#ffd94a}
+#stanceBtn1,#stanceBtn2,#ordBtn1,#ordBtn2,#ordBtn3{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#holdTip{position:absolute;left:50%;bottom:132px;transform:translateX(-50%) translateY(8px);width:max-content;max-width:92vw;background:rgba(20,14,6,.96);border:1.5px solid #ffd94a;border-radius:12px;color:#f2e4bb;font-size:13px;line-height:1.55;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:80;text-align:left}
+#holdTip.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .gchip{display:flex;flex-direction:column;align-items:center;gap:1px;background:#2c2113;border:2px solid #6a5636;border-radius:10px;padding:4px 5px;cursor:pointer;color:#e8dfc8;font-size:10px;min-width:58px}
 .gchip img{width:32px;height:32px;object-fit:contain}
 .gchip.off{opacity:.45}
@@ -2298,6 +2301,20 @@ $('ordBtn1').onclick=()=>setOrder(B.playerSide,'tongcong');
 $('ordBtn2').onclick=()=>setOrder(B.playerSide,'cothu');
 $('ordBtn3').onclick=()=>setOrder(B.playerSide,'san');
 $('stanceBtn2').onclick=()=>setStance('def');
+// Giữ yên nút lệnh/thế trận: hiện thẻ chi tiết scale cho người chơi (giữ = xem, chạm nhanh = kích hoạt)
+const HOLD_INFO={
+ stanceBtn1:'⚔️ <b>Đột Phá</b> — thế trận<br>Dame gây ra <b style="color:#8dff7a">+25%</b> · Dame nhận vào <b style="color:#ff9a8a">+15%</b> · Nạp nhịp ra chiêu <b style="color:#8dff7a">+60%</b><br><small style="color:#c9b98f">Đánh nhanh dồn dập, hợp khi đang hơn quân. Bấm lại lần nữa để về thế thường.</small>',
+ stanceBtn2:'🛡️ <b>Phòng Thủ</b> — thế trận<br>Dame nhận vào <b style="color:#8dff7a">−32%</b> · Dame gây ra <b style="color:#ff9a8a">−10%</b> · Nạp nhịp ra chiêu <b style="color:#ff9a8a">−30%</b><br><small style="color:#c9b98f">Chịu đòn cực tốt, hợp khi thủ thành hoặc đang thua quân số. Bấm lại lần nữa để về thế thường.</small>',
+ ordBtn1:'🔥 <b>Tổng công</b> — lệnh, hiệu lực ~20 giây<br>Dame gây ra <b style="color:#8dff7a">+15%</b> · Dame nhận vào <b style="color:#ff9a8a">+10%</b><br><small style="color:#c9b98f">Hồi chiêu 35 giây — thực tế mỗi trận bấm được 1 lần, để dành lúc hai quân đã giáp nhau.</small>',
+ ordBtn2:'🧱 <b>Cố thủ</b> — lệnh, hiệu lực ~20 giây<br>Dame nhận vào <b style="color:#8dff7a">−25%</b> · Dame gây ra <b style="color:#ff9a8a">−8%</b><br><small style="color:#c9b98f">Hồi chiêu 35 giây — giữ quân, kéo dài trận khi đang bất lợi.</small>',
+ ordBtn3:'🎯 <b>Săn tướng</b> — lệnh, hiệu lực ~20 giây<br>Lính đánh tướng địch <b style="color:#8dff7a">×1,6 dame</b> · Tướng ta chủ động áp sát tướng địch<br><small style="color:#c9b98f">Hồi chiêu 35 giây — dùng khi tướng địch quá mạnh, cần hạ tướng trước.</small>'};
+function showHoldTip(html){let t=$('holdTip');if(!t){t=document.createElement('div');t.id='holdTip';$('battleScreen').appendChild(t);}t.innerHTML=html;t.classList.add('show');clearTimeout(window._htT);window._htT=setTimeout(()=>{t.classList.remove('show');},4000);}
+['stanceBtn1','stanceBtn2','ordBtn1','ordBtn2','ordBtn3'].forEach(id=>{const el=$(id);if(!el)return;let tm=null,held=false;
+ el.addEventListener('pointerdown',()=>{held=false;if(tm)clearTimeout(tm);tm=setTimeout(()=>{held=true;showHoldTip(HOLD_INFO[id]);if(navigator.vibrate)navigator.vibrate(15);},450);});
+ const cancel=()=>{if(tm)clearTimeout(tm);tm=null;};
+ el.addEventListener('pointerup',cancel);el.addEventListener('pointerleave',cancel);el.addEventListener('pointercancel',cancel);
+ el.addEventListener('click',e=>{if(held){e.stopImmediatePropagation();e.preventDefault();held=false;}},true);
+ el.addEventListener('contextmenu',e=>e.preventDefault());});
 /* ================= BATTLE LOOP — continuous push-through (no regrouping) ================= */
 function moraleOf(side){
   const max=side==='atk'?B.atkMax:B.defMax,cur=aliveTroops(side);
