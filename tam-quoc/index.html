@@ -262,7 +262,7 @@ button:not(.node){transition:filter .15s ease,transform .08s ease}
  #monthHint{display:none}
  #log{display:none}
 }
-#endFloat{display:none;position:absolute;left:8px;bottom:8px;z-index:5;background:linear-gradient(180deg,#e8c85a,#b98a2e);color:#241a08;border:1.5px solid #7a5f22;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer}
+#endFloat{display:none;position:absolute;left:8px;bottom:8px;z-index:5;background:linear-gradient(180deg,#e8c85a,#b98a2e);color:#241a08;border:1.5px solid #7a5f22;border-radius:10px;padding:5px 9px;font-size:11px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer}
 @media(max-width:640px){#endFloat{display:block}#endTurnBtn{display:none}}
 @media (orientation:landscape) and (max-height:540px){#endFloat{display:block}#endTurnBtn{display:none}}
 #turnPrep{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(16,12,6,.93);border:2px solid #e8c766;border-radius:12px;padding:10px 14px;text-align:center;z-index:58;width:min(520px,94%);box-shadow:0 6px 24px rgba(0,0,0,.5)}
@@ -1693,7 +1693,7 @@ function openBattle(cfg){
     if(g){B.selGen=g;renderGenChips();}};
   B.raf=requestAnimationFrame(battleLoop);
 }
-function resizeCanvas(){const cv=$('cv');const r=$('cvWrap').getBoundingClientRect();const Z=(r.width>r.height&&r.height<=560)?1.55:1;cv.width=Math.max(320,Math.round(r.width*Z));cv.height=Math.max(240,Math.round(r.height*Z));cv.style.width=r.width+'px';cv.style.height=r.height+'px';}
+function resizeCanvas(){const cv=$('cv');const r=$('cvWrap').getBoundingClientRect();const Z=(r.width>r.height&&r.height<=560)?1.55:(r.width<=r.height?2:1);cv.width=Math.max(320,Math.round(r.width*Z));cv.height=Math.max(240,Math.round(r.height*Z));cv.style.width=r.width+'px';cv.style.height=r.height+'px';}
 window.addEventListener('resize',()=>{if(B){resizeCanvas();try{buildBattlefield();}catch(e){}}});
 function spawnUnits(){
   const cv=$('cv'),W=cv.width,H=cv.height;B.units=[];
