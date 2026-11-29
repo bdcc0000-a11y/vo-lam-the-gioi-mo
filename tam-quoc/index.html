@@ -1629,7 +1629,7 @@ function openBattle(cfg){
   if(cfg.atkGens[0]&&cfg.genForms[cfg.atkGens[0]])cfg.atkForm=cfg.genForms[cfg.atkGens[0]];
   if(cfg.defGens[0]&&cfg.genForms[cfg.defGens[0]])cfg.defForm=cfg.genForms[cfg.defGens[0]];
   B={...cfg,over:false,speed:1,t:0,units:[],effects:[],shake:0,winner:null,endReason:null,
-     sp:{atk:0,def:0},stance:{atk:'normal',def:'normal'},moraleBonus:{atk:0,def:0},buffFx:{atk:{t:0},def:{t:0}},defDown:{atk:0,def:0},defDownT:{atk:0,def:0},genCd:{atk:30,def:30},aiT:0,projs:[],pending:[],anims:[],selGen:null,hasteT:{atk:0,def:0},order:{atk:null,def:null},orderT:{atk:0,def:0},orderCd:{atk:0,def:0},slowmo:0,banner:null,freeze:0,routNote:{},deployT:18,duel:null,duelCharge:false,zones:[],break:{atk:0,def:0},phase:'fight',turn:1,turnT:0,prepT:0,turnStartCounts:null,solDmg:{atk:0,def:0}};
+     sp:{atk:0,def:0},stance:{atk:'normal',def:'normal'},moraleBonus:{atk:0,def:0},buffFx:{atk:{t:0},def:{t:0}},defDown:{atk:0,def:0},defDownT:{atk:0,def:0},genCd:{atk:30,def:30},aiT:0,projs:[],pending:[],anims:[],selGen:null,hasteT:{atk:0,def:0},order:{atk:null,def:null},orderT:{atk:0,def:0},orderCd:{atk:0,def:0},slowmo:0,banner:null,freeze:0,routNote:{},deployT:165,duel:null,duelCharge:false,zones:[],break:{atk:0,def:0},phase:'fight',turn:1,turnT:0,prepT:0,turnStartCounts:null,solDmg:{atk:0,def:0}};
   const gHp=(gens,troops)=>Math.round(troops*0.20)+220;
   B.genAtk={hp:gHp(cfg.atkGens,cfg.atkTroops),name:cfg.atkGens[0]||'Chủ tướng'};B.genAtk.max=B.genAtk.hp;
   B.genDef={hp:gHp(cfg.defGens,cfg.defTroops),name:cfg.defGens[0]||'Chủ tướng'};B.genDef.max=B.genDef.hp;
@@ -1665,31 +1665,44 @@ function spawnUnits(){
     const gens=gensOf(side);const form=FORMS[side==='atk'?B.atkForm||'truongxa':B.defForm||'truongxa'];
     const n=Math.max(18,Math.min(DISP_CAP,Math.round(troops/9)));
     const per=troops/n;const fid2=side==='atk'?B.atkForm||'truongxa':B.defForm||'truongxa';
-    const bandW=W*(fid2==='huyenvu'?0.15:0.27),bandH=H*0.68;
-    const cols=Math.max(4,Math.min(15,Math.floor(bandW/23)));const rows=Math.ceil(n/cols);
-    const gcN=Math.max(1,gens.length),gsz=Math.ceil(n/gcN),grows=Math.max(1,Math.ceil(gsz/cols));
+    const bandW=W*(fid2==='huyenvu'?0.115:fid2==='truongxa'?0.33:0.27),bandH=H*0.68;
+    const gcN=Math.max(1,gens.length),gsz=Math.ceil(n/gcN);
+    // Bố cục từng toán quân theo đúng hình trận: số hàng + độ dài từng hàng (hàng giữa dài = mũi tên Phong Thỉ, hai hàng cánh dài = cánh hạc Hạc Dực, khối dày = Huyền Vũ, hàng dài mỏng = Trường Xà)
+    const layouts=[];let rowsTot=0;{let cum=0;for(let gi=0;gi<gcN;gi++){const gn=gens.length?gens[gi]:null;const uf=(B.genForms&&gn&&B.genForms[gn])||fid2;
+      const cnt=gi<gcN-1?gsz:Math.max(1,n-gsz*(gcN-1));
+      const rowsT=uf==='phongthi'||uf==='hacduc'?5:uf==='huyenvu'?6:3;
+      const rows=Math.min(rowsT,Math.max(1,cnt)),midR=(rows-1)/2,ws=[];
+      for(let r=0;r<rows;r++){const rdR=midR?Math.abs(r-midR)/midR:0;ws.push(uf==='phongthi'?1-0.45*rdR:uf==='hacduc'?0.72+0.5*rdR:1);}
+      const tot=ws.reduce((a,b)=>a+b,0),counts=ws.map(w=>Math.max(1,Math.floor(cnt*w/tot)));
+      let rem=cnt-counts.reduce((a,b)=>a+b,0),ri=0;while(rem>0){counts[ri%rows]++;rem--;ri++;}
+      while(rem<0){const k=counts.indexOf(Math.max.apply(null,counts));if(counts[k]<=1)break;counts[k]--;rem++;}
+      const slots=[];counts.forEach((cc,r)=>{for(let c=0;c<cc;c++)slots.push({r:r,c:c,cc:cc});});
+      layouts.push({uf:uf,rows:rows,midR:midR,colsMax:Math.max.apply(null,counts),slots:slots,cum:cum});cum+=rows;}rowsTot=cum;}
+    const pitch=Math.min(34,bandH/Math.max(1,rowsTot)),yBase=H*0.16+(bandH-pitch*rowsTot)/2;
     for(let i=0;i<n;i++){
       const gI=Math.min(gcN-1,Math.floor(i/gsz)),j=i-gI*gsz;
-      const c=j%cols,r=Math.floor(j/cols);
-      const midR=(grows-1)/2,rd=midR?Math.abs(r-midR)/midR:0;
+      const lay=layouts[gI],slot=lay.slots[Math.min(j,lay.slots.length-1)];
+      const c=slot.c,r=slot.r,rd=lay.midR?Math.abs(r-lay.midR)/lay.midR:0;
       const gname=gens.length?gens[gI]:null;
-      const uf=(B.genForms&&gname&&B.genForms[gname])||fid2,uform=FORMS[uf];
-      let x0=side==='atk'?14+c*(bandW/cols):W-14-(cols-c)*(bandW/cols);
-      let y0=H*0.16+(gI*grows+r)*(bandH/Math.max(1,rows))+((c%2)*4);
-      const gMidY=H*0.16+(gI*grows+midR)*(bandH/Math.max(1,rows));
-      if(uf==='phongthi')y0=gMidY+(y0-gMidY)*(0.45+0.55*rd);
-      else if(uf==='hacduc')y0=gMidY+(y0-gMidY)*(1+0.16*rd);
+      const uf=lay.uf,uform=FORMS[uf];
+      const stepX=Math.min(26,bandW/lay.colsMax),rowW=stepX*slot.cc;
+      let x0=side==='atk'?14+(bandW-rowW)/2+c*stepX:W-14-(bandW-rowW)/2-(slot.cc-c)*stepX;
+      let y0=yBase+(lay.cum+r)*pitch+((c%2)*4);
+      const gMidY=yBase+(lay.cum+lay.midR)*pitch;
+      const rdC=Math.min(1,Math.abs(y0-gMidY)/Math.max(20,pitch*lay.rows*0.5));
+      if(uf==='phongthi')y0=gMidY+(y0-gMidY)*(0.30+0.70*rdC);
+      else if(uf==='hacduc')y0=gMidY+(y0-gMidY)*(1+0.30*rdC);
       let fx0=x0;
-      if(uf==='phongthi')fx0+=(side==='atk'?1:-1)*(1-rd)*68;
-      else if(uf==='hacduc')fx0-=(side==='atk'?1:-1)*rd*46;
+      if(uf==='phongthi')fx0+=(side==='atk'?1:-1)*(1-rdC)*108;
+      else if(uf==='hacduc')fx0+=(side==='atk'?1:-1)*rdC*85;
       const tr=gname?effTroop(gname,side==='atk'?B.atkFac:B.defFac):TROOPS[0];
       const tbk=tr?(tr.tier||1)-1:0;
       let maxHp=per*2.9*(tr?(0.65+tr.def/11):1)*uform.hp*(1+0.10*tbk)*(side==='def'&&S.defBonus&&S.defBonus[B.toId]?S.defBonus[B.toId].mult:1);
       if(tr&&!B.timgs[tr.img]){const im=new Image();im.src=tr.img;B.timgs[tr.img]=im;}
       const cls=tr?tr.cls:'kiem';const tp=tr?tr.passive:null;if(tp&&tp.hpMul)maxHp*=tp.hpMul;
-      const spawnX=side==='atk'?fx0-W*0.30-(cols-1-c)*7:fx0+W*0.30+c*7, spawnY=Math.min(H-24,y0)+(Math.random()*96-48);
+      const spawnX=side==='atk'?fx0-W*0.20-(slot.cc-1-c)*7:fx0+W*0.20+c*7, spawnY=Math.min(H-24,y0)+(Math.random()*20-10);
       B.units.push({side,x:spawnX,y:spawnY,rally:true,hx:fx0,hy:Math.min(H-24,y0),hp:maxHp,maxHp,per,fac,cls,img:tr?tr.img:null,
-        dmgF:(tr?(0.55+tr.atk/9):1)*(1+0.08*tbk)*(tp&&tp.atkMul?tp.atkMul:1),spdF:(tr?(0.55+tr.spd/8):1)*(tp&&tp.spdMul?tp.spdMul:1),crit:tp?tp.crit||0:0,defM:tp?tp.defM||1:1,thorn:tp?tp.thorn||0:0,vamp:tp?tp.vamp||0:0,slowC:tp?tp.slowC||0:0,chargeB:tp?tp.chargeB||0:0,cd:Math.random()*30,dead:0,ph:Math.random()*6.28,rowF:rd,wing:y0<H/2?-1:1,form:uf,sz:1+0.055*tbk,spear:uf==='phongthi'&&rd<0.36,startD:side==='atk'?(cols-1-c)*2.5:c*2.5});
+        dmgF:(tr?(0.55+tr.atk/9):1)*(1+0.08*tbk)*(tp&&tp.atkMul?tp.atkMul:1),spdF:(tr?(0.55+tr.spd/8):1)*(tp&&tp.spdMul?tp.spdMul:1),crit:tp?tp.crit||0:0,defM:tp?tp.defM||1:1,thorn:tp?tp.thorn||0:0,vamp:tp?tp.vamp||0:0,slowC:tp?tp.slowC||0:0,chargeB:tp?tp.chargeB||0:0,cd:Math.random()*30,dead:0,ph:Math.random()*6.28,rowF:rd,wing:y0<H/2?-1:1,form:uf,sz:1+0.055*tbk,spear:uf==='phongthi'&&rd<0.36,startD:side==='atk'?(slot.cc-1-c)*2.5:c*2.5});
     }
   };
   mk('atk',B.atkTroops,B.atkFac);mk('def',B.defTroops,B.defFac);
@@ -2332,7 +2345,8 @@ function battleLoop(ts){
   else if(B.recover>0){B.recover-=rawDt;_sm=TUNING.slowScale+(1-TUNING.slowScale)*(1-Math.max(0,B.recover)/(TUNING.slowRecoverMs/16.7));}
   let dt=rawDt*B.speed*_sm;
   if(B.freeze>0){B.freeze-=rawDt;dt=0;}
-  if(B.deployT>0){B.deployT-=rawDt;if(B.deployT<=0){B.banner={txt:'⚔️ XUNG PHONG!',t:110};playSmp('thud2',0.4,0.7);playSmp('gallop',0.10,1);}dt=0;}
+  if(B.deployT>0){B.deployT-=rawDt;if(B.deployT<=0){B.banner={txt:'⚔️ XUNG PHONG!',t:110};playSmp('thud2',0.4,0.7);playSmp('gallop',0.10,1);}dt=0;
+    const _dstep=3.4*rawDt;for(const u of B.units){if(u.dead)continue;const dx=u.hx-u.x,dy=u.hy-u.y,dd=Math.hypot(dx,dy);if(dd>_dstep){u.x+=dx/dd*_dstep;u.y+=dy/dd*_dstep;}else{u.x=u.hx;u.y=u.hy;}}}
   if(B.duel&&!B.duel.done){runDuel(rawDt);dt=0;}
   if(B.debate&&!B.debate.done){runDebate(rawDt);dt=0;}
   if(B.challengePending)dt=0;
