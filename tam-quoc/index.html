@@ -480,6 +480,18 @@ const FXSRC={thunder:'assets/fx/fx-thunder.png',fire:'assets/fx/fx-fire.png',sun
 const FX_PATTERN={sun:'Quân chủ',ninesuns:'Quân chủ',rainbow:'Quân chủ',bloodmoon:'Quân chủ',beams:'Quân chủ',taiji:'Quân chủ',
  fire:'Mưu sĩ',phoenix:'Mưu sĩ',purple:'Mưu sĩ',star:'Mưu sĩ',haze:'Mưu sĩ',poison:'Mưu sĩ',ice:'Mưu sĩ',water:'Mưu sĩ',moon:'Mưu sĩ'};
 const SKILL_DB={
+ 'Phá Thiên Kích':{fx:'swordfall',kind:'front',mult:1.5,targets:14},
+ 'Cuồng Lôi Song Kích':{fx:'thunderfist',kind:'front',mult:1.45,targets:12},
+ 'Xuyên Vân Thương':{fx:'thrustsword',kind:'deep',mult:1.3,targets:10},
+ 'Địa Ngục Liêm':{fx:'shadowclaw',kind:'front',mult:1.28,targets:12},
+ 'Thiên Hỏa Phần Thành':{fx:'meteorsfire',kind:'deep',mult:1.5,targets:15},
+ 'Huyền Băng Thiên Lao':{fx:'icedragon',kind:'front',mult:1.45,targets:13},
+ 'Độc Long Yên':{fx:'poisonskull',kind:'deep',mult:1.25,targets:12},
+ 'Tinh Vẫn':{fx:'meteorspurple',kind:'deep',mult:1.32,targets:11},
+ 'Thiên Mệnh Chiếu':{fx:'sunorb',kind:'front',mult:1.4,targets:12},
+ 'Vương Đạo Kim Quang':{fx:'sixbeams',kind:'front',mult:1.42,targets:13},
+ 'Long Uy Chấn Thiên':{fx:'lionroar',kind:'front',mult:1.3,targets:12},
+ 'Phượng Hoàng Vu Phi':{fx:'uphoenix',kind:'buff',mult:1.2,targets:0},
  'Lôi Đình Trảm':{fx:'thunder',kind:'front',mult:1.15,targets:8},
  'Hỏa Công Liên Hoàn':{fx:'fire',kind:'deep',mult:1.05,targets:7},
  'Hiệu Triệu Thiên Hạ':{fx:'sun',kind:'buff',mult:1.0},
@@ -565,9 +577,9 @@ const SKILL_DB={
  'Thất Thải Tường Vân':{fx:'rainbow',kind:'buff',mult:1.3}};
 const SR_SKILL={'Lữ Bố':'Vô Song Loạn Vũ','Quan Vũ':'Thanh Long Yển Nguyệt','Trương Phi':'Trường Bản Hống','Triệu Vân':'Thất Thám Xà Bàn','Mã Siêu':'Thiết Kỵ Tây Lương','Hoàng Trung':'Bách Bộ Xuyên Dương','Điển Vi':'Song Kích Cuồng Nộ','Hạ Hầu Đôn':'Cương Liệt Độc Nhãn','Trương Liêu':'Uy Chấn Tiêu Dao Tân','Khương Duy':'Cửu Phạt Trung Nguyên','Tôn Sách':'Tiểu Bá Vương','Gia Cát Lượng':'Ngọa Long Thiên Hỏa','Tư Mã Ý':'Quỷ Mưu Thiên Toán','Chu Du':'Xích Bích Thiên Hỏa','Quách Gia':'Thập Thắng Thập Bại','Lục Tốn':'Liên Doanh Hỏa Thiêu','Tào Tháo':'Kiêu Hùng Hiệu Lệnh','Lưu Bị':'Nhân Đức Chiêu Hiền','Đổng Trác':'Bạo Chính Vô Đạo','Điêu Thuyền':'Liên Hoàn Mỹ Nhân Kế'};
 const SR_PASSIVE={'Lữ Bố':{name:'Vô Song',dmg:1.18},'Quan Vũ':{name:'Võ Thánh',dmg:1.12},'Trương Phi':{name:'Hổ Uy',moralePen:6},'Triệu Vân':{name:'Long Đảm',def:0.85},'Gia Cát Lượng':{name:'Ngọa Long',sp:25},'Tư Mã Ý':{name:'Nhẫn Nhục',def:0.88},'Chu Du':{name:'Đô Đốc',skillDmg:1.15},'Tào Tháo':{name:'Kiêu Hùng',morale:8},'Lưu Bị':{name:'Nhân Đức',morale:6},'Quách Gia':{name:'Quỷ Tài',sp:18},'Mã Siêu':{name:'Thần Uy',dmg:1.12},'Hoàng Trung':{name:'Lão Tướng',skillDmg:1.12},'Trương Liêu':{name:'Uy Danh',moralePen:5},'Lục Tốn':{name:'Nho Tướng',skillDmg:1.1},'Đổng Trác':{name:'Bạo Ngược',dmg:1.1,moralePen:4},'Điêu Thuyền':{name:'Khuynh Thành',moralePen:8},'Tôn Sách':{name:'Bá Vương',dmg:1.12},'Hạ Hầu Đôn':{name:'Cương Liệt',def:0.9},'Điển Vi':{name:'Trung Dũng',def:0.88},'Khương Duy':{name:'Đảm Lược',sp:12}};
-const S_SKILLS={'Võ tướng':['Phá Quân Trảm','Hổ Gầm Xung Phong','Hổ Trảo Liệt Thiên','Kim Quang Thập Tự Trảm','Song Kiếm Hợp Bích','Huyết Nguyệt Cuồng Vũ','Liệt Diễm Song Vũ'],'Mưu sĩ':['Phong Hỏa Liên Thiên','Lạc Thạch Thiên Giáng','Băng Long Giáng Thế','Thủy Long Cuồng Nộ','Nguyệt Lạc Thiên Khuynh'],'Quân chủ':['Vương Giả Hiệu Triệu','Liên Hoa Tịnh Thế','Hạo Dương Thần Uy','Nhật Luân Chiếu Thế']};
-const R_SKILLS={'Võ tướng':['Lôi Chùy Phá Trận','Trượng Ảnh Toàn Phong','Liên Hoàn Khoái Kiếm','Ảnh Trảo Dạ Hành','Trúc Lâm Thương Trận','Xà Thương Triền Sát','Đoạt Mệnh Thích','Hoàng Sa Long Quyển','Bôn Lôi Quyền','Thiết Phiến Toàn Phong','Nguyệt Hoa Trảm','Tá Lực Phá Quân'],'Mưu sĩ':['Hàn Liên Băng Phong','Phi Tuyết Liên Thiên','Địa Liệt Thạch Thứ','Thiên La Địa Võng','Độc Vụ Mê Tâm','Ma Âm Nhiếp Hồn','Châm Vũ Mãn Thiên','Lục Quang Phá Không','Tử Viêm Lưu Tinh','Lân Hỏa Dạ Tập','Băng Tinh Liệt','Kim Tiêu Đoạt Mệnh','Tinh Hà Thiên Phạt','Thủy Tiễn Tề Phát','Hàn Thủy Ngâm','Độc Châm Phá Giáp','Mê Vụ Tỏa Tâm'],'Quân chủ':['Kim Chung Hộ Thể','An Dân Lệnh','Hào Khí Vân Thiên','Huyết Tế Chiến Kỳ','Ẩn Quân Kỳ','Mê Hồn Trận','Hạo Thiên Lệnh','Hòa Hợp Lệnh','Thiên Tử Khí','Thanh Phong Lệnh','Thất Thải Tường Vân']};
-const S_PASSIVES=[{name:'Tinh Binh',dmg:1.08},{name:'Kiên Thủ',def:0.92},{name:'Túc Mưu',sp:12},{name:'Danh Tướng',morale:4},{name:'Thiện Chiến',skillDmg:1.08},{name:'Đột Kích',dmg:1.05,skillDmg:1.05},{name:'Nhiếp Hồn',moralePen:4},{name:'Bất Khuất',def:0.94,morale:2}];
+const S_SKILLS={'Võ tướng':['Phá Quân Trảm','Hổ Gầm Xung Phong','Hổ Trảo Liệt Thiên','Kim Quang Thập Tự Trảm','Song Kiếm Hợp Bích','Huyết Nguyệt Cuồng Vũ','Liệt Diễm Song Vũ','Phá Thiên Kích','Cuồng Lôi Song Kích'],'Mưu sĩ':['Phong Hỏa Liên Thiên','Lạc Thạch Thiên Giáng','Băng Long Giáng Thế','Thủy Long Cuồng Nộ','Nguyệt Lạc Thiên Khuynh','Thiên Hỏa Phần Thành','Huyền Băng Thiên Lao'],'Quân chủ':['Vương Giả Hiệu Triệu','Liên Hoa Tịnh Thế','Hạo Dương Thần Uy','Nhật Luân Chiếu Thế','Thiên Mệnh Chiếu','Vương Đạo Kim Quang']};
+const R_SKILLS={'Võ tướng':['Lôi Chùy Phá Trận','Trượng Ảnh Toàn Phong','Liên Hoàn Khoái Kiếm','Ảnh Trảo Dạ Hành','Trúc Lâm Thương Trận','Xà Thương Triền Sát','Đoạt Mệnh Thích','Hoàng Sa Long Quyển','Bôn Lôi Quyền','Thiết Phiến Toàn Phong','Nguyệt Hoa Trảm','Tá Lực Phá Quân','Xuyên Vân Thương','Địa Ngục Liêm'],'Mưu sĩ':['Hàn Liên Băng Phong','Phi Tuyết Liên Thiên','Địa Liệt Thạch Thứ','Thiên La Địa Võng','Độc Vụ Mê Tâm','Ma Âm Nhiếp Hồn','Châm Vũ Mãn Thiên','Lục Quang Phá Không','Tử Viêm Lưu Tinh','Lân Hỏa Dạ Tập','Băng Tinh Liệt','Kim Tiêu Đoạt Mệnh','Tinh Hà Thiên Phạt','Thủy Tiễn Tề Phát','Hàn Thủy Ngâm','Độc Châm Phá Giáp','Mê Vụ Tỏa Tâm','Độc Long Yên','Tinh Vẫn'],'Quân chủ':['Kim Chung Hộ Thể','An Dân Lệnh','Hào Khí Vân Thiên','Huyết Tế Chiến Kỳ','Ẩn Quân Kỳ','Mê Hồn Trận','Hạo Thiên Lệnh','Hòa Hợp Lệnh','Thiên Tử Khí','Thanh Phong Lệnh','Thất Thải Tường Vân','Long Uy Chấn Thiên','Phượng Hoàng Vu Phi']};
+const S_PASSIVES=[{name:'Tinh Binh',dmg:1.08},{name:'Kiên Thủ',def:0.92},{name:'Túc Mưu',sp:12},{name:'Danh Tướng',morale:4},{name:'Thiện Chiến',skillDmg:1.08},{name:'Đột Kích',dmg:1.05,skillDmg:1.05},{name:'Nhiếp Hồn',moralePen:4},{name:'Bất Khuất',def:0.94,morale:2},{name:'Tật Phong',sp:10,dmg:1.03},{name:'Hổ Gầm',moralePen:3,skillDmg:1.05},{name:'Thần Xạ',skillDmg:1.06,dmg:1.03},{name:'Bất Động',def:0.90,sp:4},{name:'Vọng Tộc',morale:3,sp:6},{name:'Kiêu Dũng',dmg:1.04,morale:2,skillDmg:1.04}];
 const ROLE_PASSIVE={'Võ tướng':{name:'Dũng Mãnh',dmg:1.05},'Mưu sĩ':{name:'Túc Trí',sp:8},'Quân chủ':{name:'Uy Tín',morale:3}};
 const ROLE_PASSIVE_N={'Võ tướng':{name:'Ra Trận',dmg:1.02},'Mưu sĩ':{name:'Mưu Kế',sp:5},'Quân chủ':{name:'Danh Tiếng',morale:2}};
 const N_SKILLS={'Võ tướng':['Trảm Kích','Phá Trận Thương'],'Mưu sĩ':['Hỏa Tiễn','Phi Tuyết Liên Thiên'],'Quân chủ':['Hiệu Triệu','Hào Khí Vân Thiên']};
@@ -584,7 +596,7 @@ const SKILL_FX2={
  'Quỷ Mưu Thiên Toán':{sd:20,dd:0.15},'Xích Bích Thiên Hỏa':{dd:0.18},'Thập Thắng Thập Bại':{dd:0.22},
  'Liên Doanh Hỏa Thiêu':{slow:2},'Kiêu Hùng Hiệu Lệnh':{bd:0.20,mu:3},'Nhân Đức Chiêu Hiền':{heal:0.06,mu:5,bf:0.10},
  'Bạo Chính Vô Đạo':{bd:0.18},'Liên Hoàn Mỹ Nhân Kế':{sd:25,slow:3},
- 'Lôi Đình Trảm':{stun:0.7},'Trảm Kích':{},'Phá Quân Trảm':{dd:0.12},'Hổ Gầm Xung Phong':{stun:1.0},
+ 'Phá Thiên Kích':{stun:0.5},'Cuồng Lôi Song Kích':{stun:0.8},'Xuyên Vân Thương':{dd:0.15},'Địa Ngục Liêm':{},'Thiên Hỏa Phần Thành':{},'Huyền Băng Thiên Lao':{slow:2},'Độc Long Yên':{dd:0.2},'Tinh Vẫn':{stun:0.4},'Thiên Mệnh Chiếu':{sd:10},'Vương Đạo Kim Quang':{bd:0.15},'Long Uy Chấn Thiên':{stun:0.6},'Phượng Hoàng Vu Phi':{heal:0.06},'Lôi Đình Trảm':{stun:0.7},'Trảm Kích':{},'Phá Quân Trảm':{dd:0.12},'Hổ Gầm Xung Phong':{stun:1.0},
  'Hổ Trảo Liệt Thiên':{gh:0.06},'Song Kiếm Hợp Bích':{bd:0.08},'Kim Quang Thập Tự Trảm':{gh:0.07},
  'Lôi Chùy Phá Trận':{stun:0.9},'Trượng Ảnh Toàn Phong':{slow:2},'Liên Hoàn Khoái Kiếm':{bd:0.06},
  'Xà Thương Triền Sát':{slow:2.5},'Ảnh Trảo Dạ Hành':{gh:0.08},'Trúc Lâm Thương Trận':{bf:0.08},
@@ -681,15 +693,24 @@ const TALENT_DB={
  'Cống Nạp Xưng Thần':{icon:'🐉',dom:'ngoai',cd:5,target:'faction',desc:'Tốn 200 vàng cống nạp: đình chiến 3 tháng với phe được chọn, phe đó phải cống lại 50 vàng/tháng trong 3 tháng'},
  'Đổi Chác Quân Nhu':{icon:'⚖️',dom:'ngoai',cd:3,target:'faction',desc:'Buôn bán quân nhu với phe được chọn: đổi 200 lương lấy 170 vàng (nếu thiếu lương thì đổi 150 vàng lấy 220 lương)'},
  'Hỏa Công Doanh Trại':{icon:'🔥',dom:'war',cd:4,target:'enemyAdj',desc:'Đột kích đốt doanh trại thành địch kề: −200 quân, phá hỏng 1 cấp công trình của thành đó'},
- 'Nghi Binh':{icon:'🎏',dom:'war',cd:4,target:'enemyAdj',desc:'Cắm cờ dựng trại giả dụ địch lơi lỏng: thành địch kề phòng thủ −30% trong tháng này'}};
-const TALENT_RATES_NEW={'Tu Sửa Thủy Lợi':0.70,'Chiêu Mộ Công Tượng':0.65,'Giả Mệnh Lệnh':0.50,'Truyền Đơn Chiêu Hàng':0.55,'Cống Nạp Xưng Thần':0.50,'Đổi Chác Quân Nhu':0.75,'Hỏa Công Doanh Trại':0.65,'Nghi Binh':0.60};
+ 'Nghi Binh':{icon:'🎏',dom:'war',cd:4,target:'enemyAdj',desc:'Cắm cờ dựng trại giả dụ địch lơi lỏng: thành địch kề phòng thủ −30% trong tháng này'},
+ 'Mở Đường Vận Lương':{icon:'🚚',dom:'noi',cd:3,target:'self',desc:'Quốc khố +180 lương, thành của tướng +60 quân'},
+ 'Đúc Binh Khí':{icon:'⚒️',dom:'noi',cd:3,target:'self',desc:'Thành của tướng +160 quân, +30 điểm Chỉ Huy'},
+ 'Chiêu Mộ Dân Binh':{icon:'🧑‍🌾',dom:'noi',cd:3,target:'self',desc:'Thành yếu nhất của phe +220 quân'},
+ 'Khổ Nhục Kế':{icon:'🩸',dom:'ke',cd:4,target:'enemyAdj',desc:'Hi sinh 60 quân thành nhà — thành địch kề bên phòng thủ −40% tháng này'},
+ 'Mỹ Nhân Kế':{icon:'💃',dom:'ke',cd:4,target:'enemyAdj',desc:'Phong tỏa tướng mạnh nhất thành địch kề bên 1 tháng, phòng thủ thành đó −20%'},
+ 'Thông Thương Hỗ Thị':{icon:'🤲',dom:'ngoai',cd:3,target:'faction',desc:'Đình chiến 2 tháng với phe đích, thông thương +120 vàng, +100 lương'},
+ 'Trường Kỳ Hòa Ước':{icon:'🕊️',dom:'ngoai',cd:6,target:'faction',desc:'Đình chiến dài 8 tháng với phe đích'},
+ 'Dạ Tập':{icon:'🌙',dom:'war',cd:3,target:'enemyAdj',desc:'Đột kích đêm: thành địch kề bên mất 15% quân'},
+ 'Trảm Thủ':{icon:'🗡️',dom:'war',cd:5,target:'enemyAdj',desc:'Bắt sống tướng yếu nhất đang trấn giữ thành địch kề bên, giam về thành của tướng'}};
+const TALENT_RATES_NEW={'Tu Sửa Thủy Lợi':0.70,'Chiêu Mộ Công Tượng':0.65,'Giả Mệnh Lệnh':0.50,'Truyền Đơn Chiêu Hàng':0.55,'Cống Nạp Xưng Thần':0.50,'Đổi Chác Quân Nhu':0.75,'Hỏa Công Doanh Trại':0.65,'Nghi Binh':0.60,'Mở Đường Vận Lương':0.90,'Đúc Binh Khí':0.85,'Chiêu Mộ Dân Binh':0.85,'Khổ Nhục Kế':0.80,'Mỹ Nhân Kế':0.70,'Thông Thương Hỗ Thị':0.85,'Trường Kỳ Hòa Ước':0.80,'Dạ Tập':0.80,'Trảm Thủ':0.45};
 const TALENT_RATES={'Chiêu Hiền Nạp Sĩ':0.90,'Đúc Tiền':0.85,'Đồn Điền':0.80,'Khai Kho Phát Thóc':0.75,'An Dân':0.70,'Thương Tài':0.65,'Công Tượng Tâm':0.60,'Thần Nông':0.55,'Tu Tạo Thành Quách':0.50,'Quân Nhu Đại Kế':0.40,'Nội Loạn Kế':0.85,'Đoạn Lương Kế':0.80,'Hỏa Công Kế':0.70,'Phục Binh Kế':0.70,'Hồi Mã Thương':0.70,'Điệu Hổ Ly Sơn':0.65,'Ly Gián Kế':0.60,'Không Thành Kế':0.55,'Ám Độ Trần Thương':0.50,'Thiên Hỏa Kế':0.40,'Tặng Lễ Thông Hiếu':0.90,'Mật Ước':0.85,'Sứ Giả Như Vân':0.80,'Hòa Đàm':0.70,'Trao Đổi Con Tin':0.65,'Mượn Binh':0.65,'Viễn Giao Cận Công':0.60,'Liên Hoành':0.55,'Chiêu An':0.45,'Hòa Thân':0.40,'Khuyến Nông Tang':0.75,'Chiêu Mộ Lưu Dân':0.70,'Đốt Lương Thảo':0.65,'Phản Gián Kế':0.55,'Kết Minh Ước':0.50,'Thuyết Khách':0.60};
 Object.keys(TALENT_RATES).forEach(k=>{if(TALENT_DB[k])TALENT_DB[k].rate=TALENT_RATES[k];});Object.keys(TALENT_RATES_NEW).forEach(k=>{if(TALENT_DB[k])TALENT_DB[k].rate=TALENT_RATES_NEW[k];});
 const TALENTS_BY_DOM={
- noi:['Chiêu Hiền Nạp Sĩ','Đúc Tiền','Đồn Điền','Khai Kho Phát Thóc','An Dân','Thương Tài','Công Tượng Tâm','Thần Nông','Tu Tạo Thành Quách','Quân Nhu Đại Kế'],
- ke:['Nội Loạn Kế','Đoạn Lương Kế','Hỏa Công Kế','Phục Binh Kế','Hồi Mã Thương','Điệu Hổ Ly Sơn','Ly Gián Kế','Không Thành Kế','Ám Độ Trần Thương','Thiên Hỏa Kế'],
- ngoai:['Tặng Lễ Thông Hiếu','Mật Ước','Sứ Giả Như Vân','Hòa Đàm','Trao Đổi Con Tin','Mượn Binh','Viễn Giao Cận Công','Liên Hoành','Chiêu An','Hòa Thân'],
- war:['Hỏa Công Doanh Trại','Nghi Binh']};
+ noi:['Chiêu Hiền Nạp Sĩ','Đúc Tiền','Đồn Điền','Khai Kho Phát Thóc','An Dân','Thương Tài','Công Tượng Tâm','Thần Nông','Tu Tạo Thành Quách','Quân Nhu Đại Kế','Mở Đường Vận Lương','Đúc Binh Khí','Chiêu Mộ Dân Binh'],
+ ke:['Nội Loạn Kế','Đoạn Lương Kế','Hỏa Công Kế','Phục Binh Kế','Hồi Mã Thương','Điệu Hổ Ly Sơn','Ly Gián Kế','Không Thành Kế','Ám Độ Trần Thương','Thiên Hỏa Kế','Khổ Nhục Kế','Mỹ Nhân Kế'],
+ ngoai:['Tặng Lễ Thông Hiếu','Mật Ước','Sứ Giả Như Vân','Hòa Đàm','Trao Đổi Con Tin','Mượn Binh','Viễn Giao Cận Công','Liên Hoành','Chiêu An','Hòa Thân','Thông Thương Hỗ Thị','Trường Kỳ Hòa Ước'],
+ war:['Hỏa Công Doanh Trại','Nghi Binh','Dạ Tập','Trảm Thủ']};
 function truceKey(a,b){return [a,b].sort().join('|');}
 function truceActive(a,b){return !!(S&&S.truce&&S.truce[truceKey(a,b)]>0);}
 function heroHome(name){if(!S||!S.regions)return null;const r=REGIONS.find(r=>S.regions[r.id].garrison.includes(name));return r?r.id:null;}
@@ -697,7 +718,7 @@ function talentReady(name){return !(S&&S.talentCd&&S.talentCd[name]>0);}
 function talentPrecheck(name,owner,home,target){const tn=HMAP[name].talent;
   if(tn==='Mượn Binh'&&!Object.keys(S.truce||{}).some(k=>k.split('|').includes(owner)&&S.truce[k]>0))return 'Cần đang đình chiến/đồng minh với một phe trước mới mượn binh được';
   if(tn==='Chiêu An'){const tg=S.regions[target];if(!tg||!tg.garrison.some(n=>HMAP[n].tier==='N'||HMAP[n].tier==='R'))return 'Thành đó không có tướng hạng N/R để chiêu an';}
-  if(tn==='Ly Gián Kế'||tn==='Điệu Hổ Ly Sơn'){const tg=S.regions[target];if(!tg||!tg.garrison.length)return 'Thành đó không có tướng để tác động';}
+  if(tn==='Ly Gián Kế'||tn==='Điệu Hổ Ly Sơn'||tn==='Mỹ Nhân Kế'||tn==='Trảm Thủ'){const tg=S.regions[target];if(!tg||!tg.garrison.length)return 'Thành đó không có tướng để tác động';}
   if(tn==='Ám Độ Trần Thương'&&(!target||target===home))return 'Hãy chọn một thành khác của phe để di chuyển tới';
   if(tn==='Thuyết Khách'&&!Object.keys(S.prisoners||{}).some(n=>S.prisoners[n].holder===owner))return 'Hiện không giam tù binh nào để thuyết phục';
   if(tn==='Trao Đổi Con Tin'&&!Object.keys(S.prisoners||{}).some(n=>S.prisoners[n].holder===owner&&S.prisoners[n].from===target))return 'Không giam tù binh nào của phe đó để trao đổi';
@@ -769,6 +790,15 @@ function applyTalent(name,target){
     case 'Nghi Binh': if(!S.defPenalty)S.defPenalty={};S.defPenalty[target]={mult:0.7,turns:1}; return done('Nghi binh — quân thủ '+RMAP[target].name+' lơi lỏng, phòng thủ thành đó −30% trong tháng này.');
     case 'Thuyết Khách': {const pn=Object.keys(S.prisoners||{}).find(n=>S.prisoners[n].holder===owner);const rate=Math.min(90,prisonerRate(pn,S.prisoners[pn])+20);if(Math.random()*100<rate){delete S.prisoners[pn];placeGeneralHome(pn,owner);return done('Thuyết khách — '+pn+' cảm phục, quy hàng về phe ta (tỷ lệ '+rate+'%)!');}return done('Thuyết khách — '+pn+' vẫn chưa chịu quy hàng (tỷ lệ '+rate+'%).');}
     case 'Chiêu An': {const tg=S.regions[target];const cand=tg.garrison.filter(n=>HMAP[n].tier==='N'||HMAP[n].tier==='R');if(!cand.length){if(owner===P)toast('Thành đó không có tướng hạng N/R để chiêu an');return false;}const g0=cand[Math.floor(Math.random()*cand.length)];tg.garrison=tg.garrison.filter(n=>n!==g0);S.regions[home].garrison.push(g0);return done('Chiêu an — '+g0+' quy hàng, về đóng ở '+RMAP[home].name+'!');}
+    case 'Mở Đường Vận Lương': S.food[owner]=(S.food[owner]||0)+180;S.regions[home].troops+=60; return done('Mở đường vận lương — quốc khố +180 lương, '+RMAP[home].name+' +60 quân.');
+    case 'Đúc Binh Khí': if(!S.cmd)S.cmd={};S.cmd[home]=(S.cmd[home]||0)+30;S.regions[home].troops+=160; return done('Đúc binh khí — '+RMAP[home].name+' +160 quân, +30 điểm Chỉ Huy.');
+    case 'Chiêu Mộ Dân Binh': {const weak=REGIONS.filter(r=>S.regions[r.id].owner===owner).sort((a,b)=>S.regions[a.id].troops-S.regions[b.id].troops)[0];if(weak)S.regions[weak.id].troops+=220;return done('Chiêu mộ dân binh — '+(weak?RMAP[weak.id].name:'')+' +220 quân.');}
+    case 'Khổ Nhục Kế': {const tg=S.regions[target];if(!tg)return false;S.regions[home].troops=Math.max(100,S.regions[home].troops-60);if(!S.defPenalty)S.defPenalty={};S.defPenalty[target]={mult:0.6,turns:1};return done('Khổ nhục kế — chịu thiệt 60 quân để địch khinh suất: '+RMAP[target].name+' phòng thủ −40% tháng này.');}
+    case 'Mỹ Nhân Kế': {const tg=S.regions[target];if(!tg||!tg.garrison.length)return false;const strong=tg.garrison.slice().sort((a,b)=>genScore(b)-genScore(a))[0];if(!S.blocked)S.blocked={};S.blocked[strong]=1;if(!S.defPenalty)S.defPenalty={};S.defPenalty[target]={mult:0.8,turns:1};return done('Mỹ nhân kế — '+strong+' mê muội, bị phong tỏa 1 tháng; '+RMAP[target].name+' phòng thủ −20%.');}
+    case 'Thông Thương Hỗ Thị': S.truce[truceKey(owner,target)]=2;S.gold[owner]+=120;S.food[owner]=(S.food[owner]||0)+100; return done('Thông thương hỗ thị — đình chiến với '+FACTIONS[target].name+' 2 tháng, +120 vàng, +100 lương.');
+    case 'Trường Kỳ Hòa Ước': S.truce[truceKey(owner,target)]=8; return done('Trường kỳ hòa ước — đình chiến với '+FACTIONS[target].name+' 8 tháng.');
+    case 'Dạ Tập': {const tg=S.regions[target];if(!tg)return false;const cut=Math.floor(tg.troops*0.15);tg.troops=Math.max(80,tg.troops-cut);return done('Dạ tập — đột kích đêm, '+RMAP[target].name+' mất '+cut+' quân.');}
+    case 'Trảm Thủ': {const tg=S.regions[target];if(!tg||!tg.garrison.length)return false;const weak=tg.garrison.slice().sort((a,b)=>genScore(a)-genScore(b))[0];const ef=tg.owner;makePrisoner(weak,owner,ef,home);return done('Trảm thủ — bắt sống '+weak+' ở '+RMAP[target].name+', giam về '+RMAP[home].name+'!');}
   }
   return false;
 }
@@ -858,29 +888,35 @@ function processTurnFlags(){
 function nameHash(n){let x=5381;for(let i=0;i<n.length;i++)x=((x*33)^n.charCodeAt(i))>>>0;return x;}
 const FREE_SR_SKILL={'Tôn Vũ':'Nguyệt Lạc Thiên Khuynh','Phạm Lãi':'Thủy Long Cuồng Nộ','Quản Trọng':'Vương Giả Hiệu Triệu','Tề Hoàn Công':'Hạo Dương Thần Uy','Tấn Văn Công':'Nhật Luân Chiếu Thế','Sở Trang Vương':'Liên Hoa Tịnh Thế','Câu Tiễn':'Huyết Tế Chiến Kỳ'};
 function facOf(h){return FACTIONS[h.faction]||{name:'Tự do',color:'#cfd8dc',icon:'🕊️'};}
+const SKILL_OVERRIDE={'Lưu Thiện':'Phượng Hoàng Vu Phi'};
+const FREE_SR_PASSIVE={'Tôn Vũ':{name:'Binh Thánh',skillDmg:1.15},'Phạm Lãi':{name:'Thương Thánh',morale:6,sp:10},'Quản Trọng':{name:'Tể Tướng',sp:16,morale:3}};
+const skillPow=nm=>{const d=SKILL_DB[nm];if(!d)return 1;return (d.mult||1)*(d.kind==='buff'?11:(d.targets||10));};
 function decorateHeroes(){
-  const TALENT_OVERRIDE={'Đặng Ngải':'Khuyến Nông Tang','Lưu Chương':'Chiêu Mộ Lưu Dân','Quách Gia':'Đốt Lương Thảo','Giả Hủ':'Phản Gián Kế','Lỗ Túc':'Kết Minh Ước','Đặng Chi':'Thuyết Khách','Hạ Hầu Đôn':'Tu Sửa Thủy Lợi','Tôn Quyền':'Chiêu Mộ Công Tượng','Tào Tháo':'Giả Mệnh Lệnh','Trương Liêu':'Truyền Đơn Chiêu Hàng','Tào Phi':'Cống Nạp Xưng Thần','Chung Do':'Đổi Chác Quân Nhu','Chu Du':'Hỏa Công Doanh Trại','Gia Cát Lượng':'Nghi Binh'};
+  const TALENT_OVERRIDE={'Đặng Ngải':'Khuyến Nông Tang','Lưu Chương':'Chiêu Mộ Lưu Dân','Quách Gia':'Đốt Lương Thảo','Giả Hủ':'Phản Gián Kế','Lỗ Túc':'Kết Minh Ước','Đặng Chi':'Thuyết Khách','Hạ Hầu Đôn':'Tu Sửa Thủy Lợi','Tôn Quyền':'Chiêu Mộ Công Tượng','Tào Tháo':'Giả Mệnh Lệnh','Trương Liêu':'Truyền Đơn Chiêu Hàng','Tào Phi':'Cống Nạp Xưng Thần','Chung Do':'Đổi Chác Quân Nhu','Chu Du':'Hỏa Công Doanh Trại','Gia Cát Lượng':'Nghi Binh','Tuân Úc':'Mở Đường Vận Lương','Trần Quần':'Đúc Binh Khí','Mi Trúc':'Chiêu Mộ Dân Binh','Hoàng Cái':'Khổ Nhục Kế','Điêu Thuyền':'Mỹ Nhân Kế','Tôn Càn':'Thông Thương Hỗ Thị','Trương Chiêu':'Trường Kỳ Hòa Ước','Cam Ninh':'Dạ Tập','Hoa Hùng':'Trảm Thủ'};
   const scored=HEROES.filter(h=>!h.free).map(h=>({h,s:Math.max(h.vo,h.tri)+(h.vo+h.tri+h.chi)/6})).sort((a,b)=>b.s-a.s||nameHash(a.h.name)-nameHash(b.h.name));
   const rankOf={};scored.forEach((e,i)=>rankOf[e.h.name]=i);
   HEROES.forEach(h=>{
     if(h.free&&h.tier){const T=h.tier;
-      if(T==='SR'){h.skill=FREE_SR_SKILL[h.name]||S_SKILLS[h.role][nameHash(h.name+'fsk')%S_SKILLS[h.role].length];h.passive=S_PASSIVES[nameHash(h.name+'fps')%S_PASSIVES.length];}
-      else if(T==='S'){const pool=S_SKILLS[h.role];h.skill=pool[nameHash(h.name)%pool.length];h.passive=S_PASSIVES[nameHash(h.name)%S_PASSIVES.length];}
-      else if(T==='R'){const rp=R_SKILLS[h.role];h.skill=rp[nameHash(h.name+'rsk')%rp.length];h.passive=ROLE_PASSIVE[h.role];}
-      else{const np=N_SKILLS[h.role];h.skill=np[nameHash(h.name+'nsk')%np.length];h.passive=ROLE_PASSIVE_N[h.role];}}
+      if(T==='SR'){if(FREE_SR_SKILL[h.name])h.skill=FREE_SR_SKILL[h.name];else h._pool=S_SKILLS[h.role];h.passive=FREE_SR_PASSIVE[h.name]||S_PASSIVES[nameHash(h.name+'fps')%S_PASSIVES.length];}
+      else if(T==='S'){h._pool=S_SKILLS[h.role];h.passive=S_PASSIVES[nameHash(h.name)%S_PASSIVES.length];}
+      else if(T==='R'){h._pool=R_SKILLS[h.role];h.passive=ROLE_PASSIVE[h.role];}
+      else{h._pool=N_SKILLS[h.role];h.passive=ROLE_PASSIVE_N[h.role];}}
     else if(SR_SKILL[h.name]){h.tier='SR';h.skill=SR_SKILL[h.name];h.passive=SR_PASSIVE[h.name];}
-    else if(rankOf[h.name]<48){h.tier='S';const pool=S_SKILLS[h.role];h.skill=pool[nameHash(h.name)%pool.length];h.passive=S_PASSIVES[nameHash(h.name)%S_PASSIVES.length];}
-    else if(rankOf[h.name]<100){h.tier='R';const rp=R_SKILLS[h.role];h.skill=rp[nameHash(h.name+'rsk')%rp.length];h.passive=ROLE_PASSIVE[h.role];}
-    else{h.tier='N';const np=N_SKILLS[h.role];h.skill=np[nameHash(h.name+'nsk')%np.length];h.passive=ROLE_PASSIVE_N[h.role];}
+    else if(rankOf[h.name]<48){h.tier='S';h._pool=S_SKILLS[h.role];h.passive=S_PASSIVES[nameHash(h.name)%S_PASSIVES.length];}
+    else if(rankOf[h.name]<100){h.tier='R';h._pool=R_SKILLS[h.role];h.passive=ROLE_PASSIVE[h.role];}
+    else{h.tier='N';h._pool=N_SKILLS[h.role];h.passive=ROLE_PASSIVE_N[h.role];}
     const aff=h.role==='Quân chủ'?'ngoai':h.role==='Mưu sĩ'?'ke':'noi';
     const dom=(nameHash(h.name+'dom')%4===0)?['noi','ke','ngoai'][nameHash(h.name+'dom2')%3]:aff;
     const list=TALENTS_BY_DOM[dom];
     const idx=h.tier==='SR'?7+nameHash(h.name)%3:h.tier==='S'?5+nameHash(h.name)%4:h.tier==='R'?2+nameHash(h.name)%5:nameHash(h.name)%6;
-    if(h.role==='Võ tướng'&&nameHash(h.name+'war')%6===0){h.talent=TALENTS_BY_DOM.war[nameHash(h.name+'war2')%2];h.talentDom='war';}
+    if(h.role==='Võ tướng'&&nameHash(h.name+'war')%6===0){h.talent=TALENTS_BY_DOM.war[nameHash(h.name+'war2')%TALENTS_BY_DOM.war.length];h.talentDom='war';}
     else h.talent=list[Math.min(list.length-1,idx)];h.talentDom=h.talentDom||dom;if(h.talentDom===undefined)h.talentDom=dom;
     if(TALENT_OVERRIDE[h.name]&&TALENT_DB[TALENT_OVERRIDE[h.name]]){h.talent=TALENT_OVERRIDE[h.name];h.talentDom=TALENT_DB[TALENT_OVERRIDE[h.name]].dom;}
     const p=h.passive;p.desc=[p.dmg?('đòn đánh +'+Math.round((p.dmg-1)*100)+'%'):null,p.def?('nhận sát thương −'+Math.round((1-p.def)*100)+'%'):null,p.sp?('tiếp sức: sĩ khí đầu trận +'+Math.round(p.sp/5)):null,p.morale?('sĩ khí đầu trận +'+p.morale):null,p.moralePen?('sĩ khí địch đầu trận −'+p.moralePen):null,p.skillDmg?('sát thương chiêu +'+Math.round((p.skillDmg-1)*100)+'%'):null].filter(Boolean).join(' · ');
   });
+  const _cm=new Map();HEROES.forEach(h=>{if(h._pool){if(!_cm.has(h._pool))_cm.set(h._pool,[]);_cm.get(h._pool).push(h);}});
+  _cm.forEach((list,pool)=>{const sp=[...pool].sort((a,b)=>skillPow(b)-skillPow(a));list.sort((a,b)=>genScore(b.name)-genScore(a.name));list.forEach((h,i)=>{h.skill=sp[i%sp.length];delete h._pool;});});
+  HEROES.forEach(h=>{if(SKILL_OVERRIDE[h.name])h.skill=SKILL_OVERRIDE[h.name];});
   TROOPS.forEach(t=>t.rank={5:'SR',4:'S',3:'R',2:'N',1:'N'}[t.tier]);
 }
 HEROES.forEach(h=>{h._bf=h.faction;});
@@ -1020,7 +1056,7 @@ function newGame(fac,scen){
   });
   if(scen==='dongtrac'){const placed=new Set();REGIONS.forEach(r=>S.regions[r.id].garrison.forEach(n=>placed.add(n)));S.freePool=HEROES.filter(h=>!placed.has(h.name)).map(h=>h.name);S.freeVisits={};Object.keys(DT_FREE_SEED).forEach(cid=>{S.freeVisits[cid]=DT_FREE_SEED[cid].filter(n=>S.freePool.indexOf(n)>=0);});}
   S.log=[scen==='dongtrac'?('⚔️ Năm 190 — Đổng Trác phế lập ở Lạc Dương, chư hầu Quan Đông kết liên minh thảo phạt. 17 thế lực chia nhau 32 thành, tướng chưa xuất hiện đang ở dạng tự do chờ chiêu mộ. '+FACTIONS[fac].name+' nhập cuộc!'):('Thiên hạ đại loạn — '+FACTIONS[fac].name+' khởi binh tranh hùng!')];
-  S.difficulty=PENDING_DIFF||'normal';
+  S.difficulty=PENDING_DIFF||'normal';S.lords=Object.assign({},scen==='dongtrac'?LORDS_DT:LORDS_CLASSIC);S.lordSet={};Object.values(S.lords).forEach(n=>S.lordSet[n]=1);
   if(S.difficulty!=='normal')for(const r of REGIONS){const st=S.regions[r.id];if(st.owner!==S.player)st.troops=Math.round(st.troops*1.15);}
   save();showGame();
 }
@@ -1121,7 +1157,14 @@ function placeGeneralHome(name,fac){
   cs.sort((a,b)=>((CAPITALS[fac]===b.id)-(CAPITALS[fac]===a.id))||S.regions[b.id].troops-S.regions[a.id].troops);
   const st=S.regions[cs[0].id];if(!st.garrison.includes(name))st.garrison.push(name);return true;
 }
-function makePrisoner(name,holder,fromFac,cityId){if(!S.prisoners)S.prisoners={};for(const r of REGIONS){const st=S.regions[r.id];if(st.garrison)st.garrison=st.garrison.filter(n=>n!==name);}S.prisoners[name]={holder:holder,from:fromFac,city:cityId,turns:0,tried:false};}
+const LORDS_CLASSIC={nguy:'Tào Tháo',thuc:'Lưu Bị',ngo:'Tôn Quyền',quan:'Đổng Trác'};
+const LORDS_DT={dong:'Đổng Trác',madang:'Mã Đằng',truonglo:'Trương Lỗ',hanphuc:'Hàn Phức',vienthieu:'Viên Thiệu',congtondo:'Công Tôn Độ',luungu:'Lưu Ngu',congtontoan:'Công Tôn Toản',luubi:'Lưu Bị',khongdung:'Khổng Dung',taothao:'Tào Tháo',vienthuat:'Viên Thuật',khongtru:'Khổng Trụ',daokhiem:'Đào Khiêm',luubieu:'Lưu Biểu',tonkien:'Tôn Kiên',luuyen:'Lưu Yên'};
+function lordFacOf(n){if(typeof S==='undefined'||!S||!S.lords)return null;for(const f in S.lords)if(S.lords[f]===n)return f;return null;}
+function isLord(n){return !!(lordFacOf(n)||(typeof S!=='undefined'&&S&&S.lordSet&&S.lordSet[n]));}
+function genScore(n){const h=HMAP[n];return h?Math.max(h.vo,h.tri)+(h.vo+h.tri+h.chi)/6:0;}
+function passThrone(fac){if(!S.lords||!S.lords[fac])return;const old=S.lords[fac];const cands=[];REGIONS.forEach(r=>{const st=S.regions[r.id];if(st.owner===fac)(st.garrison||[]).forEach(n=>{if(n!==old&&!(S.prisoners&&S.prisoners[n]))cands.push({n:n,cap:(typeof CAPITALS!=='undefined'&&CAPITALS[fac]===r.id)?1:0,s:genScore(n)});});});if(!cands.length){delete S.lords[fac];log('👑 '+FACTIONS[fac].name+' mất chủ soái '+old+' — không còn ai kế vị!');return;}cands.sort((a,b)=>(b.cap-a.cap)||(b.s-a.s));S.lords[fac]=cands[0].n;if(!S.lordSet)S.lordSet={};S.lordSet[cands[0].n]=1;log('👑 '+FACTIONS[fac].name+' truyền ngôi: '+old+' mất ngôi, '+cands[0].n+' lên kế vị!');if(fac===S.player)toast('👑 '+cands[0].n+' đã kế vị ngôi chủ của '+FACTIONS[fac].name+'!');}
+function throneCheck(n){if(typeof S!=='undefined'&&S&&S.lords)for(const f in S.lords)if(S.lords[f]===n)passThrone(f);}
+function makePrisoner(name,holder,fromFac,cityId){if(!S.prisoners)S.prisoners={};for(const r of REGIONS){const st=S.regions[r.id];if(st.garrison)st.garrison=st.garrison.filter(n=>n!==name);}S.prisoners[name]={holder:holder,from:fromFac,city:cityId,turns:0,tried:false};throneCheck(name);}
 function prisonerRate(name,pr){const h=HMAP[name];const base={N:60,R:45,S:30,SR:15}[h.tier]||40;return Math.min(90,base+Math.min(25,(pr.turns||0)*5));}
 function decideCaptive(name,act){
   if(!S.prisoners)return;const pr=S.prisoners[name];if(!pr)return;
@@ -1129,6 +1172,7 @@ function decideCaptive(name,act){
   if(act==='release'){delete S.prisoners[name];resTxt='đã thả về';if(placeGeneralHome(name,pr.from))log('🤝 Đã thả '+name+' — trở về phe '+FACTIONS[pr.from].name+'.');else log('🤝 Đã thả '+name+' — phe cũ đã diệt vong, '+name+' quy ẩn giang hồ.');}
   else if(act==='execute'){delete S.prisoners[name];resTxt='đã chém đầu';log('⚔️ Đã chém đầu tù binh '+name+' ('+FACTIONS[pr.from].name+') thị chúng!');}
   else if(act==='recruit'){
+    if(isLord(name)){toast('👑 '+name+' là chủ thế lực — không thể chiêu mộ! Chỉ thả, chém hoặc giam được thôi ba.');return;}
     const rate=prisonerRate(name,pr);
     if(Math.random()*100<rate){delete S.prisoners[name];placeGeneralHome(name,S.player);resTxt='🎉 ĐÃ QUY HÀNG phe ba!';log('🎉 Chiêu mộ tại chỗ thành công ('+rate+'%): '+name+' quy hàng phe '+FACTIONS[S.player].name+'!');toast('🎉 '+name+' đã quy hàng!');questProg('prisrecruit',1);telemetry('prisoner',{act:'recruit_spot',name:name});achCheck();}
     else{resTxt='chiêu mộ thất bại ('+rate+'%) — đã giam lại chờ thu phục';log('🎲 Chiêu mộ tại chỗ '+name+' thất bại (tỷ lệ '+rate+'%) — giam lại, chờ tháng Ngoại giao chiêu hàng tiếp.');toast(name+' chưa chịu hàng ('+rate+'%). Đã giam lại chờ thu phục.');}
@@ -1140,6 +1184,7 @@ function decideCaptive(name,act){
 }
 function tryRecruitPrisoner(name){
   const pr=S.prisoners&&S.prisoners[name];if(!pr||pr.holder!==S.player)return;
+  if(isLord(name)){toast('👑 '+name+' là chủ thế lực — chủ soái thà chết không hàng, chiêu hàng không được đâu ba.');return;}
   if(monthType()!=='ngoai'){toast('📅 Chiêu hàng là việc 🤝 Ngoại giao — tháng này là tháng '+MONTH_TYPES[monthType()].icon+' '+MONTH_TYPES[monthType()].name+', chờ tháng Ngoại giao nhé ba.');return;}
   if(pr.tried){toast(name+' đã được chiêu hàng ở tháng này rồi — chờ tháng sau.');return;}
   pr.tried=true;const rate=prisonerRate(name,pr);
@@ -1160,7 +1205,7 @@ function processPrisoners(){
     if(!REGIONS.some(r=>S.regions[r.id].owner===pr.holder)){delete S.prisoners[n];if(placeGeneralHome(n,pr.from))log('🕊️ '+FACTIONS[pr.holder].name+' sụp đổ — '+n+' được tự do, trở về '+FACTIONS[pr.from].name+'.');return;}
     const _esc={N:0.10,R:0.13,S:0.16,SR:0.20}[HMAP[n].tier]||0.10;
     if(pr.turns>=3&&Math.random()<_esc){delete S.prisoners[n];if(placeGeneralHome(n,pr.from)){log('🏃 '+n+' đã vượt ngục trốn về '+FACTIONS[pr.from].name+'!');if(pr.holder===S.player)toast('🏃 Tù binh '+n+' vượt ngục trốn thoát!');}return;}
-    if(pr.holder!==S.player&&Math.random()*100<prisonerRate(n,pr)){const hf=pr.holder;delete S.prisoners[n];placeGeneralHome(n,hf);log('😱 '+n+' đã bị '+FACTIONS[hf].name+' chiêu hàng và theo địch!');if(pr.from===S.player)toast('😱 '+n+' đã đầu hàng '+FACTIONS[hf].name+'!');}
+    if(pr.holder!==S.player&&!isLord(n)&&Math.random()*100<prisonerRate(n,pr)){const hf=pr.holder;delete S.prisoners[n];placeGeneralHome(n,hf);log('😱 '+n+' đã bị '+FACTIONS[hf].name+' chiêu hàng và theo địch!');if(pr.from===S.player)toast('😱 '+n+' đã đầu hàng '+FACTIONS[hf].name+'!');}
   });
 }
 function openPrisoners(){
@@ -1171,7 +1216,7 @@ function openPrisoners(){
   if(!mine.length)h+='<div class="info">Chưa giam ai. Thắng trận và bắt sống tướng địch để có tù binh.</div>';
   for(const n of mine){const pr=S.prisoners[n];const hh=HMAP[n];const rate=prisonerRate(n,pr);
     h+='<div style="display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap"><img src="'+hh.img+'" style="width:38px;height:38px;border-radius:6px"><span><span class="tier t'+hh.tier+'">'+hh.tier+'</span> <b>'+n+'</b><br><small>'+FACTIONS[pr.from].name+' · giam ở '+RMAP[pr.city].name+' · đã giam '+pr.turns+' tháng · chiêu hàng: <b>'+rate+'%</b> · vượt ngục: <b>'+Math.round(({N:0.10,R:0.13,S:0.16,SR:0.20}[hh.tier]||0.10)*100)+'%</b>/tháng</small></span>'
-    +'<button onclick="tryRecruitPrisoner(\''+n+'\')" '+((pr.tried||monthType()!=='ngoai')?'disabled':'')+'>🎯 Chiêu hàng</button>'
+    +''+(isLord(n)?'<span style="color:#ffd24d">👑 Chủ thế lực</span>':'<button onclick="tryRecruitPrisoner(\''+n+'\')" '+((pr.tried||monthType()!=='ngoai')?'disabled':'')+'>🎯 Chiêu hàng</button>')+''
     +'<button onclick="decideCaptive(\''+n+'\',\'release\');openPrisoners()">🤝 Thả</button>'
     +'<button onclick="decideCaptive(\''+n+'\',\'execute\');openPrisoners()">⚔️ Chém</button></div>';}
   h+='<h4 style="margin-top:12px">😢 Tướng của ba bị địch giam ('+ours.length+')</h4>';
@@ -1249,7 +1294,7 @@ function monthHint(){
 /* ================= MAP / UI ================= */
 function showGame(){
   if(S&&!S.tutorial)S.tutorial={step:3,done:true};if(S&&!S.wishlist)S.wishlist=[];if(S&&S.freeUpgrades===undefined)S.freeUpgrades=0;
-  if(S&&(!S.album||!S.album.length))S.album=REGIONS.filter(r=>S.regions[r.id]&&S.regions[r.id].owner===S.player).flatMap(r=>S.regions[r.id].garrison.slice());if(S&&!S._albumSeeded)S._albumSeeded=1;if(S&&S.pityFree===undefined)S.pityFree=0;if(S&&S.streak===undefined)S.streak=0;if(S&&!S.chronicle)S.chronicle=[];if(S&&S.daily===undefined)S.daily=null;if(S&&!S.eventsDone)S.eventsDone={};if(S&&!S.difficulty)S.difficulty='normal';if(S)S.ver=SAVE_VERSION;
+  if(S&&(!S.album||!S.album.length))S.album=REGIONS.filter(r=>S.regions[r.id]&&S.regions[r.id].owner===S.player).flatMap(r=>S.regions[r.id].garrison.slice());if(S&&!S._albumSeeded)S._albumSeeded=1;if(S&&S.pityFree===undefined)S.pityFree=0;if(S&&S.streak===undefined)S.streak=0;if(S&&!S.chronicle)S.chronicle=[];if(S&&S.daily===undefined)S.daily=null;if(S&&!S.eventsDone)S.eventsDone={};if(S&&!S.difficulty)S.difficulty='normal';if(S&&!S.lords)S.lords=Object.assign({},S.scenario==='dongtrac'?LORDS_DT:LORDS_CLASSIC);if(S&&!S.lordSet){S.lordSet={};if(S.lords)Object.values(S.lords).forEach(n=>S.lordSet[n]=1);}if(S)S.ver=SAVE_VERSION;
   if(S&&!S.freePool)S.freePool=FREE_NAMES().filter(n=>!REGIONS.some(r=>S.regions[r.id]&&S.regions[r.id].garrison.includes(n)));
   if(S&&!S.freeVisits)S.freeVisits={};if(S&&!S.cmd)S.cmd={};
   $('startScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');
@@ -1798,7 +1843,7 @@ function useSkill(side,gen,multX){
   const _tier=HMAP[gen.name]?HMAP[gen.name].tier:'N';B.shake=Math.max(B.shake,_tier==='SR'?TUNING.shakeSR:_tier==='S'?TUNING.shakeS:TUNING.shakeNorm);const _hs=_tier==='SR'?TUNING.hitStopSR:_tier==='S'?TUNING.hitStopS:0;if(_hs)B.freeze=Math.max(B.freeze||0,_hs/16.7);B.slowmo=_tier==='SR'?48:_tier==='S'?22:0;sfxSkillSfx(sk.fx);
   const fxSrc=FXSRC[sk.fx];if(!B.fx)B.fx={};if(!B.fx[fxSrc])loadFx(fxSrc);
   const pattern=FX_PATTERN[sk.fx]||'Võ tướng';
-  const dmgM=dmgCap(((gen.passive&&gen.passive.skillDmg)||1)*1.3);let zoneC=null;let hitTargets=[];
+  const _hh=HMAP[gen.name]||{};const _cst=gen.role==='Mưu sĩ'?(_hh.tri||50):gen.role==='Quân chủ'?Math.max(_hh.chi||0,((gen.vo||0)+(_hh.tri||0))/2):(gen.vo||50);const dmgM=dmgCap(((gen.passive&&gen.passive.skillDmg)||1)*1.3*(0.5+(_cst||50)/100));let zoneC=null;let hitTargets=[];
   const centroid=pool=>pool.length?{x:pool.reduce((a,u)=>a+u.x,0)/pool.length,y:pool.reduce((a,u)=>a+u.y,0)/pool.length}:{x:cv.width/2,y:cv.height/2};
   if(sk.drain)B.moraleBonus[foe]=Math.max(-30,B.moraleBonus[foe]-sk.drain*tier);
   if(sk.sp)B.moraleBonus[side]=Math.min(24,B.moraleBonus[side]+Math.round(sk.sp/3));
@@ -2756,7 +2801,7 @@ function finishBattle(){
     +'<div style="margin-top:6px;font-weight:700">⚔️ Dame từng tướng gây ra:</div>'+genDmgList('atk')+genDmgList('def')
     +'<div style="margin-top:6px;font-weight:700">🪖 Dame lính gây ra:</div>'
     +'<div>Bên công: <b>'+fmtN(B.solDmg?B.solDmg.atk:0)+'</b> · Bên thủ: <b>'+fmtN(B.solDmg?B.solDmg.def:0)+'</b></div></div>';}
-  for(const r of REGIONS){const st=S.regions[r.id];if(st.garrison)st.garrison=st.garrison.filter(n=>!gone.has(n));}
+  gone.forEach(n=>throneCheck(n));for(const r of REGIONS){const st=S.regions[r.id];if(st.garrison)st.garrison=st.garrison.filter(n=>!gone.has(n));}
   if(B.retreat&&B.retreatSide==='atk'&&from){for(const n of B.atkGens)if(!gone.has(n)&&!from.garrison.includes(n))from.garrison.push(n);}
   if(captured.length){const wf=winnerSide==='atk'?B.atkFac:B.defFac;const lf=loserSide==='atk'?B.atkFac:B.defFac;
     let cityId=(S.regions[B.toId].owner===wf)?B.toId:null;
@@ -2764,7 +2809,7 @@ function finishBattle(){
     for(const n of captured)makePrisoner(n,wf,lf,cityId||B.toId);
     if(wf===S.player){
       body+='<br><br>⛓️ <b>Bắt sống được '+captured.length+' tướng địch!</b> Quyết định số phận từng người (không chọn = giam giữ chờ thu phục):';
-      for(const n of captured){const h=HMAP[n];body+='<div data-caprow="'+n+'" style="display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap"><img src="'+h.img+'" style="width:34px;height:34px;border-radius:6px"><span><span class="tier t'+h.tier+'">'+h.tier+'</span> <b>'+n+'</b> <small>('+FACTIONS[lf].name+')</small></span><button onclick="decideCaptive(\''+n+'\',\'release\')">🤝 Thả về</button><button onclick="decideCaptive(\''+n+'\',\'execute\')">⚔️ Chém</button><button onclick="decideCaptive(\''+n+'\',\'recruit\')">🎉 Chiêu mộ ngay ('+prisonerRate(n,S.prisoners[n])+'%)</button><button onclick="decideCaptive(\''+n+'\',\'hold\')">🔒 Giam chờ thu phục</button></div>';}
+      for(const n of captured){const h=HMAP[n];body+='<div data-caprow="'+n+'" style="display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap"><img src="'+h.img+'" style="width:34px;height:34px;border-radius:6px"><span><span class="tier t'+h.tier+'">'+h.tier+'</span> <b>'+n+'</b> <small>('+FACTIONS[lf].name+')</small></span><button onclick="decideCaptive(\''+n+'\',\'release\')">🤝 Thả về</button><button onclick="decideCaptive(\''+n+'\',\'execute\')">⚔️ Chém</button>'+(isLord(n)?'<span style="color:#ffd24d">👑 Chủ thế lực — không chiêu mộ được</span>':'<button onclick="decideCaptive(\''+n+'\',\'recruit\')">🎉 Chiêu mộ ngay ('+prisonerRate(n,S.prisoners[n])+'%)</button>')+'<button onclick="decideCaptive(\''+n+'\',\'hold\')">🔒 Giam chờ thu phục</button></div>';}
     }else{
       const held=[],rel=[],exe=[];
       for(const n of captured){const roll=Math.random();if(roll<0.10){delete S.prisoners[n];exe.push(n);}else if(roll<0.20){delete S.prisoners[n];placeGeneralHome(n,lf);rel.push(n);}else held.push(n);}
@@ -3262,6 +3307,7 @@ function showHeroDetail(name){questProg('viewhero',1);
     +'<div class="info" style="margin-top:10px;line-height:1.65">⚡ <b>Chủ động — '+h.skill+'</b> · <i>'+skillTags(h.skill).join(' · ')+'</i><br>'+skillDesc(h.skill)+'<br>'
     +'🛡️ <b>Bị động — '+h.passive.name+'</b>: '+h.passive.desc+'<br>'
     +'✦ <b>Talent ('+TALENT_DOM[h.talentDom]+') — '+(td?td.icon+' ':'')+'<span data-talent="'+h.talent+'" style="text-decoration:underline dotted;cursor:pointer">'+h.talent+'</span></b>: '+(td?td.desc:'')+' · hồi chiêu '+(td?td.cd:0)+' tháng · tỷ lệ thành công '+(td?Math.round((td.rate||0.8)*100):0)+'%<br>'
+    +(lordFacOf(name)?('👑 <b>Chủ thế lực '+FACTIONS[lordFacOf(name)].name+'</b> — không thể bị chiêu mộ; nếu bị bắt hay tử trận, ngôi sẽ truyền cho tướng còn lại mạnh nhất của phe.<br>'):'')
     +(BOND_OF[name]?('💞 <b>Duyên phận — '+BOND_OF[name].mate+'</b>: cùng ra trận, khi cả hai cùng đủ đòn sẽ tung chiêu chung <b>'+BOND_OF[name].name+'</b> mạnh gấp 2,5 lần chiêu thường.<br>'):'')
 
     +((homes.length&&S.regions[homes[0].id].owner===S.player)?'<div style="margin-top:6px"><button id="hdMove" class="tbtn">➡️ Điều tướng sang thành khác</button><div id="moveTargets" style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"></div></div>':'')
