@@ -1125,12 +1125,18 @@ function makePrisoner(name,holder,fromFac,cityId){if(!S.prisoners)S.prisoners={}
 function prisonerRate(name,pr){const h=HMAP[name];const base={N:60,R:45,S:30,SR:15}[h.tier]||40;return Math.min(90,base+Math.min(25,(pr.turns||0)*5));}
 function decideCaptive(name,act){
   if(!S.prisoners)return;const pr=S.prisoners[name];if(!pr)return;
-  if(act==='release'){delete S.prisoners[name];if(placeGeneralHome(name,pr.from))log('🤝 Đã thả '+name+' — trở về phe '+FACTIONS[pr.from].name+'.');else log('🤝 Đã thả '+name+' — phe cũ đã diệt vong, '+name+' quy ẩn giang hồ.');}
-  else if(act==='execute'){delete S.prisoners[name];log('⚔️ Đã chém đầu tù binh '+name+' ('+FACTIONS[pr.from].name+') thị chúng!');}
-  else{log('🔒 Giam '+name+' ở '+RMAP[pr.city].name+' chờ thu phục.');}
+  let resTxt='';
+  if(act==='release'){delete S.prisoners[name];resTxt='đã thả về';if(placeGeneralHome(name,pr.from))log('🤝 Đã thả '+name+' — trở về phe '+FACTIONS[pr.from].name+'.');else log('🤝 Đã thả '+name+' — phe cũ đã diệt vong, '+name+' quy ẩn giang hồ.');}
+  else if(act==='execute'){delete S.prisoners[name];resTxt='đã chém đầu';log('⚔️ Đã chém đầu tù binh '+name+' ('+FACTIONS[pr.from].name+') thị chúng!');}
+  else if(act==='recruit'){
+    const rate=prisonerRate(name,pr);
+    if(Math.random()*100<rate){delete S.prisoners[name];placeGeneralHome(name,S.player);resTxt='🎉 ĐÃ QUY HÀNG phe ba!';log('🎉 Chiêu mộ tại chỗ thành công ('+rate+'%): '+name+' quy hàng phe '+FACTIONS[S.player].name+'!');toast('🎉 '+name+' đã quy hàng!');questProg('prisrecruit',1);telemetry('prisoner',{act:'recruit_spot',name:name});achCheck();}
+    else{resTxt='chiêu mộ thất bại ('+rate+'%) — đã giam lại chờ thu phục';log('🎲 Chiêu mộ tại chỗ '+name+' thất bại (tỷ lệ '+rate+'%) — giam lại, chờ tháng Ngoại giao chiêu hàng tiếp.');toast(name+' chưa chịu hàng ('+rate+'%). Đã giam lại chờ thu phục.');}
+  }
+  else{resTxt='đã giam giữ chờ thu phục';log('🔒 Giam '+name+' ở '+RMAP[pr.city].name+' chờ thu phục.');}
   save();renderTop();refreshNodes();renderPanel();
   let row=null;try{row=document.querySelector('[data-caprow="'+name+'"]');}catch(e){}
-  if(row)row.innerHTML='<span style="color:#9fd08a">✔️ <b>'+name+'</b> — '+(act==='release'?'đã thả về':act==='execute'?'đã chém đầu':'đã giam giữ chờ thu phục')+'</span>';
+  if(row)row.innerHTML='<span style="color:#9fd08a">✔️ <b>'+name+'</b> — '+resTxt+'</span>';
 }
 function tryRecruitPrisoner(name){
   const pr=S.prisoners&&S.prisoners[name];if(!pr||pr.holder!==S.player)return;
@@ -1752,6 +1758,7 @@ function loadFx(src){if(!B||!B.fx)return;if(!B.fxGlow)B.fxGlow={};if(B.fx[src])r
 const FX_COMPANION=[['fire','vfire'],['phoenix','vfire'],['flame','vfire'],['meteor','vfire'],['sun','vholy'],['ice','vfrost'],['frost','vfrost'],['snow','vfrost'],['water','vfrost'],['thunder','vthunder'],['purple','vvenom'],['poison','vvenom'],['blood','vshadow'],['shadow','vshadow'],['rainbow','vholy'],['lotus','vholy'],['yang','vholy'],['taiji','vholy'],['star','vholy'],['dipper','vholy']];
 function skillImg2(fxSrc,tier,sk,skName){try{if(tier<2&&(sk.mult||1)<1.35)return null;let key=null;for(const [kw,k] of FX_COMPANION){if(fxSrc.includes(kw)){key=k;break;}}if(!key)key=['vfire','vfrost','vholy','vshadow','vthunder','vvenom'][[...(skName||'skill')].reduce((a,c)=>a+c.charCodeAt(0),0)%6];const src=FXSRC[key];if(!src)return null;if(!B.fx[src])loadFx(src);return B.fx[src]||null;}catch(e){return null;}}
 function pushSkillAnim(o){
+  if(B._comboAnim)o.big=1.45;
   const sty=SKILL_FX_STYLE[o.skName]||{hue:0,pat:'blast'};o.hue=sty.hue;
   if(B.effects.length<110){B.effects.push({x:o.x,y:o.y,life:24,type:'ring',color:'#ffe9a0'});
     if((o.tier||0)>=2)B.effects.push({x:o.x,y:o.y,life:31,type:'ring',color:'#fff3b0'});
@@ -2352,8 +2359,12 @@ function battleLoop(ts){
           if(_bp&&_bp.silenceT<=0){
             if((_bp.hitCount||0)>=(_bp.castEvery||4)){
               g.hitCount=0;_bp.hitCount=0;B.comboCount=(B.comboCount||0)+1;
+              const _foes=B.units.filter(u=>u.side!==g.side&&!u.dead);const _tc=_foes.length?{x:_foes.reduce((a2,u)=>a2+u.x,0)/_foes.length,y:_foes.reduce((a2,u)=>a2+u.y,0)/_foes.length}:{x:(g.x+_bp.x)/2,y:(g.y+_bp.y)/2};
+              if(!B.comboFx)B.comboFx=[];B.comboFx.push({g1:g,g2:_bp,tx:_tc.x,ty:_tc.y,t:0,dur:54});
+              B._comboAnim=true;
               try{useSkill(g.side,g,1.25);}catch(e){}
               try{useSkill(_bp.side,_bp,1.25);}catch(e){}
+              B._comboAnim=false;
               B.texts.push({x:(g.x+_bp.x)/2,y:Math.min(g.y,_bp.y)-58,life:74,txt:'⚔️ HỢP KÍCH · '+BOND_OF[g.name].name+'!',color:'#ffd24d',big:true});
               B.shake=Math.max(B.shake,8);
             }
@@ -2542,7 +2553,7 @@ function battleLoop(ts){
       ctx.save();ctx.globalCompositeOperation='lighter';
       const fade=p<0.14?p/0.14:(p>0.78?(1-p)/0.22:1);
       if(imgU&&(imgU.tagName==='CANVAS'||(imgU.complete&&imgU.naturalWidth))){
-        const sz=(215+65*an.tier)*(an.small||1)*(0.55+0.55*ease);
+        const sz=(215+65*an.tier)*(an.small||1)*(an.big||1)*(0.55+0.55*ease);
         ctx.translate(an.x,an.y-10*ease);
         ctx.globalAlpha=fade*0.97;ctx.rotate(an.dir*ease*0.9);ctx.drawImage(imgU,-sz/2,-sz/2,sz,sz);
         ctx.translate(-an.x,-an.y+10*ease);
@@ -2564,6 +2575,19 @@ function battleLoop(ts){
       }
       ctx.restore();return true;
     });
+  }
+  if(B.comboFx&&B.comboFx.length){
+    for(let i=B.comboFx.length-1;i>=0;i--){const c=B.comboFx[i];c.t+=edt;const p=c.t/c.dur;if(p>=1){B.comboFx.splice(i,1);continue;}
+      const a=1-p,x1=c.g1.x,y1=c.g1.y-26,x2=c.g2.x,y2=c.g2.y-26;
+      ctx.save();
+      ctx.strokeStyle='rgba(255,170,60,'+(0.55*a).toFixed(3)+')';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+      ctx.shadowColor='#ffd24d';ctx.shadowBlur=16;
+      ctx.strokeStyle='rgba(255,205,70,'+(0.9*a).toFixed(3)+')';ctx.lineWidth=5-2.4*p;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(c.tx,c.ty);ctx.moveTo(x2,y2);ctx.lineTo(c.tx,c.ty);ctx.stroke();
+      ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,235,'+(0.95*a).toFixed(3)+')';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(c.tx,c.ty);ctx.moveTo(x2,y2);ctx.lineTo(c.tx,c.ty);ctx.stroke();
+      ctx.fillStyle='rgba(255,240,190,'+(0.32*a).toFixed(3)+')';ctx.beginPath();ctx.arc(c.tx,c.ty,30-10*p,0,6.29);ctx.fill();
+      ctx.strokeStyle='rgba(255,215,90,'+(0.95*a).toFixed(3)+')';ctx.lineWidth=3.6;ctx.beginPath();ctx.arc(c.tx,c.ty,14+p*128,0,6.29);ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,240,'+(0.75*a).toFixed(3)+')';ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(c.tx,c.ty,8+p*88,0,6.29);ctx.stroke();
+      ctx.restore();}
   }
   if(B.projs)for(const p of B.projs){ctx.save();
     if(p.trail)p.trail.forEach((tp,i)=>{ctx.globalAlpha=0.25+i/p.trail.length*0.55;ctx.fillStyle=p.type==='magic'?'#8b3dff':'#ffe9a8';ctx.beginPath();ctx.arc(tp.x,tp.y,2.2+i*0.55,0,6.29);ctx.fill();});
@@ -2705,7 +2729,7 @@ function finishBattle(){
     for(const n of captured)makePrisoner(n,wf,lf,cityId||B.toId);
     if(wf===S.player){
       body+='<br><br>⛓️ <b>Bắt sống được '+captured.length+' tướng địch!</b> Quyết định số phận từng người (không chọn = giam giữ chờ thu phục):';
-      for(const n of captured){const h=HMAP[n];body+='<div data-caprow="'+n+'" style="display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap"><img src="'+h.img+'" style="width:34px;height:34px;border-radius:6px"><span><span class="tier t'+h.tier+'">'+h.tier+'</span> <b>'+n+'</b> <small>('+FACTIONS[lf].name+')</small></span><button onclick="decideCaptive(\''+n+'\',\'release\')">🤝 Thả về</button><button onclick="decideCaptive(\''+n+'\',\'execute\')">⚔️ Chém</button><button onclick="decideCaptive(\''+n+'\',\'hold\')">🔒 Giam chờ thu phục</button></div>';}
+      for(const n of captured){const h=HMAP[n];body+='<div data-caprow="'+n+'" style="display:flex;align-items:center;gap:6px;margin:6px 0;flex-wrap:wrap"><img src="'+h.img+'" style="width:34px;height:34px;border-radius:6px"><span><span class="tier t'+h.tier+'">'+h.tier+'</span> <b>'+n+'</b> <small>('+FACTIONS[lf].name+')</small></span><button onclick="decideCaptive(\''+n+'\',\'release\')">🤝 Thả về</button><button onclick="decideCaptive(\''+n+'\',\'execute\')">⚔️ Chém</button><button onclick="decideCaptive(\''+n+'\',\'recruit\')">🎉 Chiêu mộ ngay ('+prisonerRate(n,S.prisoners[n])+'%)</button><button onclick="decideCaptive(\''+n+'\',\'hold\')">🔒 Giam chờ thu phục</button></div>';}
     }else{
       const held=[],rel=[],exe=[];
       for(const n of captured){const roll=Math.random();if(roll<0.10){delete S.prisoners[n];exe.push(n);}else if(roll<0.20){delete S.prisoners[n];placeGeneralHome(n,lf);rel.push(n);}else held.push(n);}
