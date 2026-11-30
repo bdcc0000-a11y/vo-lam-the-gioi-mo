@@ -169,6 +169,19 @@ h1,h2,h3{font-family:"Noto Serif",serif;margin:0}
 .elb{display:inline-block;border-radius:9px;padding:0 7px;font-size:11px;font-weight:800;color:#1c1206;vertical-align:1px}
 .elb-fire{background:#ff9d3c}.elb-frost{background:#aee6ff}.elb-venom{background:#9fe870}.elb-thunder{background:#ffe97a}.elb-shadow{background:#d9a5e8}.elb-holy{background:#ffe9a8}
 .setTag{display:inline-block;background:#6b4213;border:1px solid var(--gold);border-radius:5px;color:#ffe9bd;font-weight:800;font-size:11.5px;padding:1px 7px}
+/* ===== Panel Võ Học chia 3 TAB: Chiêu Thức · Liên Chiêu · Tâm Pháp ===== */
+.vtabs{display:flex;gap:6px;margin:8px 0 2px}
+.vtab{flex:1;background:#1c1109;border:1.5px solid #5d421f;color:#e8d5ae;border-radius:8px;padding:8px 4px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;min-height:40px}
+.vtab.on{background:var(--gold);color:#241708;border-color:var(--gold2);box-shadow:0 0 9px rgba(224,170,78,.45)}
+/* Lưới Tâm Pháp gọn: 2 cột (màn rất hẹp xuống 1 cột), mỗi ô chỉ tên + 1 dòng hiệu ứng + trạng thái */
+.tamGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+@media(max-width:420px){.tamGrid{grid-template-columns:1fr}}
+.tamCell{background:#1c1109;border:1px solid #5d421f;border-radius:8px;padding:7px 9px}
+.tamCell.eq{border-color:var(--gold2);box-shadow:0 0 8px rgba(224,170,78,.35)}
+.tamCell .tn{font-weight:700;color:#ffe9bd;font-size:13px;line-height:1.3}
+.tamCell .td{font-size:11.5px;color:var(--dim);line-height:1.35;margin:2px 0 6px}
+.tamCell .btn{font-size:11.5px;padding:4px 10px}
+.tamCell.lock{opacity:.72}
 @media(max-width:820px){
   /* Thanh skill: gom về cụm phải-dưới, ngay phía trên cụm nút hành động */
   #skillBar{left:auto;right:12px;transform:none;bottom:calc(196px + env(safe-area-inset-bottom,0px))}
@@ -284,8 +297,8 @@ body.inGame{position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden;over
     <div class="selHead">
       <div>
         <h1>Võ Lâm — Thế Giới Mở 2.5D</h1>
-        <p>Chọn một trong 120 hiệp khách từ 6 tấm thẻ nhân vật để bắt đầu hành trình: khám phá <b>30 vùng đất</b> — thế giới 14.172 × 11.810, rộng gấp đôi diện tích bản trước (cùng 12 hang động/bí cảnh), luyện võ, kết giao NPC, làm nhiệm vụ và quyết chiến Đông Phương Bất Bại.</p>
-        <p style="margin-top:6px">🌏 <b>Bản mở rộng Đại Giang Hồ:</b> 30 vùng · 12 hang động &amp; bí cảnh · 12 môn phái · sự kiện thế giới theo lịch · ngựa &amp; xa phu &amp; thuyền · lập phái riêng · thần binh · linh thú · thành tựu &amp; danh hiệu.</p><p style="margin-top:6px">🏯 <b>Mới:</b> cả 12 môn phái đều có <b>tổng đàn riêng</b> to đẹp tại vùng trụ sở — sơn môn gắn biển tên phái, thần đạo lát đá dẫn lên đại điện mái màu riêng trên nền cao, lư hương giữa sân, đệ tử xếp hàng luyện công; chưởng môn &amp; trưởng lão đứng trước đại điện, tới cổng bấm <b>E</b> để mở panel Môn Phái.</p><p style="margin-top:6px">🔗 <b>Võ học nâng cấp:</b> Liên Chiêu nay lưu <b>3 bộ chuỗi</b> — chuỗi <b>thuần phái</b> (3 chiêu cùng phái) nổ <b>Tuyệt Học Hợp Kích 260%</b> mang tên riêng từng phái, trình diễn 3 giai đoạn tụ khí → bùng nổ → sóng xung kích. <b>Biến Chiêu</b> khoác <b>hào quang nguyên tố</b> (🔥 Hỏa · ❄️ Băng · ☠️ Độc · ⚡ Lôi · 🌑 Ám · ✨ Quang) phủ lên ảnh chiêu — xem &amp; xếp chuỗi trong panel Võ Học (V).</p><p style="margin-top:6px">✨ Đã có đủ 8 phase: NPC sống theo lịch trình · 8 môn phái &amp; 32+ chiêu võ học · Chương 2 nhiều kết thúc &amp; kỳ ngộ · tình duyên, hôn nhân, nhà cửa · 6 nghề &amp; kinh tế liên vùng · <b>con cái, gia tộc &amp; truyền thừa</b> · màn tổng kết Truyền Kỳ.</p>
+        <p>Chọn một trong 120 hiệp khách từ 6 tấm thẻ nhân vật để bắt đầu hành trình: khám phá <b>120 vùng đất</b> — thế giới 28.344 × 23.620, rộng gấp 4 lần diện tích bản trước (cùng 18 hang động/bí cảnh), luyện võ, kết giao NPC, làm nhiệm vụ và quyết chiến Đông Phương Bất Bại.</p>
+        <p style="margin-top:6px">🌏 <b>Bản mở rộng Đại Giang Hồ v5:</b> 120 vùng · 18 hang động &amp; bí cảnh · 12 môn phái · 4 field boss vùng xa · thời tiết theo vùng &amp; bốn mùa ăn vào gameplay · sự kiện động ngay trên bản đồ · vật tương tác khắp nơi (bia đá, giếng nước, tượng thần, bảng cáo thị…) · danh tiếng riêng từng vùng · sự kiện thế giới theo lịch · ngựa &amp; xa phu &amp; thuyền · lập phái riêng · thần binh · linh thú · thành tựu &amp; danh hiệu.</p><p style="margin-top:6px">🏯 <b>Mới:</b> cả 12 môn phái đều có <b>tổng đàn riêng</b> to đẹp tại vùng trụ sở — sơn môn gắn biển tên phái, thần đạo lát đá dẫn lên đại điện mái màu riêng trên nền cao, lư hương giữa sân, đệ tử xếp hàng luyện công; chưởng môn &amp; trưởng lão đứng trước đại điện, tới cổng bấm <b>E</b> để mở panel Môn Phái.</p><p style="margin-top:6px">🔗 <b>Võ học nâng cấp:</b> Liên Chiêu nay lưu <b>3 bộ chuỗi</b> — chuỗi <b>thuần phái</b> (3 chiêu cùng phái) nổ <b>Tuyệt Học Hợp Kích 260%</b> mang tên riêng từng phái, trình diễn 3 giai đoạn tụ khí → bùng nổ → sóng xung kích. <b>Biến Chiêu</b> khoác <b>hào quang nguyên tố</b> (🔥 Hỏa · ❄️ Băng · ☠️ Độc · ⚡ Lôi · 🌑 Ám · ✨ Quang) phủ lên ảnh chiêu — xem &amp; xếp chuỗi trong panel Võ Học (V).</p><p style="margin-top:6px">✨ Đã có đủ 8 phase: NPC sống theo lịch trình · 8 môn phái &amp; 32+ chiêu võ học · Chương 2 nhiều kết thúc &amp; kỳ ngộ · tình duyên, hôn nhân, nhà cửa · 6 nghề &amp; kinh tế liên vùng · <b>con cái, gia tộc &amp; truyền thừa</b> · màn tổng kết Truyền Kỳ.</p>
       </div>
       <div class="selTools">
         <input id="searchBox" type="search" placeholder="Tìm hiệp khách, môn phái…" aria-label="Tìm nhân vật" />
@@ -329,7 +342,7 @@ body.inGame{position:fixed;inset:0;width:100%;height:100dvh;overflow:hidden;over
     </div>
   </div>
 
-  <canvas id="minimap" width="200" height="166"></canvas>
+  <canvas id="minimap" width="240" height="200"></canvas>
 
   <div id="zoneToast"><div class="zn" id="zoneName"></div><div class="zs" id="zoneSub"></div></div>
 
@@ -497,7 +510,7 @@ $("searchBox").addEventListener("input",e=>renderGrid(e.target.value));
    saveGame luôn ghi snap (không ghi bản mở khóa tạm), thoát test khôi phục snap nguyên vẹn. */
 const SKILL_TEST={on:false,noCd:false,snap:null};
 const SAVE_KEY="volam_thegioimo_v1";
-const WORLD_VER=4, PREV_ZW=1500, OLD_ZW=1670; // v4: ZW 1670 -> 2362 (diện tích x2, mỗi chiều x1,4142) + 12 võ đường môn phái; v3: ZW1670; v2: ZW1500; không field: lưới cũ ZW900
+const WORLD_VER=5, PREV_ZW=1500, OLD_ZW=1670; // v5: lưới 6x5 -> 12x10 = 120 vùng (diện tích x4, ZW giữ nguyên 2362, 30 vùng cũ giữ nguyên tọa độ nên save v4 nạp thẳng không cần scale); v4: ZW 1670 -> 2362 (diện tích x2) + 12 võ đường môn phái; v3: ZW1670; v2: ZW1500; không field: lưới cũ ZW900
 function saveGame(){ if(!G) return; try{localStorage.setItem(SAVE_KEY,JSON.stringify({
   charIdx:G.charIdx,lv:G.lv,exp:G.exp,gold:G.gold,x:G.p.x,y:G.p.y,sect:G.sect,aff:G.aff,
   mq:G.mq,items:G.items,bonusAtk:G.bonusAtk,kills:G.kills,
@@ -509,7 +522,8 @@ function saveGame(){ if(!G) return; try{localStorage.setItem(SAVE_KEY,JSON.strin
   innerLv:G.innerLv,swiftLv:G.swiftLv,insight:G.insight,day:G.day,selSlot:G.selSlot,
   story2:G.story2,spouse:G.spouse,spouseFollow:G.spouseFollow,house:G.house,chestGold:G.chestGold,chestPotion:G.chestPotion,
   jobs:G.jobs,gear:G.gear,equip:G.equip,flags:G.flags,escort:G.escort,dateDay:G.dateDay,trainDay:G.trainDay,homeTrainDay:G.homeTrainDay,
-  children:G.children,preg:G.preg,childFollow:G.childFollow,stats:G.stats,worldV2:WORLD_VER,visited:G.visited,horse:G.horse,mounted:G.mounted,ownSect:G.ownSect,pet:G.pet,ach:G.ach,cavesDone:G.cavesDone,caveLootDay:G.caveLootDay,title:G.title,wEv:G.wEv,frags:G.frags,south:G.south}))}catch(e){} }
+  children:G.children,preg:G.preg,childFollow:G.childFollow,stats:G.stats,worldV2:WORLD_VER,visited:G.visited,horse:G.horse,mounted:G.mounted,ownSect:G.ownSect,pet:G.pet,ach:G.ach,cavesDone:G.cavesDone,caveLootDay:G.caveLootDay,title:G.title,wEv:G.wEv,frags:G.frags,south:G.south,
+  zoneRep:G.zoneRep,chopped:G.chopped,fixed:G.fixed,bounty2:G.bounty2}))}catch(e){} }
 function loadSave(){ try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null}catch(e){return null} }
 const oldSave=loadSave();
 if(oldSave && CHARS[oldSave.charIdx]){ $("continueBtn").classList.remove("hidden");
@@ -548,7 +562,7 @@ function ambientTick(dt){ if(!AC||muted) return; ambTimer-=dt; if(ambTimer<=0){ 
   else if(Math.random()<0.35){ tone(2300+Math.random()*400,0.08,"sine",0.018,700); } } }
 
 /* ================= THẾ GIỚI ================= */
-const ZW=2362, WORLD_W=6*ZW, WORLD_H=5*ZW; // 14172 x 11810 = 167,4 trieu dv2 = dung 2,0x dien tich ban v3 (10020x8350), moi chieu x1,4142; luoi 30 vung 6x5 giu nguyen
+const ZW=2362, WORLD_W=12*ZW, WORLD_H=10*ZW; // v5: 28344 x 23620 = 120 vùng 12x10 — diện tích x4 so với v4 (14172x11810); khối 30 vùng cũ nằm ở góc Tây-Bắc (cx 0-5, cy 0-4) giữ nguyên vị trí tuyệt đối
 const AREA_R=(ZW/OLD_ZW)*(ZW/OLD_ZW); // ~2,0: he so dien tich de scale mat do quai/decor theo the gioi moi
 const ZONES=[
  {name:"Tuyết Sơn",sub:"Tuyết phủ quanh năm — cẩn thận lang tuyết",cx:1,cy:1,color:"#cfd8de",color2:"#aebfc9",danger:3,decor:"snow"},
@@ -582,16 +596,126 @@ const ZONES=[
  {name:"Cảng Tuyền Châu",sub:"Bến cảng lớn nhất — thuyền đi Hải Nam và vùng ven sông",cx:4,cy:4,color:"#8fae9d",color2:"#7a9a88",danger:1,decor:"port"},
  {name:"Đảo Hải Nam",sub:"Đảo xa khơi — chỉ đến được bằng thuyền từ cảng, khuyến nghị cấp 7+",cx:5,cy:4,color:"#c9b088",color2:"#b29971",danger:3,decor:"island"}];
 ZONES.forEach(z=>{z.x=z.cx*ZW;z.y=z.cy*ZW;z.w=ZW;z.h=ZW;});
+/* ===== v5: 90 VÙNG MỚI — khối Đông (cx 6-11 × cy 0-9) + khối Nam (cx 0-5 × cy 5-9) =====
+   [cx,cy,tên,decor,nguy hiểm,phụ đề] — nguy hiểm tăng theo khoảng cách từ Thôn Ngưu Gia (2,2); thị trấn = decor city/village/port + danger<=2 */
+const ZPAL={snow:["#dde6ea","#c3d2da"],mount:["#9aa48e","#828c76"],desert:["#dbbc72","#c9a95e"],swamp:["#6d7a4a","#59653c"],steppe:["#a9c46e","#93ad5c"],city:["#b39b6d","#9c855a"],village:["#9dbb72","#87a75f"],port:["#8fae9d","#7a9a88"],lake:["#7fae7d","#699a68"],island:["#c9a7b8","#b28ba0"],bamboo:["#5f9455","#4c7d45"],canyon:["#8d8474","#776e5f"],ruin:["#9a8a68","#857552"],forest:["#67975c","#54824b"],volcano:["#8a4a3a","#6f382a"],rain:["#3f7a4e","#326340"],plateau:["#b0a06a","#978757"],flowers:["#c9a7b8","#a98ba6"],isles:["#7fae9d","#63907e"]};
+const NEWZ=[
+ // --- khối Đông, cy 0 (cực Bắc-Đông) ---
+ [6,0,"Băng Nguyên Đông Bắc","snow",5,"Bình nguyên băng giá phía đông bắc — gió bấc cắt da, lang tuyết rình mồi"],
+ [7,0,"Núi Trường Bạch","mount",6,"Dãy núi tổ phương Đông — nhân sâm ngàn năm, hổ Trường Bạch, khuyến nghị cấp 13+"],
+ [8,0,"Rừng Thông Tuyết","snow",6,"Rừng thông phủ tuyết quanh năm, dấu chân thú dữ khắp nơi, khuyến nghị cấp 13+"],
+ [9,0,"Hồ Thiên Trì","lake",5,"Hồ miệng núi lửa trong xanh như gương — tương truyền có thủy quái"],
+ [10,0,"Đỉnh Thiên Trì","mount",7,"Đỉnh cao mây phủ quanh năm, cao thủ ẩn cư, khuyến nghị cấp 15+"],
+ [11,0,"Băng Hải Cực Bắc","isles",7,"Biển băng cực bắc — hải cẩu, gấu trắng và thuyền đắm chứa báu vật, khuyến nghị cấp 15+"],
+ // --- cy 1 ---
+ [6,1,"Thảo Nguyên Đông","steppe",4,"Thảo nguyên phía đông — đàn ngựa hoang và bộ lạc Khiết Đan, khuyến nghị cấp 9+"],
+ [7,1,"Thành Liêu Dương","city",2,"Trọng trấn phương Đông — chợ sầm uất, quán trọ, thợ rèn đầy đủ"],
+ [8,1,"Rừng Bạch Dương","forest",4,"Rừng bạch dương bạt ngàn, thợ săn và tiều phu qua lại"],
+ [9,1,"Đầm Lầy Liêu Hà","swamp",5,"Đầm lầy ven sông Liêu — chướng khí, cá sấu đầm, khuyến nghị cấp 11+"],
+ [10,1,"Núi Yến Sơn","mount",6,"Dãy Yến Sơn hiểm trở án ngữ biên cương, khuyến nghị cấp 13+"],
+ [11,1,"Cảng Bột Hải","port",2,"Bến cảng Bột Hải — thuyền đi các đảo, chợ cá tấp nập"],
+ // --- cy 2 ---
+ [6,2,"Làng Táo Trang","village",2,"Làng quê yên bình nổi tiếng táo đỏ — có quán trọ và tiệm tạp hóa"],
+ [7,2,"Thành Đại Đồng","city",2,"Thành biên ải phương bắc — binh khí, ngựa chiến, thương nhân Vân Trung"],
+ [8,2,"Sa Mạc Đằng Cách Lý","desert",5,"Cồn cát nối tiếp chân trời, thương đội lạc đường không ít, khuyến nghị cấp 11+"],
+ [9,2,"Cao Nguyên Hoàng Thổ","plateau",5,"Cao nguyên đất vàng gió lộng — hang động đất của dân du mục, khuyến nghị cấp 11+"],
+ [10,2,"Hẻm Núi Hoàng Hà","canyon",6,"Hoàng Hà cuộn xiết giữa hai vách đá — đường mòn cheo leo, khuyến nghị cấp 13+"],
+ [11,2,"Bán Đảo Sơn Đông","isles",4,"Bán đảo nhô ra biển — làng chài, hải tặc thoắt ẩn thoắt hiện, khuyến nghị cấp 9+"],
+ // --- cy 3 ---
+ [6,3,"Thái Sơn","mount",5,"Đông Nhạc Thái Sơn — nơi phong thiện của đế vương, bậc đá 7.000 cấp, khuyến nghị cấp 11+"],
+ [7,3,"Thành Tế Nam","city",2,"Thành suối nguồn — 72 suối ngọt, văn nhân mặc khách tụ hội"],
+ [8,3,"Hồ Vi Sơn","lake",3,"Hồ nước ngọt mênh mông — thủy trại và ngư dân, khuyến nghị cấp 7+"],
+ [9,3,"Rừng Mưa Hoài Nam","rain",5,"Rừng mưa ẩm ướt phía nam sông Hoài — độc trùng, dây leo chằng chịt, khuyến nghị cấp 11+"],
+ [10,3,"Thung Lũng Hoa Đào Nguyên","flowers",3,"Thung lũng hoa đào nở bốn mùa — như chốn Đào Nguyên Tịch của Đào Tiềm, khuyến nghị cấp 7+"],
+ [11,3,"Quần Đảo Chu Sơn","isles",5,"Hàng trăm đảo lớn nhỏ — thuyền bè qua lại, hải tặc cát cứ, khuyến nghị cấp 11+"],
+ // --- cy 4 ---
+ [6,4,"Núi Lư Sơn","mount",4,"Lư Sơn mây mù, thác nước như dải lụa — ẩn sĩ và kỳ nhân, khuyến nghị cấp 9+"],
+ [7,4,"Hồ Bà Dương","lake",3,"Hồ nước ngọt lớn nhất — chim trời cá nước, thuyền buôn tấp nập, khuyến nghị cấp 7+"],
+ [8,4,"Thành Nam Xương","city",2,"Thành bên hồ Bà Dương — Đằng Vương Các ngắm hoàng hôn, chợ đêm sầm uất"],
+ [9,4,"Núi Vũ Di","mount",5,"Vũ Di sơn thủy — trà nham nổi tiếng, suối chín khúc quanh co, khuyến nghị cấp 11+"],
+ [10,4,"Đảo Lưu Cầu","isles",6,"Đảo lớn ngoài khơi Đông Hải — thổ dân và thương nhân hải ngoại, khuyến nghị cấp 13+"],
+ [11,4,"Biển Đông Hải","isles",6,"Mặt biển Đông Hải mênh mông — giao nhân và bão tố bất chợt, khuyến nghị cấp 13+"],
+ // --- cy 5 ---
+ [6,5,"Núi Hoàng Sơn","mount",5,"Hoàng Sơn kỳ tùng quái thạch vân hải — bậc đá lên trời, khuyến nghị cấp 11+"],
+ [7,5,"Thành Tô Châu","city",2,"Thiên đường hạ giới — lâm viên, tơ lụa, tửu lâu san sát"],
+ [8,5,"Thái Hồ","lake",3,"Thái Hồ 36 đảo — đá Thái Hồ quý, ngư trường giàu có, khuyến nghị cấp 7+"],
+ [9,5,"Rừng Trúc An Cát","bamboo",4,"Biển trúc xanh ngút ngàn — gấu trúc và kiếm khách ẩn cư, khuyến nghị cấp 9+"],
+ [10,5,"Cảng Ôn Châu","port",2,"Cảng biển phía nam Chiết — thuyền đi Lưu Cầu và quần đảo"],
+ [11,5,"Quần Đảo Tiên","isles",6,"Quần đảo mờ trong sương — tương truyền tiên nhân từng ghé, khuyến nghị cấp 13+"],
+ // --- cy 6 ---
+ [6,6,"Làng Châu Trang","village",2,"Thủy trấn Giang Nam — cầu đá, kênh đào, thuyền hoa"],
+ [7,6,"Thành Dương Châu","city",2,"Dương Châu phồn hoa — muối thương giàu có, tửu lâu ca kỹ"],
+ [8,6,"Núi Thiên Mục","mount",5,"Thiên Mục sơn cao — cây cổ thụ ngàn năm, suối nguồn trong vắt, khuyến nghị cấp 11+"],
+ [9,6,"Thung Lũng Hoa Lan","flowers",4,"Thung lũng lan rừng thơm ngát — dược thảo quý hiếm, khuyến nghị cấp 9+"],
+ [10,6,"Phổ Đà Sơn","island",4,"Đảo thánh địa Phật môn — chùa miếu trên đảo, hương khói không dứt, khuyến nghị cấp 9+"],
+ [11,6,"Hải Ngoại Tiên Sơn","isles",7,"Tiên sơn ngoài khơi xa — linh khí dồi dào, dị thú trấn giữ, khuyến nghị cấp 15+"],
+ // --- cy 7 ---
+ [6,7,"Núi Cửu Hoa","mount",5,"Cửu Hoa sơn — chín đỉnh như chín đóa sen, đất Phật môn, khuyến nghị cấp 11+"],
+ [7,7,"Sông Hoài Thủy","lake",3,"Sông Hoài uốn lượn — đê điều, làng chài hai bên bờ, khuyến nghị cấp 7+"],
+ [8,7,"Rừng Mưa Lĩnh Nam","rain",6,"Rừng mưa Lĩnh Nam nóng ẩm — chướng khí và mãng xà, khuyến nghị cấp 13+"],
+ [9,7,"Núi La Phù","mount",6,"La Phù sơn — nơi Cát Hồng luyện đan, đan dược và kỳ hoa, khuyến nghị cấp 13+"],
+ [10,7,"Thành Quảng Châu","city",2,"Thương cảng lớn nhất phương Nam — hàng hóa ngoại quốc, phiên chợ quốc tế"],
+ [11,7,"Quần Đảo Tây Sa","isles",6,"Quần đảo san hô xa khơi — ngọc trai, hải tặc và bão biển, khuyến nghị cấp 13+"],
+ // --- cy 8 ---
+ [6,8,"Hồ Động Đình","lake",4,"Động Đình hồ sóng vỗ — Nhạc Dương Lâu và thủy trại Bát Trận, khuyến nghị cấp 9+"],
+ [7,8,"Núi Hành Sơn","mount",5,"Nam Nhạc Hành Sơn — mây khói chùa chiền, đường núi quanh co, khuyến nghị cấp 11+"],
+ [8,8,"Cao Nguyên Quý Châu","plateau",6,"Cao nguyên núi non trùng điệp — sơn trại Miêu tộc, khuyến nghị cấp 13+"],
+ [9,8,"Thác Hoàng Quả Thụ","canyon",6,"Thác nước hùng vĩ nhất trời Nam — cầu vồng thường trực dưới chân thác, khuyến nghị cấp 13+"],
+ [10,8,"Rừng Nhiệt Đới Lĩnh Nam","rain",6,"Rừng nhiệt đới rậm rạp — voi rừng và hổ dữ, khuyến nghị cấp 13+"],
+ [11,8,"Bờ Vịnh Bắc Bộ","port",4,"Bờ vịnh phía nam — làng chài, chợ hải sản, thuyền đi đảo xa, khuyến nghị cấp 9+"],
+ // --- cy 9 (cực Đông-Nam, nguy hiểm nhất khối Đông) ---
+ [6,9,"Núi Vũ Lăng","mount",6,"Vũ Lăng sơn thủy hữu tình — động thiên và ẩn sĩ, khuyến nghị cấp 13+"],
+ [7,9,"Nam Ngạn Động Đình","lake",4,"Bờ nam Động Đình — lau sậy, chim nước, làng chài, khuyến nghị cấp 9+"],
+ [8,9,"Rừng Đá Thạch Lâm","canyon",6,"Rừng đá muôn hình vạn trạng như mê cung — dễ lạc đường, khuyến nghị cấp 13+"],
+ [9,9,"Cao Nguyên Vân Quý","plateau",7,"Cao nguyên Vân Quý mây trắng — sơn đạo hiểm trở, khuyến nghị cấp 15+"],
+ [10,9,"Rừng Mưa Biên Giới","rain",7,"Rừng mưa biên giới Việt–Quế — chướng độc, thú dữ bậc nhất, khuyến nghị cấp 15+"],
+ [11,9,"Núi Lửa Hải Đảo","volcano",8,"Núi lửa ngoài đảo xa vẫn âm ỉ phun khói — dung nham và hỏa thú, khuyến nghị cấp 17+"],
+ // --- khối Nam, cy 5 ---
+ [0,5,"Thành Đôn Hoàng","city",2,"Thành ốc đảo đầu con đường tơ lụa — hang Mạc Cao, thương đội lạc đà"],
+ [1,5,"Núi Kỳ Liên","mount",6,"Dãy Kỳ Liên tuyết phủ — đồng cỏ chân núi và ngựa tốt, khuyến nghị cấp 13+"],
+ [2,5,"Hồ Thanh Hải","lake",5,"Hồ muối xanh biếc trên cao nguyên — chim trời về tổ, khuyến nghị cấp 11+"],
+ [3,5,"Cao Nguyên Thanh Tạng","plateau",7,"Nóc nhà thế giới — gió lạnh thấu xương, bò yak và tăng lữ, khuyến nghị cấp 15+"],
+ [4,5,"Núi Tuyết Ngọc Long","snow",6,"Núi tuyết thiêng của người Nạp Tây — sông băng và hoa tuyết liên, khuyến nghị cấp 13+"],
+ [5,5,"Làng Gấm Vân","village",2,"Làng dệt gấm ngoại ô Thành Đô — yên bình, có trọ và tiệm tạp hóa"],
+ // --- cy 6 ---
+ [0,6,"Lâu Lan Cổ Thành","ruin",6,"Phế tích cổ thành giữa sa mạc — kho báu chôn vùi và oán hồn, khuyến nghị cấp 13+"],
+ [1,6,"Sa Mạc Ba Đan Cát Lâm","desert",6,"Sa mạc cồn cát hát — cát biết kêu, ốc đảo ẩn hiện, khuyến nghị cấp 13+"],
+ [2,6,"Thảo Nguyên Cam Nam","steppe",5,"Thảo nguyên cao — tăng viện và đàn bò yak, khuyến nghị cấp 11+"],
+ [3,6,"Hẻm Hổ Khiêu Hiệp","canyon",7,"Hẻm núi sâu hun hút, sông gầm như hổ nhảy — đường mòn sinh tử, khuyến nghị cấp 15+"],
+ [4,6,"Núi Thanh Thành","mount",5,"Thanh Thành u tĩnh — đất Đạo gia, đền miếu trong rừng sâu, khuyến nghị cấp 11+"],
+ [5,6,"Thị Trấn Giang Du","village",2,"Thị trấn quê hương thi tiên — tửu quán, thư viện, người buôn bán nhỏ"],
+ // --- cy 7 ---
+ [0,7,"Ốc Đảo Thổ Lỗ Phồn","island",4,"Ốc đảo葡萄 giữa lòng chảo lửa — nho khô và cổ thành Cao Xương, khuyến nghị cấp 9+"],
+ [1,7,"Núi Côn Luân Tây","mount",7,"Sườn tây Côn Luân — ngọc bích và tiên thảo, khuyến nghị cấp 15+"],
+ [2,7,"Sa Mạc Sài Đạt Mộc","desert",7,"Lòng chảo muối khô cằn — ảo ảnh và bão cát, khuyến nghị cấp 15+"],
+ [3,7,"Thượng Nguồn Trường Giang","lake",6,"Nơi Trường Giang bắt đầu — suối nguồn băng tan, khuyến nghị cấp 13+"],
+ [4,7,"Rừng Thần Nông Giá","rain",7,"Rừng nguyên sinh bí ẩn — dã nhân trong truyền thuyết, khuyến nghị cấp 15+"],
+ [5,7,"Thành Trùng Khánh","city",2,"Sơn thành trên núi — bến sông, thang đá, chợ đêm rực đèn"],
+ // --- cy 8 ---
+ [0,8,"Đại Sa Mạc Tử Thần","desert",8,"Tháp Khắc Lạp Mã Can — biển cát tử thần, vào được khó ra, khuyến nghị cấp 17+"],
+ [1,8,"Núi Thiên Sơn Nam","snow",7,"Sườn nam Thiên Sơn — sông băng, thông tuyết và sói trắng, khuyến nghị cấp 15+"],
+ [2,8,"Cao Nguyên Tây Tạng","plateau",8,"Cao nguyên cao nhất thế gian — không khí loãng, thú dữ cổ xưa, khuyến nghị cấp 17+"],
+ [3,8,"Núi Tuyết Mai Lý","snow",8,"Dãy tuyết sơn thiêng chưa ai chinh phục — tuyết lở bất chợt, khuyến nghị cấp 17+"],
+ [4,8,"Hẻm Núi Nộ Giang","canyon",7,"Nộ Giang gầm thét giữa hai dãy núi — cầu dây qua vực, khuyến nghị cấp 15+"],
+ [5,8,"Rừng Mưa Tây Song","rain",7,"Rừng mưa Bản Nạp — voi, công và chướng khí, khuyến nghị cấp 15+"],
+ // --- cy 9 (cực Tây-Nam, nguy hiểm nhất) ---
+ [0,9,"Hỏa Diệm Sơn","volcano",8,"Núi lửa đỏ rực như lò thiêu — hỏa thú và quặng lửa, khuyến nghị cấp 17+"],
+ [1,9,"Tử Vong Đầm Lầy","swamp",8,"Đầm lầy chướng độc chết chóc — xương trắng dưới bùn đen, khuyến nghị cấp 17+"],
+ [2,9,"Núi Tuyết Cực Tây","snow",8,"Dãy tuyết sơn cuối trời tây — bão tuyết quanh năm, khuyến nghị cấp 17+"],
+ [3,9,"Thung Lũng Hoa Dại","flowers",7,"Thung lũng hoa dại nở rộ giữa núi cao — đẹp mà đầy rắn độc, khuyến nghị cấp 15+"],
+ [4,9,"Thành Biên Ải Nam","city",4,"Thành trấn biên ải cực nam — đồn trú, chợ phiên đa tộc, khuyến nghị cấp 9+"],
+ [5,9,"Rừng Mưa Vân Nam Nam","rain",6,"Rừng mưa cuối trời nam — trà cổ thụ và dân tộc thiểu số, khuyến nghị cấp 13+"]];
+NEWZ.forEach(a=>{ const z={name:a[2],sub:a[5],cx:a[0],cy:a[1],color:ZPAL[a[3]][0],color2:ZPAL[a[3]][1],danger:a[4],decor:a[3]}; z.x=z.cx*ZW; z.y=z.cy*ZW; z.w=ZW; z.h=ZW; ZONES.push(z); });
 function zoneAt(x,y){ return ZONES.find(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)||ZONES[6]; }
 // Trang trí theo vùng (seeded, culling khi vẽ)
 ZONES.forEach((z,zi)=>{ const rnd=seededRand(1000+zi*77); z.items=[];
   const kinds={snow:["pine","rock","pine"],mount:["rock","pine","rock"],temple:["house","tree","lamp"],peak:["rock","torch","rock"],
-    island:["peach","peach","rock"],desert:["cactus","rock","bone"],village:["house","tree","field"],city:["house","house","lamp","stall"],bamboo:["bamboo","bamboo","rock"],lake:["tree","lotus","house"],steppe:["field","tree","field"],swamp:["lotus","tree","rock"],canyon:["rock","pine","rock"],port:["house","stall","lamp"],ruin:["rock","house","bone"],grass:["field","tree","field"]}[z.decor];
+    island:["peach","peach","rock"],desert:["cactus","rock","bone"],village:["house","tree","field"],city:["house","house","lamp","stall"],bamboo:["bamboo","bamboo","rock"],lake:["tree","lotus","house"],steppe:["field","tree","field"],swamp:["lotus","tree","rock"],canyon:["rock","pine","rock"],port:["house","stall","lamp"],ruin:["rock","house","bone"],grass:["field","tree","field"],forest:["tree","tree","pine"],volcano:["rock","torch","bone"],rain:["tree","bamboo","lotus"],plateau:["field","rock","pine"],flowers:["peach","field","tree"],isles:["peach","rock","house"]}[z.decor];
   const n=Math.round((z.decor==="city"?84:118)*(ZW/PREV_ZW)*(ZW/PREV_ZW)); // giu mat do trang tri khi ZW tang
   for(let i=0;i<n;i++){ const k=kinds[(rnd()*kinds.length)|0];
     z.items.push({k,x:z.x+30+rnd()*(ZW-60),y:z.y+40+rnd()*(ZW-80),s:0.8+rnd()*0.7}); }
-  if(["lake","island","port","swamp"].includes(z.decor)){ z.water={x:z.x+ZW*0.187,y:z.y+ZW*0.26,w:ZW*0.627,h:ZW*0.48}; }
-  if(z.decor==="lake"||z.decor==="port"){ z.items.push({k:"bridge",x:z.water.x,y:z.water.y+z.water.h/2-14,w:z.water.w}); }
+  if(["lake","island","port","swamp","isles"].includes(z.decor)){ z.water={x:z.x+ZW*0.187,y:z.y+ZW*0.26,w:ZW*0.627,h:ZW*0.48}; }
+  if(z.decor==="lake"||z.decor==="port"||z.decor==="isles"){ z.items.push({k:"bridge",x:z.water.x,y:z.water.y+z.water.h/2-14,w:z.water.w}); }
 });
 // Điểm bí kíp ở Hồ Tây (nhiệm vụ chính 3)
 const SECRET={x:ZONES[9].x+ZW/2,y:ZONES[9].y+ZW/2,taken:false};
@@ -1200,6 +1324,7 @@ function newState(charIdx,fromSave){
     cavesDone:sv?sv.cavesDone||{}:{}, caveLootDay:sv?sv.caveLootDay||{}:{}, title:sv?sv.title||"":"",
     wEv:sv?sv.wEv||null:null, frags:sv?sv.frags||0:0,
     south:(sv&&sv.south)?sv.south:{chestDay:0,chests:[],campDay:0,mangDay:0,hermit:0,hq:null},
+    zoneRep:sv?sv.zoneRep||{}:{}, chopped:sv?sv.chopped||{}:{}, fixed:sv?sv.fixed||{}:{}, bounty2:sv?sv.bounty2||null:null,
     p:{ x:sv?sv.x:ZONES[6].x+ZW/2, y:sv?sv.y:ZONES[6].y+ZW/2+30, face:1, vx:0, vy:0,
         hp:0,maxhp:0, mp:0,maxmp:100, atkT:0, combo:0, comboT:0, dashT:0, dashCd:0, hurtT:0, skillCd:0 } };
   if(sv&&!sv.worldV2&&sv.x!==undefined){ // MIGRATE save rat cu: luoi 5x2 ZW900 -> luoi 6x5 ZW hien tai
@@ -1250,7 +1375,9 @@ function foodBonus(){ if(G&&G.foodBuff&&G.foodBuff.t>G.time) return G.foodBuff; 
 function pAtk(){ const c=CHARS[G.charIdx]; return c.atk + (G.lv-1)*3 + G.bonusAtk + (G.sect?4+G.sectRank*2:0) + equipBonus().a + foodBonus().atk; }
 function pDef(){ const v=CHARS[G.charIdx].def + (G.lv-1)*2 + (G.innerLv-1) + equipBonus().d + foodBonus().def; return Math.round(v*(tamActive()==="Thiếu Lâm"?1.15:1)); } // Kim Cang Tâm Kinh: +15% thủ
 function pSpd(){ const v=CHARS[G.charIdx].spd + 130 + (G.swiftLv-1)*9 + equipBonus().s + foodBonus().spd; return Math.round(v*(tamActive()==="Cổ Mộ"?1.1:1)); } // Hàn Ngọc Tâm Pháp: +10% tốc độ
-function priceMul(){ return Math.max(0.6,Math.min(1.8,1 + G.infamy*0.012 - G.fame*0.004)); }
+function priceMul(){ let m=1 + G.infamy*0.012 - G.fame*0.004;
+  if(G.zoneRep&&G.p){ const zr=G.zoneRep[ZONES.indexOf(zoneAt(G.p.x,G.p.y))]||0; m-=zr*0.004; } // danh tiếng tại vùng: dân quý mến -> giá rẻ hơn (tối đa -40%), bị ghét -> đắt hơn
+  return Math.max(0.55,Math.min(1.9,m)); }
 function fameTitle(){ if(G.infamy>=40&&G.infamy>G.fame) return "☠️ Ác danh lừng lẫy"; if(G.infamy>=20&&G.infamy>G.fame) return "🌑 Ác danh"; if(G.fame>=60) return "🌟 Chính danh vang xa"; if(G.fame>=25) return "⭐ Chính danh"; if(G.infamy>=10) return "🌑 Tiếng xấu đồn xa"; return "🍃 Vô danh"; }
 function xpNeed(){ return 60 + G.lv*40; }
 /* ================= NPC (dùng sprite 34 nhân vật còn lại) ================= */
@@ -1327,6 +1454,21 @@ function buildNPCs(){
         job:"Giang hồ khách", pers:NPC_PERS[hash(nm+"p")%NPC_PERS.length],
         isLeader:false,isElder:false,generic:true, hp:64, maxhp:64, atk:10, act:"Làm việc", bubble:"", bubbleT:0, chatCd:0,
         hurtCd:0, fleeT:0, trainFxT:0, restT:0}); } });
+  // NPC THỊ TRẤN ĐẤT MỚI (v5): mỗi thị trấn/làng/cảng mới (vùng >= 30, danger<=2) có Thương nhân (mở shop) + Thợ rèn (rèn đồ) + Tửu bảo/Lang y — dùng lại nguyên hệ thống shop/rèn/thuốc hiện có
+  { const TSUR=["Trần","Lý","Vương","Triệu","Lưu","Tôn","Chu","Ngô","Hồ","Đặng","Mã","Tống"], TGIV=["Văn","Hữu","Đại","Tiểu","Trường","Kim","Ngọc","Phúc","Quý","An"];
+    ZONES.forEach((z,zi)=>{ if(zi<30||z.danger>2||!["city","village","port"].includes(z.decor)) return;
+      const jobs=z.decor==="city"?["Thương nhân","Thợ rèn","Tửu bảo","Lang y"]:["Thương nhân","Thợ rèn","Tửu bảo"];
+      jobs.forEach((job,ji)=>{ const rnd=seededRand(zi*977+ji*131+5);
+        let nm=TSUR[(zi+ji*3)%12]+" "+TGIV[(zi*2+ji)%10]+" "+job.split(" ").pop(); if(usedNm.has(nm)) nm+=" "+zi; usedNm.add(nm);
+        let ci=1+((rnd()*118)|0); if(ci===G.charIdx) ci=(ci+1)%120;
+        const hx=z.x+ZW*0.32+rnd()*ZW*0.36, hy=z.y+ZW*0.34+rnd()*ZW*0.32;
+        NPCS.push({ci,zone:zi,hx,hy,x:hx,y:hy,tx:hx,ty:hy,wait:rnd()*3,spd:30+rnd()*16,name:nm,
+          wx:z.x+200+rnd()*(ZW-400), wy:z.y+220+rnd()*(ZW-440),
+          tavx:z.x+ZW/2-110+rnd()*220, tavy:z.y+ZW/2-90+rnd()*180,
+          trx:z.x+280+rnd()*(ZW-560), try_:z.y+340+rnd()*(ZW-640),
+          job, pers:NPC_PERS[hash(nm+"p")%NPC_PERS.length],
+          isLeader:false,isElder:false,generic:true,townNpc:true, hp:70, maxhp:70, atk:11, act:"Làm việc", bubble:"", bubbleT:0, chatCd:0,
+          hurtCd:0, fleeT:0, trainFxT:0, restT:0}); }); }); }
   // NPC PHÍA NAM (trấn biên ải / đồi chè / làng chài Nhĩ Hải / ẩn sĩ đảo đào hoa): mọi điểm lịch trình neo quanh POI để họ ở yên tại chỗ
   const SPn=(zi,fx,fy)=>({x:ZONES[zi].x+ZW*fx,y:ZONES[zi].y+ZW*fy});
   const mkS=(name,ci,zi,fx,fy,job,role,dx,dy)=>{ const a=SPn(zi,fx,fy); let c2=ci; if(c2===G.charIdx) c2=(c2+1)%120;
@@ -1943,14 +2085,19 @@ function drawHouseB(d){ const s=d.s||1, k=houseKind(d), now=performance.now();
 function drawDecor(d,sx,sy){
   const s=d.s||1; ctx.save(); ctx.translate(sx,sy);
   switch(d.k){
-   case "tree": ctx.fillStyle="#5d4326"; ctx.fillRect(-3*s,-14*s,6*s,14*s); ctx.fillStyle="#3f7a35";
-     ctx.beginPath(); ctx.arc(0,-24*s,15*s,0,6.29); ctx.arc(-11*s,-16*s,10*s,0,6.29); ctx.arc(11*s,-16*s,10*s,0,6.29); ctx.fill(); break;
+   case "tree": ctx.fillStyle="#5d4326"; ctx.fillRect(-3*s,-14*s,6*s,14*s);
+     if(window.__bareTree){ ctx.strokeStyle="#4a3826"; ctx.lineWidth=2.4*s; ctx.beginPath(); ctx.moveTo(0,-12*s); ctx.lineTo(-9*s,-24*s); ctx.moveTo(0,-13*s); ctx.lineTo(8*s,-27*s); ctx.moveTo(0,-11*s); ctx.lineTo(-3*s,-28*s); ctx.stroke(); } // đông: cây trụi lá
+     else { ctx.fillStyle=window.__leafTree||"#3f7a35";
+       ctx.beginPath(); ctx.arc(0,-24*s,15*s,0,6.29); ctx.arc(-11*s,-16*s,10*s,0,6.29); ctx.arc(11*s,-16*s,10*s,0,6.29); ctx.fill();
+       if(window.__snowCap){ ctx.fillStyle="rgba(255,255,255,.75)"; ctx.beginPath(); ctx.arc(0,-27*s,10*s,Math.PI,0); ctx.fill(); } } break;
    case "pine": ctx.fillStyle="#5d4326"; ctx.fillRect(-3*s,-12*s,6*s,12*s); ctx.fillStyle="#e8f1f2";
      ctx.beginPath(); ctx.moveTo(0,-38*s); ctx.lineTo(13*s,-12*s); ctx.lineTo(-13*s,-12*s); ctx.fill();
      ctx.fillStyle="#4a6b57"; ctx.beginPath(); ctx.moveTo(0,-32*s); ctx.lineTo(10*s,-14*s); ctx.lineTo(-10*s,-14*s); ctx.fill(); break;
-   case "peach": ctx.fillStyle="#5d4326"; ctx.fillRect(-3*s,-14*s,6*s,14*s); ctx.fillStyle="#e79fb8";
-     ctx.beginPath(); ctx.arc(0,-24*s,14*s,0,6.29); ctx.arc(-10*s,-17*s,9*s,0,6.29); ctx.arc(10*s,-17*s,9*s,0,6.29); ctx.fill();
-     ctx.fillStyle="#f4c3d4"; ctx.beginPath(); ctx.arc(-5*s,-26*s,5*s,0,6.29); ctx.arc(7*s,-20*s,4*s,0,6.29); ctx.fill(); break;
+   case "peach": ctx.fillStyle="#5d4326"; ctx.fillRect(-3*s,-14*s,6*s,14*s);
+     if(window.__bareTree){ ctx.strokeStyle="#4a3826"; ctx.lineWidth=2.2*s; ctx.beginPath(); ctx.moveTo(0,-12*s); ctx.lineTo(-8*s,-23*s); ctx.moveTo(0,-13*s); ctx.lineTo(7*s,-25*s); ctx.stroke(); }
+     else { ctx.fillStyle=window.__leafPeach||"#e79fb8";
+       ctx.beginPath(); ctx.arc(0,-24*s,14*s,0,6.29); ctx.arc(-10*s,-17*s,9*s,0,6.29); ctx.arc(10*s,-17*s,9*s,0,6.29); ctx.fill();
+       ctx.fillStyle=window.__leafPeach2||"#f4c3d4"; ctx.beginPath(); ctx.arc(-5*s,-26*s,5*s,0,6.29); ctx.arc(7*s,-20*s,4*s,0,6.29); ctx.fill(); } break;
    case "bamboo": ctx.fillStyle="#2e6b2e"; ctx.fillRect(-2*s,-44*s,4*s,44*s); ctx.fillStyle="#3c8a3c"; ctx.fillRect(4*s,-36*s,3*s,36*s);
      ctx.fillStyle="#57a84e"; ctx.beginPath(); ctx.ellipse(-6*s,-40*s,8*s,3*s,-0.6,0,6.29); ctx.ellipse(8*s,-30*s,7*s,3*s,0.5,0,6.29); ctx.fill(); break;
    case "rock": ctx.fillStyle="#6e6a63"; ctx.beginPath(); ctx.moveTo(-13*s,0); ctx.lineTo(-7*s,-14*s); ctx.lineTo(4*s,-18*s); ctx.lineTo(13*s,-4*s); ctx.lineTo(11*s,0); ctx.fill();
@@ -1977,6 +2124,44 @@ function drawDecor(d,sx,sy){
    case "meteor": ctx.fillStyle="#3a3f4a"; ctx.beginPath(); ctx.arc(0,-4*s,8*s,0,6.29); ctx.fill(); ctx.fillStyle="#ffd23e"; ctx.beginPath(); ctx.arc(-2*s,-6*s,3*s,0,6.29); ctx.fill(); break;
    case "cart": ctx.font=(26*s)+"px serif"; ctx.textAlign="center"; ctx.fillText("🐴",-12*s,0); ctx.font=(24*s)+"px serif"; ctx.fillText("🛒",12*s,0); break;
    case "sign": ctx.fillStyle="#5d4326"; ctx.fillRect(-2*s,-24*s,4*s,24*s); ctx.fillStyle="#8a6a44"; ctx.fillRect(-16*s,-30*s,32*s,11*s); ctx.fillStyle="#ffe9bd"; ctx.font="bold "+Math.round(8*s)+"px 'Be Vietnam Pro'"; ctx.textAlign="center"; if(d.label) ctx.fillText(d.label,0,-21*s); break;
+   case "stump": ctx.fillStyle="#7a5c38"; ctx.beginPath(); ctx.ellipse(0,-2*s,8*s,4.4*s,0,0,6.29); ctx.fill(); ctx.fillStyle="#a8845c"; ctx.beginPath(); ctx.ellipse(0,-3.4*s,6*s,3*s,0,0,6.29); ctx.fill(); ctx.strokeStyle="#7a5c38"; ctx.lineWidth=1; ctx.beginPath(); ctx.ellipse(0,-3.4*s,3*s,1.5*s,0,0,6.29); ctx.stroke(); break; // gốc cây sau khi chặt
+   case "stele": ctx.fillStyle="#5d5a54"; ctx.fillRect(-8*s,-34*s,16*s,34*s); ctx.fillStyle="#74716a"; ctx.fillRect(-8*s,-34*s,16*s,6*s); ctx.fillStyle="#3d3a35"; ctx.fillRect(-10*s,0,20*s,3*s);
+     ctx.fillStyle="#2e2b27"; for(let i=0;i<4;i++) ctx.fillRect(-4.5*s,-24*s+i*5.4*s,9*s,1.7*s); break; // bia đá khắc chữ
+   case "chess": ctx.fillStyle="#6e5232"; ctx.fillRect(-13*s,-12*s,26*s,4*s); ctx.fillRect(-11*s,-8*s,3.4*s,8*s); ctx.fillRect(8*s,-8*s,3.4*s,8*s);
+     ctx.fillStyle="#d9c9a3"; ctx.fillRect(-12*s,-13.4*s,24*s,2.2*s); ctx.strokeStyle="#8a6a44"; ctx.lineWidth=0.8;
+     for(let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(-12*s+i*6*s,-13.4*s); ctx.lineTo(-12*s+i*6*s,-11.2*s); ctx.stroke(); }
+     ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(-5*s,-12.4*s,1.9*s,0,6.29); ctx.fill(); ctx.fillStyle="#f2ead8"; ctx.beginPath(); ctx.arc(4*s,-12.4*s,1.9*s,0,6.29); ctx.fill(); break; // bàn cờ dở dang
+   case "guqin": ctx.fillStyle="#4a3826"; ctx.fillRect(-14*s,-10*s,28*s,3*s); ctx.fillRect(-12*s,-7*s,3*s,7*s); ctx.fillRect(9*s,-7*s,3*s,7*s);
+     ctx.fillStyle="#2b1c0d"; ctx.fillRect(-13*s,-12.4*s,26*s,2.6*s); ctx.strokeStyle="#d9c9a3"; ctx.lineWidth=0.6;
+     for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(-12*s,-11.6*s+i*0.7*s); ctx.lineTo(12*s,-11.6*s+i*0.7*s); ctx.stroke(); } break; // cổ cầm trên kệ
+   case "well": ctx.fillStyle="#6e6a63"; ctx.beginPath(); ctx.ellipse(0,-4*s,13*s,6*s,0,0,6.29); ctx.fill(); ctx.fillStyle="#274b63"; ctx.beginPath(); ctx.ellipse(0,-4.6*s,9.4*s,4.2*s,0,0,6.29); ctx.fill();
+     ctx.fillStyle="#5d4326"; ctx.fillRect(-12*s,-24*s,3*s,20*s); ctx.fillRect(9*s,-24*s,3*s,20*s); ctx.fillRect(-13*s,-27*s,26*s,3*s);
+     ctx.fillStyle="#8a6a44"; ctx.fillRect(-2.4*s,-16*s,4.8*s,5*s); break; // giếng nước
+   case "bell": ctx.fillStyle="#5d4326"; ctx.fillRect(-14*s,-38*s,4*s,38*s); ctx.fillRect(10*s,-38*s,4*s,38*s); ctx.fillRect(-16*s,-40*s,32*s,4.4*s);
+     ctx.fillStyle="#a8842c"; ctx.beginPath(); ctx.moveTo(-7*s,-34*s); ctx.lineTo(7*s,-34*s); ctx.lineTo(9.4*s,-16*s); ctx.lineTo(-9.4*s,-16*s); ctx.closePath(); ctx.fill();
+     ctx.fillStyle="#c9a227"; ctx.fillRect(-9.4*s,-16*s,18.8*s,3*s); ctx.fillStyle="#6e5518"; ctx.beginPath(); ctx.arc(0,-21*s,1.8*s,0,6.29); ctx.fill(); break; // chuông chùa
+   case "grave": ctx.fillStyle="#6e6a63"; ctx.beginPath(); ctx.arc(0,-8*s,9*s,Math.PI,0); ctx.fill(); ctx.fillRect(-9*s,-8*s,18*s,8*s);
+     ctx.fillStyle="#57534d"; ctx.fillRect(-11*s,0,22*s,3*s); ctx.fillStyle="#3d3a35"; ctx.fillRect(-3.4*s,-20*s,6.8*s,1.8*s); ctx.fillRect(-3.4*s,-15.6*s,6.8*s,1.8*s);
+     ctx.fillStyle="#7fb069"; ctx.fillRect(-12*s,-1.6*s,4*s,1.6*s); ctx.fillRect(8*s,-1.6*s,4*s,1.6*s); break; // bia mộ
+   case "statue": ctx.fillStyle="#6e6a63"; ctx.fillRect(-11*s,-8*s,22*s,8*s); ctx.fillRect(-8*s,-13*s,16*s,5*s);
+     ctx.fillStyle="#8a857c"; ctx.fillRect(-4.4*s,-30*s,8.8*s,17*s); ctx.beginPath(); ctx.arc(0,-34*s,5*s,0,6.29); ctx.fill();
+     ctx.fillStyle="#c9a227"; ctx.beginPath(); ctx.arc(0,-34*s,6.6*s,Math.PI*0.92,Math.PI*2.08); ctx.stroke(); ctx.lineWidth=1.6*s; ctx.strokeStyle="#c9a227"; ctx.beginPath(); ctx.arc(0,-34*s,6.8*s,Math.PI,0); ctx.stroke(); break; // tượng thần
+   case "nest": ctx.fillStyle="#8a6a44"; ctx.beginPath(); ctx.ellipse(0,-30*s,8*s,4.6*s,0,0,6.29); ctx.fill(); ctx.fillStyle="#6e5232"; ctx.beginPath(); ctx.ellipse(0,-31*s,6*s,3.2*s,0,0,6.29); ctx.fill();
+     ctx.fillStyle="#dfe8ee"; ctx.beginPath(); ctx.arc(-2.6*s,-31.6*s,1.9*s,0,6.29); ctx.arc(2.4*s,-31.6*s,1.9*s,0,6.29); ctx.fill(); break; // tổ chim trên cây
+   case "dummy": ctx.fillStyle="#5d4326"; ctx.fillRect(-2.6*s,-26*s,5.2*s,26*s); ctx.fillRect(-13*s,-22*s,26*s,4*s); ctx.fillRect(-8*s,-13*s,16*s,3.4*s);
+     ctx.fillStyle="#7a5c38"; ctx.beginPath(); ctx.arc(0,-30*s,5*s,0,6.29); ctx.fill(); ctx.fillStyle="#4a3826"; ctx.fillRect(-9*s,0,18*s,2.6*s); break; // hình nhân luyện công
+   case "board": ctx.fillStyle="#5d4326"; ctx.fillRect(-16*s,-30*s,3.6*s,30*s); ctx.fillRect(12.4*s,-30*s,3.6*s,30*s);
+     ctx.fillStyle="#8a6a44"; ctx.fillRect(-19*s,-34*s,38*s,26*s); ctx.fillStyle="#e8dcc0"; ctx.fillRect(-15*s,-30*s,10*s,13*s); ctx.fillRect(-2*s,-30*s,10*s,13*s); ctx.fillRect(9*s,-30*s,7*s,18*s);
+     ctx.fillStyle="#b3352b"; ctx.fillRect(-13.4*s,-28.4*s,6.8*s,2.6*s); ctx.fillStyle="#3d3a35"; ctx.fillRect(-13.4*s,-24*s,6.8*s,1.4*s); ctx.fillRect(-0.4*s,-28.4*s,6.8*s,1.4*s); ctx.fillRect(-0.4*s,-24*s,6.8*s,1.4*s); break; // bảng cáo thị
+   case "tent": ctx.fillStyle="rgba(24,16,6,.22)"; ctx.beginPath(); ctx.ellipse(0,1*s,20*s,4.4*s,0,0,6.29); ctx.fill();
+     ctx.fillStyle="#7a4a2d"; ctx.beginPath(); ctx.moveTo(0,-24*s); ctx.lineTo(17*s,0); ctx.lineTo(-17*s,0); ctx.closePath(); ctx.fill();
+     ctx.fillStyle="#5d3820"; ctx.beginPath(); ctx.moveTo(0,-24*s); ctx.lineTo(6*s,0); ctx.lineTo(-6*s,0); ctx.closePath(); ctx.fill();
+     ctx.fillStyle="#3a2413"; ctx.fillRect(-1.2*s,-27*s,2.4*s,4*s); break; // lều trại
+   case "ruinhouse": ctx.fillStyle="#8a7a5f"; ctx.fillRect(-15*s,-13*s,30*s,13*s); ctx.fillStyle="#6e5f47"; ctx.fillRect(-15*s,-13*s,30*s,3*s);
+     ctx.fillStyle="#4a3826"; ctx.beginPath(); ctx.moveTo(-17*s,-13*s); ctx.lineTo(2*s,-24*s); ctx.lineTo(10*s,-14*s); ctx.lineTo(4*s,-13*s); ctx.lineTo(-4*s,-19*s); ctx.lineTo(-11*s,-13*s); ctx.closePath(); ctx.fill();
+     ctx.fillStyle="#241708"; ctx.fillRect(-3.4*s,-10*s,6.8*s,10*s); ctx.fillStyle="#a89468"; ctx.fillRect(-13*s,-2*s,5*s,2*s); ctx.fillRect(8*s,-3*s,6*s,2.4*s); break; // nhà đổ nát chờ sửa
+   case "chestnew": ctx.fillStyle="#7a4a2d"; ctx.fillRect(-11*s,-9*s,22*s,9*s); ctx.fillStyle="#8a5a34"; ctx.beginPath(); ctx.arc(0,-9*s,11*s,Math.PI,0); ctx.fill();
+     ctx.fillStyle="#c9a227"; ctx.fillRect(-11*s,-9.6*s,22*s,2.2*s); ctx.fillRect(-1.8*s,-11*s,3.6*s,6*s); break; // rương báu sự kiện
    case "bridge": break; // vẽ riêng theo nước
   } ctx.restore(); }
 /* ================= VẼ QUÁI — vẽ lại toàn bộ theo loài (canvas pixel-art có shading + animation) =================
@@ -2343,6 +2528,8 @@ window.addEventListener("keyup",e=>{ keys[e.code]=false; });
 function nearestNPC(){ let best=null,bd=78; NPCS.forEach(n=>{ const d=Math.hypot(n.x-G.p.x,n.y-G.p.y); if(d<bd){bd=d;best=n;} }); return best; }
 function doInteract(){ if(window.__inCave&&__inCave()){ __caveInteract(); return; }
   if(window.__caveEntInteract&&__caveEntInteract()) return;
+  if(window.__devInteract&&__devInteract()) return; // sự kiện động trên map (v5)
+  if(window.__ixInteract&&__ixInteract()) return; // vật tương tác mới + chặt cây (v5)
   if(!$("eventBox").classList.contains("hidden")){ $("eventBox").classList.add("hidden"); return; }
   if(dlgNPC){ closeDialog(); return; }
   const p=G.p;
@@ -2850,7 +3037,7 @@ function renderSkillBar(){ const bar=$("skillBar"); if(!bar||!G) return; const k
 /* ================= PANEL MÔN PHÁI & VÕ HỌC ================= */
 function closePanels(){ $("sectBox").classList.add("hidden"); $("skillBox").classList.add("hidden"); }
 function toggleSectPanel(){ const b=$("sectBox"); if(!b.classList.contains("hidden")){ b.classList.add("hidden"); return; } $("skillBox").classList.add("hidden"); $("bagBox").classList.add("hidden"); closePanels2(); renderSectPanel(); b.classList.remove("hidden"); }
-function toggleSkillPanel(){ const b=$("skillBox"); if(!b.classList.contains("hidden")){ b.classList.add("hidden"); return; } $("sectBox").classList.add("hidden"); $("bagBox").classList.add("hidden"); closePanels2(); renderSkillPanel(); b.classList.remove("hidden"); }
+function toggleSkillPanel(){ const b=$("skillBox"); if(!b.classList.contains("hidden")){ b.classList.add("hidden"); return; } $("sectBox").classList.add("hidden"); $("bagBox").classList.add("hidden"); closePanels2(); skillTab="skills"; skillTabScroll.skills=0; skillTabScroll.chain=0; skillTabScroll.tam=0; renderSkillPanel(); b.scrollTop=0; b.classList.remove("hidden"); } // mỗi lần mở panel V: mặc định về tab Chiêu Thức, cuộn từ đầu
 function renderSectPanel(){ const b=$("sectBox"); if(!G.sect){ b.innerHTML=`<h3>🏯 Môn Phái</h3>
   <p>Ngươi chưa gia nhập môn phái nào. Hãy đến <b>tổng đàn</b> của phái tại vùng trụ sở (sơn môn có biển tên phái, xem trên Bản đồ M), gặp <b>tông chủ</b> đang đứng trước đại điện và hoàn thành <b>nhiệm vụ nhập môn</b> (hạ 3 địch tại vùng trụ sở).</p>
   ${G.joinQuest?`<p>📜 Đang làm nhiệm vụ nhập môn <b>${G.joinQuest.sect}</b>: hạ địch tại ${ZONES[G.joinQuest.zone].name} (${G.joinQuest.prog}/${G.joinQuest.need})</p>`:""}
@@ -2878,36 +3065,44 @@ function renderSectPanel(){ const b=$("sectBox"); if(!G.sect){ b.innerHTML=`<h3>
     toast(`🗡️ Phản bội ${old}! Ác danh +20 — đệ tử ${old} sẽ truy sát ngươi!`); renderSectPanel(); updateHud(); saveGame(); };
 }
 let equipSlot=0;
+let skillTab="skills"; // Tab đang mở của panel Võ Học: "skills" (Chiêu Thức, mặc định) | "chain" (Liên Chiêu) | "tam" (Tâm Pháp) — chỉ là trạng thái giao diện phiên hiện tại, không ghi vào save
+const skillTabScroll={skills:0,chain:0,tam:0}; // Vị trí cuộn nhớ riêng cho từng tab: chuyển tab rồi quay lại vẫn ở chỗ cũ
 function renderSkillPanel(){ const b=$("skillBox");
+  const prevScroll=b.scrollTop; // Render lại cùng tab (trang bị chiêu, nâng cấp...) thì giữ nguyên vị trí cuộn
   const row=(id)=>{ const sk=SKILLS[id], has=G.learned.includes(id), slot=G.loadout.indexOf(id);
     return `<div class="skillRow"><div class="si"><div class="sn">${has?"":'🔒 '}${sk.name}${has&&variantOn(id)?" · "+varElem(id).name+" Biến":""}${has&&hasVariant(id)?` <span class="elb elb-${varElemOf(id)}" title="Nguyên tố Biến Chiêu">${varElem(id).icon} ${varElem(id).name} Biến</span>`:""}${isTestOnlySkill(id)?'<span class="testTag">TEST</span>':""} ${has?`<span style="color:var(--gold2)">Lv${skillLv(id)}</span>`:""} ${sk.sect?`<span class="dim">· ${sk.sect}</span>`:`<span class="dim">· Cơ bản</span>`}</div>
     <div class="sd">${sk.desc}<br>💧 ${sk.mp} nội lực · ⏱️ hồi chiêu ${has?effCd(id,sk).toFixed(1):sk.cd}s · ✨ ${fxLabel(id,sk)}${sk.rank?` · Cần ${RANKS[sk.rank]}`:""}${has?` · Đã dùng ${G.skillUse[id]||0} lần`:""}${has&&hasVariant(id)?`<br>✦ <b style="color:#c99aff">Đã ngộ Biến Chiêu — nguyên tố ${varElem(id).icon} ${varElem(id).name} Biến</b>: +15% sát thương, -20% hồi chiêu, khi tung chiêu phủ lớp <b>vòng hào quang ${varElem(id).name}</b> xoay quanh ảnh chiêu kèm hạt & vệt sáng màu ${varElem(id).name} — đang dùng: <b>${variantOn(id)?("Bản Biến "+varElem(id).icon):"Bản gốc"}</b>`:""}</div></div>
     ${has?`<button class="btn" data-eq="${id}">${slot>=0?"Ô "+(slot+1)+" ✓":"Trang bị"}</button>${hasVariant(id)?`<button class="btn ghost" data-vart="${id}">${variantOn(id)?"Dùng bản gốc":"Dùng bản Biến ✦"}</button>`:""}`:`<span class="dim" style="font-size:12px">${sk.sect===G.sect?"Học tại tông chủ":"Bí kíp/đổi cống hiến"}</span>`}</div>`; };
   const allIds=Object.keys(SKILLS);
-  const tamHtml=`<h4>🧘 Tâm Pháp — nội công bị động (trang bị 1)</h4>
-  <p class="dim">Tâm pháp của phái mình tự mở khi gia nhập. Tâm pháp phái khác mở khi <b>THẮNG TỈ THÍ chưởng môn</b> phái đó (nói chuyện với chưởng môn → nút ⚔️ Xin tỉ thí). Đổi tâm pháp miễn phí khi ngoài chiến đấu.${playerInCombat()?' <b style="color:#ff9d8a">Đang chiến đấu — tạm khóa đổi tâm pháp.</b>':""}</p>`+
+  const eqSn=(G.tamEquip&&TAM_PHAP[G.tamEquip])?G.tamEquip:null;
+  const tamHtml=`<p style="font-size:13.5px">${eqSn?`🧘 Đang tu: <b style="color:var(--gold2)">${TAM_PHAP[eqSn].icon} ${TAM_PHAP[eqSn].name}</b> <span class="dim">(${eqSn})</span> — ${TAM_PHAP[eqSn].desc}`:`🧘 <b>Chưa trang bị tâm pháp nào</b> — chọn một tâm pháp đã mở ở lưới dưới.`}</p>
+  <p class="dim">Trang bị 1 tâm pháp bị động. Phái mình tự mở khi gia nhập; phái khác mở khi <b>thắng tỉ thí chưởng môn</b> phái đó (nói chuyện với chưởng môn → nút ⚔️ Xin tỉ thí). Đổi miễn phí khi ngoài chiến đấu.${playerInCombat()?' <b style="color:#ff9d8a">Đang chiến đấu — tạm khóa đổi tâm pháp.</b>':""}</p>
+  <div class="tamGrid">`+
   Object.keys(TAM_PHAP).map(sn=>{ const tp=TAM_PHAP[sn], un=G.tamUnlocked.includes(sn), eq=G.tamEquip===sn;
-    return `<div class="skillRow"><div class="si"><div class="sn">${tp.icon} ${tp.name} <span class="dim">· ${sn}</span>${eq?' <span style="color:var(--gold2)">— ĐANG DÙNG ✓</span>':""}</div><div class="sd">${tp.desc}</div></div>${un?`<button class="btn" data-tameq="${sn}" ${eq?"disabled":""}>${eq?"Đang dùng":"Trang bị"}</button>`:`<span class="dim" style="font-size:12px">🔒 Thắng tỉ thí chưởng môn ${CHARS[SECTS[sn].leader]?CHARS[SECTS[sn].leader].name:sn} (${sn})</span>`}</div>`; }).join("");
+    return `<div class="tamCell${eq?" eq":""}${un?"":" lock"}"><div class="tn">${un?tp.icon:"🔒"} ${tp.name}</div><div class="td">${sn} · ${tp.desc}</div>${eq?`<span style="color:var(--gold2);font-weight:800;font-size:12px">Đang dùng ✓</span>`:un?`<button class="btn" data-tameq="${sn}">Trang bị</button>`:`<span class="dim" style="font-size:11.5px">🔒 Thắng tỉ thí chưởng môn ${CHARS[SECTS[sn].leader]?CHARS[SECTS[sn].leader].name:sn}</span>`}</div>`; }).join("")+`</div>`;
   const chainOpts=(sel)=>`<option value="">— trống —</option>`+G.learned.map(id=>`<option value="${id}" ${id===sel?"selected":""}>${SKILLS[id].name}${variantOn(id)?" · "+varElem(id).name+" Biến":""}</option>`).join("");
   const setsHtml=[0,1,2].map(s=>{ const ch=G.chainSets?G.chainSets[s]:[null,null,null], act=(G.chainActive||0)===s, ps=chainSect(ch);
     return `<div class="skillRow"><div class="si"><div class="sn"><span class="setTag">Bộ ${s+1}</span> ${act?'<span style="color:var(--gold2)">— ĐANG KÍCH HOẠT ✓</span>':""} ${ps?`<span style="color:${SECTS[ps].color}">✦ Thuần phái ${ps}: ${HOP_SECT[ps].name} (260%)</span>`:(ch.every(x=>x)?'<span class="dim">Hợp kích thường 220%</span>':"")}</div>
     <div class="sd">${ch.every(x=>x)?ch.map(id=>SKILLS[id].name).join(" → "):"Chưa chọn đủ 3 chiêu"}</div>
     <div class="row">${[0,1,2].map(i=>`<label style="font-size:12.5px">Chiêu ${i+1}: <select data-chain="${s}:${i}" style="max-width:165px">${chainOpts(ch[i])}</select></label>`).join("")}</div></div>
     ${act?"":`<button class="btn" data-setact="${s}">Kích hoạt</button>`}</div>`; }).join("");
-  const chainHtml=`<h4>🔗 Liên Chiêu — Hợp Kích (3 bộ chuỗi)</h4>
-  <p class="dim">Lưu tối đa <b>3 bộ</b> chuỗi 3 chiêu, chọn 1 bộ đang kích hoạt (hiện tên bộ cạnh 3 chấm tiến trình trên HUD; chuyển bộ khi ngoài chiến đấu). Tung đúng thứ tự, mỗi chiêu cách chiêu trước ≤4 giây → chiêu thứ 3 kích hoạt <b>HỢP KÍCH</b> 3 giai đoạn (tụ khí → bùng nổ → sóng xung kích): đòn diện rộng <b>220%</b> công lực, tốn thêm 30 nội lực, hồi chiêu hợp kích riêng 20 giây. Nếu cả 3 chiêu <b>cùng một phái</b> → nâng cấp thành <b>TUYỆT HỌC HỢP KÍCH thuần phái 260%</b> mang tên riêng của phái đó, kèm ảnh chiêu trấn phái phóng lớn và sóng xung kích rộng hơn.</p>
+  const chainHtml=`<p class="dim">Lưu tối đa <b>3 bộ</b> chuỗi 3 chiêu, chọn 1 bộ đang kích hoạt (hiện tên bộ cạnh 3 chấm tiến trình trên HUD; chuyển bộ khi ngoài chiến đấu). Tung đúng thứ tự, mỗi chiêu cách chiêu trước ≤4 giây → chiêu thứ 3 kích hoạt <b>HỢP KÍCH</b> 3 giai đoạn (tụ khí → bùng nổ → sóng xung kích): đòn diện rộng <b>220%</b> công lực, tốn thêm 30 nội lực, hồi chiêu hợp kích riêng 20 giây. Nếu cả 3 chiêu <b>cùng một phái</b> → nâng cấp thành <b>TUYỆT HỌC HỢP KÍCH thuần phái 260%</b> mang tên riêng của phái đó, kèm ảnh chiêu trấn phái phóng lớn và sóng xung kích rộng hơn.</p>
   ${setsHtml}`;
-  b.innerHTML=`<h3>📖 Võ Học</h3>
-  <p>Ô trang bị đang chọn: ${[1,2,3,4].map(i=>`<button class="slotTag" data-slotpick="${i-1}" style="${equipSlot===i-1?"background:var(--gold);color:#241708":""}">${i}</button>`).join(" ")} <span class="dim">— phím K/L/U/I thi triển, bấm “Trang bị” để gán chiêu vào ô đã chọn (tối đa 4 chiêu).</span></p>
+  const skillsHtml=`<p>Ô trang bị đang chọn: ${[1,2,3,4].map(i=>`<button class="slotTag" data-slotpick="${i-1}" style="${equipSlot===i-1?"background:var(--gold);color:#241708":""}">${i}</button>`).join(" ")} <span class="dim">— phím K/L/U/I thi triển, bấm “Trang bị” để gán chiêu vào ô đã chọn (tối đa 4 chiêu).</span></p>
   <p>🧘 Nội công: <b>Cấp ${G.innerLv}</b> (tăng nội lực tối đa, hồi phục, phòng thủ) · 👟 Khinh công: <b>Cấp ${G.swiftLv}</b> (tăng tốc độ, né tránh) · 💡 Điểm lĩnh ngộ: <b style="color:var(--gold2)">${G.insight}</b> (nhận khi lên cấp)</p>
   <div class="row"><button class="btn" id="upInner">Nâng Nội công (1 điểm)</button><button class="btn" id="upSwift">Nâng Khinh công (1 điểm)</button></div>
-  ${tamHtml}
-  ${chainHtml}
   <div class="row">${SKILL_TEST.on?`<button class="btn red" id="tstOffV">⏹ Thoát chế độ test chiêu</button><span class="dim" style="align-self:center">🧪 Đang TEST: toàn bộ chiêu mở tạm ở Lv5, nội lực vô hạn${SKILL_TEST.noCd?", không hồi chiêu":""} — chiêu gắn nhãn TEST là chiêu chưa học thật; thoát test sẽ khôi phục nguyên vẹn.</span>`:`<button class="btn" id="tstOnV">🧪 Test chiêu (full skill)</button><span class="dim" style="align-self:center">Mở tạm toàn bộ chiêu của 12 phái + 5 thần binh ở Lv5 để thử hiệu ứng — không lưu vào tiến trình thật.</span>`}</div>
   <h4>Chiêu đã học${SKILL_TEST.on?" — đang TEST: đủ toàn bộ chiêu trong game":""}</h4>${G.learned.map(row).join("")||"<p class='dim'>(chưa có)</p>"}
   <h4>${G.sect?("Võ học "+G.sect+" chưa học"):"Gia nhập môn phái để mở võ học"}</h4>${G.sect?sectSkills(G.sect).filter(id=>!G.learned.includes(id)).map(row).join(""):""}
-  <h4>Chiêu ngoại phái (tối đa 2 — đổi bằng cống hiến tại trưởng lão)</h4><p class="dim">Đã học ngoại phái: ${G.extLearned}/2. Bí kíp cũng có thể rơi từ kỳ ngộ và Boss.</p>
+  <h4>Chiêu ngoại phái (tối đa 2 — đổi bằng cống hiến tại trưởng lão)</h4><p class="dim">Đã học ngoại phái: ${G.extLearned}/2. Bí kíp cũng có thể rơi từ kỳ ngộ và Boss.</p>`;
+  const tabsHtml=`<div class="vtabs">${[["skills","⚔️ Chiêu Thức"],["chain","🔗 Liên Chiêu"],["tam","🧘 Tâm Pháp"]].map(([k,lb])=>`<button type="button" class="vtab${skillTab===k?" on":""}" data-vtab="${k}">${lb}</button>`).join("")}</div>`;
+  b.innerHTML=`<h3>📖 Võ Học</h3>
+  ${tabsHtml}
+  ${skillTab==="tam"?tamHtml:skillTab==="chain"?chainHtml:skillsHtml}
   <div class="row"><button class="btn ghost" data-close="skillBox">Đóng (V)</button></div>`;
+  b.scrollTop=prevScroll; // giữ vị trí cuộn của tab hiện tại sau khi render lại (handler chuyển tab sẽ đặt lại theo tab mới)
+  b.querySelectorAll("[data-vtab]").forEach(btn=>btn.onclick=()=>{ const nt=btn.dataset.vtab; if(nt===skillTab) return;
+    skillTabScroll[skillTab]=b.scrollTop; skillTab=nt; renderSkillPanel(); b.scrollTop=skillTabScroll[nt]||0; }); // chuyển tab: lưu cuộn tab cũ, mở tab mới ở vị trí cuộn đã nhớ của nó (lần đầu = đầu tab)
   b.querySelectorAll("[data-eq]").forEach(btn=>btn.onclick=()=>{ const id=btn.dataset.eq; const old=G.loadout.indexOf(id); if(old>=0) G.loadout[old]=null;
     G.loadout[equipSlot]=id; G.selSlot=equipSlot; toast(`🎯 Đã trang bị ${SKILLS[id].name} vào ô ${equipSlot+1} (phím ${["K","L","U","I"][equipSlot]})`); renderSkillPanel(); renderSkillBar(); saveGame(); });
   b.querySelectorAll("[data-slotpick]").forEach(btn=>btn.onclick=()=>{ equipSlot=+btn.dataset.slotpick; renderSkillPanel(); });
@@ -2924,8 +3119,8 @@ function renderSkillPanel(){ const b=$("skillBox");
   b.querySelectorAll("[data-vart]").forEach(btn=>btn.onclick=()=>{ const id=btn.dataset.vart; G.varUse[id]=!variantOn(id); toast(G.varUse[id]?`✦ ${SKILLS[id].name}: dùng BẢN BIẾN (+15% sát thương, -20% hồi chiêu)`:`${SKILLS[id].name}: dùng BẢN GỐC`); renderSkillPanel(); renderSkillBar(); saveGame(); });
   const tov=$("tstOnV"); if(tov) tov.onclick=()=>{ enterSkillTest(); renderSkillPanel(); };
   const tfv=$("tstOffV"); if(tfv) tfv.onclick=()=>{ exitSkillTest(); renderSkillPanel(); };
-  $("upInner").onclick=()=>{ if(G.insight<1){ toast("Không đủ điểm lĩnh ngộ — hãy lên cấp!"); return; } G.insight--; G.innerLv++; G.p.maxmp=100+(G.lv-1)*8+(G.innerLv-1)*15; toast(`🧘 Nội công lên cấp ${G.innerLv}!`); renderSkillPanel(); saveGame(); };
-  $("upSwift").onclick=()=>{ if(G.insight<1){ toast("Không đủ điểm lĩnh ngộ — hãy lên cấp!"); return; } G.insight--; G.swiftLv++; toast(`👟 Khinh công lên cấp ${G.swiftLv}!`); renderSkillPanel(); saveGame(); };
+  const upI=$("upInner"); if(upI) upI.onclick=()=>{ if(G.insight<1){ toast("Không đủ điểm lĩnh ngộ — hãy lên cấp!"); return; } G.insight--; G.innerLv++; G.p.maxmp=100+(G.lv-1)*8+(G.innerLv-1)*15; toast(`🧘 Nội công lên cấp ${G.innerLv}!`); renderSkillPanel(); saveGame(); };
+  const upS=$("upSwift"); if(upS) upS.onclick=()=>{ if(G.insight<1){ toast("Không đủ điểm lĩnh ngộ — hãy lên cấp!"); return; } G.insight--; G.swiftLv++; toast(`👟 Khinh công lên cấp ${G.swiftLv}!`); renderSkillPanel(); saveGame(); };
 }
 function toggleBag(){ const b=$("bagBox"); if(!b.classList.contains("hidden")){ b.classList.add("hidden"); return; } closePanels(); closePanels2();
   const items=Object.entries(G.items).filter(([,v])=>v>0).map(([k,v])=>`<li>${k} × ${v}</li>`).join("")||"<li>(trống)</li>";
@@ -3016,6 +3211,7 @@ function update(dt,now){
   const wzPre=zoneAt(p.x,p.y);
   const inWaterPre=!!(wzPre.water&&p.x>wzPre.water.x&&p.x<wzPre.water.x+wzPre.water.w&&p.y>wzPre.water.y&&p.y<wzPre.water.y+wzPre.water.h&&Math.abs(p.y-(wzPre.water.y+wzPre.water.h/2))>20);
   let spd=pSpd()*(dashing?3.1:1)*(paused?0:1)*(mountedNow?(G.horse>=2?1.85:1.6):1)*(MV.sprinting?1.6:1);
+  spd*=(window.__wxSpdMul||1); // thời tiết v5: tuyết rơi ngoài đường mòn đi chậm nhẹ
   if(inWaterPre) spd*=(tamActive()==="Côn Luân"?0.72:0.45); // nước sâu đi chậm; Côn Luân Tâm Pháp giảm 50% hiệu ứng làm chậm
   // quán tính: vận tốc tiến tới vận tốc đích — tăng tốc tau 0.055s (~đạt max trong 120-180ms), hãm tau 0.095s, né thì tau 0.03s cho sắc
   const tau=dashing?0.03:(((mx||my)&&!paused)?0.055:0.095), kk=1-Math.exp(-dt/tau);
@@ -3075,6 +3271,7 @@ function update(dt,now){
     n.act=schedAct; if(n.hurtCd>0)n.hurtCd-=dt; if(n.bubbleT>0)n.bubbleT-=dt; if(n.chatCd>0)n.chatCd-=dt; if(n.retreat>0)n.retreat-=dt; if(n.atkCdN>0)n.atkCdN-=dt;
     if(G.spar&&G.spar.npc===n) return; // đang tỉ thí với người chơi — sparTick điều khiển riêng, bỏ qua lịch trình/AI đánh quái
     let anchor=schedDest==="home"?[n.hx,n.hy]:schedDest==="work"?[n.wx,n.wy]:schedDest==="tavern"?[n.tavx,n.tavy]:[n.trx,n.try_];
+    if(window.__rainShelter&&schedDest!=="home"&&schedAct!=="Ngủ") anchor=[n.hx,n.hy]; // v5: mưa lớn/giông -> NPC về nhà trú mưa
     // Bạn đời: đi theo hỗ trợ (AI nhẹ — bám theo + đánh trả quái gần), hoặc ở nhà khi không đi theo
     const isSpouse=G.spouse===n.name;
     if(isSpouse&&G.spouseFollow){ n.act="💑 Đồng hành"; anchor=[p.x-34,p.y+12];
@@ -3144,7 +3341,7 @@ function update(dt,now){
     if(foeN){ const fd=Math.hypot(foeN.x-e.x,foeN.y-e.y)||1;
       if(fd>36){ e.x+=(foeN.x-e.x)/fd*e.spd*dt; e.y+=(foeN.y-e.y)/fd*e.spd*dt; }
       else { e.wt-=dt; if(e.wt<=0){ e.wt=0.9; npcHurtByEnemy(foeN,e); } } }
-    else { if(e.state!=="chase"&&d<210) e.state="chase";
+    else { if(e.state!=="chase"&&d<210*(window.__aggroMul||1)) e.state="chase";
     if(e.state==="chase"){ if(d>330) e.state="idle";
       else if(d>34){ e.x+=(p.x-e.x)/d*e.spd*dt; e.y+=(p.y-e.y)/d*e.spd*dt; }
       else { e.wt-=dt; if(e.wt<=0){ e.wt=0.85; eAtkPlayer(e,e.atk); } } }
@@ -3202,7 +3399,7 @@ function updateHud(){ if(!G) return; const p=G.p, c=CHARS[G.charIdx];
   $("xpFill").style.width=(G.exp/xpNeed()*100)+"%"; $("xpVal").textContent=`${G.exp}/${xpNeed()}`;
   $("goldRow").textContent=`💰 ${G.gold} vàng · ${fameTitle()} (Chính ${G.fame}/Ác ${G.infamy})${G.sect?` · 🏯 ${RANKS[G.sectRank]} · Cống hiến ${G.contrib}`:""}${(G.children&&G.children.length)?" · "+clanTitle():""} · Ngày ${G.day}`;
   $("legendBtn").classList.toggle("hidden",!legendReady());
-  $("clockTxt").textContent=`${HOUR_NAMES[Math.floor(dayHour/2)%12]} · ${weather}${nightAlpha()>0.2?" · Đêm":""}`;
+  $("clockTxt").textContent=`${HOUR_NAMES[Math.floor(dayHour/2)%12]} · ${weather}${window.__season?" · Mùa "+window.__season:""}${nightAlpha()>0.2?" · Đêm":""}`;
   updateQuestHud(); }
 function updateQuestHud(){ if(!G) return; const q=MAIN_Q[G.mq.step];
   $("mainQuestTxt").innerHTML=q?`<b style="color:var(--gold2)">Chính tuyến ${G.mq.step+1}/5: ${q.t}</b><small>${q.d} (${G.mq.prog}/${q.need})</small>`
@@ -3709,7 +3906,7 @@ function renderFamilyPanel(){ const b=$("familyBox"); const houseVal=G.house!==n
 function toggleHelpPanel(){ const b=$("helpBox"); if(!b.classList.contains("hidden")){ b.classList.add("hidden"); return; } closePanels(); closePanels2(); $("bagBox").classList.add("hidden"); renderHelpPanel(); b.classList.remove("hidden"); }
 function renderHelpPanel(){ $("helpBox").innerHTML=`<h3>⌨️ Hướng Dẫn & Tính Năng</h3>
   <h4>Phím tắt</h4><p>WASD / phím mũi tên di chuyển · giữ <b>Shift</b> chạy nhanh (tốn thanh Lực, hồi khi đi bộ/đứng yên) · <b>J</b> đánh combo · <b>K/L/U/I</b> 4 chiêu võ học · <b>Space</b> khinh công né · <b>E</b> nói chuyện / tương tác · <b>P</b> Môn phái · <b>V</b> Võ học · <b>Q</b> Nhật ký · <b>N</b> Nghề · <b>B</b> Túi đồ · <b>G</b> Gia đình · <b>H</b> Trợ giúp này. Trên điện thoại dùng cần ảo và các nút tròn.</p>
-  <h4>Bản mở rộng Đại Giang Hồ</h4><p><b>M</b> Bản đồ lớn 30 vùng + xa phu/thuyền + mua/bắt ngựa · <b>T</b> cưỡi ngựa · <b>Y</b> Thành tựu & danh hiệu · Cổng hang 🕳️ trên bản đồ (12 hang + bí cảnh ngẫu nhiên, công tắc mở cửa đá, bẫy, trùm hang, rương báu reset theo ngày) · Sự kiện thế giới mỗi ngày game (luận kiếm, vận tiêu, đấu giá, thú triều, truy nã, lễ hội, sao băng, hồng thủy, giao chiến) có thông báo + tracker · 12 môn phái (thêm Tiêu Dao, Tinh Túc, Côn Luân, Điểm Thương) · Lập phái riêng (nút 🏯 Phái riêng) · Thần binh rèn từ Mảnh Thần Binh + Thiên Thạch · Linh thú (nút 🐾).</p><h4>Hành trình 8 phase</h4><p>1-2: Thế giới mở, 120 hiệp khách, combat & Boss Đông Phương Bất Bại · 3-4: NPC sống theo lịch trình, 8 môn phái & 32+ chiêu võ học · 5-6: Chương 2 nhiều kết thúc, kỳ ngộ, tình duyên/hôn nhân, nhà cửa, 6 nghề & kinh tế liên vùng, 2 boss mới · 7: Con cái 3 giai đoạn, thiên phú, gia tộc & truyền thừa · 8: Cân bằng tổng thể, hiệu ứng môi trường (lá rơi, hoa đào rơi, tuyết rơi, sóng nước, khói bếp giờ ăn, đèn lồng sáng ban đêm), tiếng bước chân theo địa hình, chim ngày/dế đêm, màn Truyền Kỳ.</p>
+  <h4>Bản mở rộng Đại Giang Hồ</h4><p><b>M</b> Bản đồ lớn 120 vùng + xa phu/thuyền + mua/bắt ngựa · <b>T</b> cưỡi ngựa · <b>Y</b> Thành tựu & danh hiệu · Cổng hang 🕳️ trên bản đồ (18 hang + bí cảnh ngẫu nhiên, công tắc mở cửa đá, bẫy, trùm hang, rương báu reset theo ngày) · Sự kiện thế giới mỗi ngày game (luận kiếm, vận tiêu, đấu giá, thú triều, truy nã, lễ hội, sao băng, hồng thủy, giao chiến) có thông báo + tracker · Sự kiện động xuất hiện ngay trên bản đồ (điểm cam trên minimap): hộ tống thương đoàn, sơn tặc chặn đường, cao thủ tỉ thí, cứu người, hội làng… · Vật tương tác bằng phím <b>E</b>: bia đá, bàn cờ, cổ cầm, giếng nước, chuông chùa, tượng thần, bảng cáo thị treo thưởng, chặt cây lấy gỗ, sửa nhà đổ nát, đốt lều sơn tặc · Thời tiết theo vùng (mưa làm chiêu hỏa yếu đi, tuyết đi chậm, sương mù che tầm quái) và bốn mùa thay lá cây · 12 môn phái (thêm Tiêu Dao, Tinh Túc, Côn Luân, Điểm Thương) · Lập phái riêng (nút 🏯 Phái riêng) · Thần binh rèn từ Mảnh Thần Binh + Thiên Thạch · Linh thú (nút 🐾).</p><h4>Hành trình 8 phase</h4><p>1-2: Thế giới mở, 120 hiệp khách, combat & Boss Đông Phương Bất Bại · 3-4: NPC sống theo lịch trình, 8 môn phái & 32+ chiêu võ học · 5-6: Chương 2 nhiều kết thúc, kỳ ngộ, tình duyên/hôn nhân, nhà cửa, 6 nghề & kinh tế liên vùng, 2 boss mới · 7: Con cái 3 giai đoạn, thiên phú, gia tộc & truyền thừa · 8: Cân bằng tổng thể, hiệu ứng môi trường (lá rơi, hoa đào rơi, tuyết rơi, sóng nước, khói bếp giờ ăn, đèn lồng sáng ban đêm), tiếng bước chân theo địa hình, chim ngày/dế đêm, màn Truyền Kỳ.</p>
   <h4>Hiệu ứng chiêu thức & cảm giác đánh</h4><p>Mỗi nhóm chiêu có hiệu ứng riêng: sóng chưởng hình quạt, vệt chém + tia kiếm khí, tia chỉ kình xuyên thẳng, khói độc xanh lục, sóng âm lan tròn, khiên khí hộ thể (vỡ khiên tóe mảnh). Chiêu trấn phái có ký hiệu riêng: Hàng Long hóa rồng vàng, Như Lai giáng Phật chưởng nứt đất, Lục Mạch bắn 6 kiếm khí 6 màu, Độc Cô 9 vệt chém, Hấp Tinh xoáy hút, Cửu Dương hào quang tỏa tia. Chí mạng hiện số vàng cỡ to, đánh liên tiếp hiện bộ đếm <b>LIÊN KÍCH</b>, tuyệt chiêu có đứng hình (hit-stop) và rung màn hình theo lực chiêu.</p>
   <h4>🔗 Võ học sâu hơn: Liên Chiêu · Tâm Pháp · Biến Chiêu</h4><p><b>Liên Chiêu:</b> trong panel Võ Học (V) lưu tối đa <b>3 bộ</b> chuỗi 3 chiêu và chọn 1 bộ đang kích hoạt — tung đúng thứ tự, mỗi chiêu cách nhau ≤4 giây thì chiêu thứ 3 kích hoạt <b>HỢP KÍCH</b> 3 giai đoạn tụ khí → bùng nổ → sóng xung kích (220% công lực, tốn thêm 30 nội lực, hồi 20 giây); 3 chấm cạnh thanh skill cho thấy tiến trình + tên bộ. Chuỗi <b>thuần phái</b> (cả 3 chiêu cùng 1 phái) nâng cấp thành <b>TUYỆT HỌC HỢP KÍCH 260%</b> mang tên riêng của phái (vd Thiếu Lâm: La Hán Phục Ma Trận) kèm ảnh chiêu trấn phái phóng lớn. <b>Tâm Pháp:</b> mỗi phái 1 nội công bị động — phái mình tự mở khi gia nhập, phái khác mở khi <b>thắng tỉ thí chưởng môn</b> phái đó; trang bị 1 tâm pháp trong panel V, tên hiện cạnh thanh máu. <b>Tỉ thí:</b> nói chuyện với cao thủ có tên → nút ⚔️ Xin tỉ thí (giao hữu điểm-tới-là-dừng, không chết, không trừ thiện cảm). <b>Biến Chiêu:</b> thắng tỉ thí có 25% cơ hội NGỘ ra biến chiêu từ chiêu đối thủ đã tung: +15% sát thương, -20% hồi chiêu; mỗi biến chiêu mang 1 <b>nguyên tố</b> (🔥 Hỏa · ❄️ Băng · ☠️ Độc · ⚡ Lôi · 🌑 Ám · ✨ Quang) theo nhóm chiêu gốc — khi tung, vòng hào quang nguyên tố phủ lên ảnh chiêu kèm hạt & vệt sáng cùng màu; đổi Bản gốc/Bản Biến trong panel V; mỗi cao thủ cho ngộ tối đa 1 lần/ngày.</p>
   <h4>🧪 Test chiêu (full skill)</h4><p>Bật chế độ test để thử ngay toàn bộ chiêu của 12 môn phái, chiêu ký hiệu (Hàng Long, Như Lai, Lục Mạch, Độc Cô Cửu Kiếm, Hấp Tinh, Cửu Dương…) và chiêu riêng của 5 thần binh — tất cả ở cấp thông thạo tối đa, nội lực vô hạn, kèm tùy chọn “Không hồi chiêu” ngay trong banner test để spam chiêu xem hiệu ứng. Chế độ test là tạm thời: chiêu đã học thật, cấp thông thạo thật và ô gán K/L/U/I được chụp lại khi bật và khôi phục nguyên vẹn khi thoát test; bản lưu trong lúc test không bao giờ ghi các chiêu mở tạm.</p>
@@ -4197,7 +4394,7 @@ function startGame(charIdx,fromSave){ initAudio(); if(AC&&AC.state==="suspended"
   SKILL_TEST.on=false; SKILL_TEST.noCd=false; SKILL_TEST.snap=null; // phiên chơi mới không bao giờ kế thừa trạng thái test
   const tbn=$("testBanner"); if(tbn) tbn.classList.add("hidden"); const tnc=$("testNoCd"); if(tnc) tnc.checked=false;
   G=newState(charIdx,fromSave); G.cdMap={}; BOSSX=null; CLUES=[]; TREASURE_PT=null; MISSING_PT=null; if(fishTimer){ clearInterval(fishTimer); fishTimer=null; }
-  buildNPCs(); spawnEnemies(); if(!G.bounty) newBounty();
+  buildNPCs(); spawnEnemies(); if(window.__fbSpawn) __fbSpawn(); if(window.__applyWorld) __applyWorld(); if(!G.bounty) newBounty();
   $("spouseBtn").classList.toggle("hidden",!G.spouse);
   $("houseBtn").classList.toggle("hidden",!(G.house!==null&&G.house!==undefined));
   if(G.sect&&(!G.sectQuests||G.sectQuests.day!==G.day)) genSectQuests();
@@ -4254,6 +4451,15 @@ const CAVES=[
  {id:"hiepkhach",name:"Hiệp Khách Đảo Thạch Động",zone:4,fx:0.58,fy:0.6,theme:"water",rec:12,boss:"Thạch Động Ma Đầu",bci:95},
  {id:"matthat",name:"Mật Thất Quang Minh Đỉnh",zone:3,fx:0.3,fy:0.68,theme:"fire",rec:13,boss:"Hộ Giáo Pháp Vương",bci:37},
  {id:"diacung",name:"Địa Cung Lâm An",zone:20,fx:0.46,fy:0.4,theme:"tomb",rec:10,boss:"Địa Cung Quỷ Tướng",bci:100}];
+/* v5: 6 hang động/bí cảnh mới ở vùng xa (đất mới) */
+{ const ZI5=(cx,cy)=>ZONES.findIndex(z=>z.cx===cx&&z.cy===cy);
+  CAVES.push(
+   {id:"dungnham",name:"Dung Nham Động",zone:ZI5(11,9),fx:0.5,fy:0.4,theme:"fire",rec:18,boss:"Dung Nham Ma Vương",bci:92},
+   {id:"bangcung",name:"Băng Cung Trường Bạch",zone:ZI5(7,0),fx:0.42,fy:0.5,theme:"ice",rec:16,boss:"Băng Cung Chủ",bci:65},
+   {id:"docchuong",name:"Độc Chướng Quật",zone:ZI5(1,9),fx:0.5,fy:0.45,theme:"poison",rec:18,boss:"Chướng Mẫu Vạn Độc",bci:56},
+   {id:"hailongcung",name:"Hải Long Cung",zone:ZI5(11,4),fx:0.46,fy:0.5,theme:"water",rec:17,boss:"Đông Hải Long Vương",bci:71},
+   {id:"thachlamcung",name:"Thạch Lâm Địa Cung",zone:ZI5(8,9),fx:0.5,fy:0.5,theme:"tomb",rec:16,boss:"Thạch Ma Tướng",bci:23},
+   {id:"kiemmothaisan",name:"Kiếm Mộ Thái Sơn",zone:ZI5(6,3),fx:0.4,fy:0.36,theme:"sword",rec:15,boss:"Kiếm Hồn Thái Sơn",bci:39}); }
 CAVES.forEach(cv=>{ const z=ZONES[cv.zone]; cv.x=z.x+ZW*cv.fx; cv.y=z.y+ZW*cv.fy;
   z.items.push({k:"cave",x:cv.x,y:cv.y,s:1.8}); z.items.push({k:"sign",x:cv.x+44,y:cv.y+6,s:0.95,label:"🕳️ "+cv.name.slice(0,14)}); });
 let CAVE=null, PORTAL=null;
@@ -4412,8 +4618,8 @@ function travelPrice(fromZi,toZi){ if(toZi===29) return 60; const a=ZONES[fromZi
   return 20+(Math.abs(a.cx-c.cx)+Math.abs(a.cy-c.cy))*25; }
 function renderMapPanel(selZi){ const b=$("mapBox"); if(!G) return; const curZi=ZONES.indexOf(zoneAt(G.p.x,G.p.y));
   const visitedN=Object.keys(G.visited||{}).length;
-  let grid=""; for(let cy=0;cy<5;cy++){ grid+='<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:4px">';
-    for(let cx=0;cx<6;cx++){ const z=ZONES.find(o=>o.cx===cx&&o.cy===cy); const zi=ZONES.indexOf(z); const vis=G.visited&&G.visited[zi];
+  let grid=""; for(let cy=0;cy<10;cy++){ grid+='<div style="display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-bottom:3px">';
+    for(let cx=0;cx<12;cx++){ const z=ZONES.find(o=>o.cx===cx&&o.cy===cy); const zi=ZONES.indexOf(z); const vis=G.visited&&G.visited[zi];
       const inf=zoneInfo(z);
       grid+='<button class="btn '+(zi===curZi?"":"ghost")+'" data-mz="'+zi+'" style="font-size:10.5px;padding:5px 2px;line-height:1.3;min-height:44px">'+(vis?z.name:"🌫️ ???")+'<br><span style="font-weight:400;font-size:9.5px">'+(vis?("⚔️c"+recLv(z)+(inf.sects.length?" 🏯"+inf.sects.join("·"):"")+(inf.caves.length?" 🕳️"+inf.caves.length:"")+(zi===curZi?" · 📍":"")):"chưa đến")+'</span></button>'; }
     grid+="</div>"; }
@@ -4424,10 +4630,10 @@ function renderMapPanel(selZi){ const b=$("mapBox"); if(!G) return; const curZi=
     +(curZi===14?'<button class="btn" id="mCatch">🐎 Bắt ngựa hoang (Thảo Nguyên)</button>':'')
     +(sz.danger<=1||ZONES[curZi].danger<=1?'<button class="btn" id="mBuyHorse">🐴 Mua ngựa thường — 400 vàng</button>':'')+'</div>')
     :('<p>🐴 Đang có '+(G.horse>=2?'<b>ngựa hoang Thảo Nguyên</b> (tốc độ +85%)':'<b>ngựa thường</b> (tốc độ +60%)')+' — trạng thái: <b>'+(G.mounted?"Đang cưỡi":"Đang dắt")+'</b>. Phím <b>T</b> để cưỡi/xuống ngựa (tự xuống khi vào hang).</p>');
-  b.innerHTML='<h3>🗺️ Bản Đồ Đại Giang Hồ — 30 vùng</h3><p>Đã khám phá: <b style="color:var(--gold2)">'+visitedN+'/30 vùng ('+Math.round(visitedN/30*100)+'%)</b> · Vùng chưa đến bị sương mù che phủ. Bấm vào vùng đã đến để xem thông tin & đi <b>xa phu/thuyền</b> tới đó (chỉ tới vùng đã từng đến).</p>'
+  b.innerHTML='<h3>🗺️ Bản Đồ Đại Giang Hồ — 120 vùng</h3><p>Đã khám phá: <b style="color:var(--gold2)">'+visitedN+'/120 vùng ('+Math.round(visitedN/120*100)+'%)</b> · Vùng chưa đến bị sương mù che phủ. Bấm vào vùng đã đến để xem thông tin & đi <b>xa phu/thuyền</b> tới đó (chỉ tới vùng đã từng đến). Khối Tây-Bắc là giang hồ xưa; phương Đông và phương Nam là đất mới mở rộng.</p>'
    +grid
    +'<h4>'+(sVis?sz.name:"🌫️ Vùng chưa khám phá")+'</h4>'
-   +(sVis?'<p>'+sz.sub+'</p><p class="dim">Cấp quái khuyến nghị: <b>'+recLv(sz)+'</b>'+(sInf.sects.length?' · Môn phái: <b>'+sInf.sects.join(", ")+'</b>':'')+(sInf.caves.length?' · Hang động: <b>'+sInf.caves.map(c=>c.name+(G.cavesDone&&G.cavesDone[c.id]?" ✅":"")).join(", ")+'</b>':'')+(sInf.pois&&sInf.pois.length?' · 🌟 Điểm đáng đến: <b>'+sInf.pois.map(p=>p.icon+" "+p.name).join(", ")+'</b>':'')+'</p>'
+   +(sVis?'<p>'+sz.sub+'</p><p class="dim">Cấp quái khuyến nghị: <b>'+recLv(sz)+'</b> · Danh tiếng tại vùng: <b>'+((G.zoneRep&&G.zoneRep[sel])||0)+'</b> (giá cả & thái độ dân vùng chịu ảnh hưởng)'+(sInf.sects.length?' · Môn phái: <b>'+sInf.sects.join(", ")+'</b>':'')+(sInf.caves.length?' · Hang động: <b>'+sInf.caves.map(c=>c.name+(G.cavesDone&&G.cavesDone[c.id]?" ✅":"")).join(", ")+'</b>':'')+(sInf.pois&&sInf.pois.length?' · 🌟 Điểm đáng đến: <b>'+sInf.pois.map(p=>p.icon+" "+p.name).join(", ")+'</b>':'')+'</p>'
      +(sel!==curZi?('<div class="row"><button class="btn" id="mTravel" '+(boatBlock?'disabled style="opacity:.55"':"")+'>'+(sel===29?"⛵ Đi thuyền":"🐴 Xa phu")+' tới '+sz.name+' — '+price+' vàng</button></div>'+(boatBlock?'<p class="dim">⛵ Đảo Hải Nam xa khơi: phải ra Cảng Tuyền Châu hoặc Làng Chài mới có thuyền.</p>':'')):'<p class="dim">📍 Ngươi đang ở vùng này.</p>')
      :'<p class="dim">Hãy tự mình đặt chân đến để mở sương mù và xem thông tin vùng này.</p>')
    +horseHtml
@@ -4741,6 +4947,354 @@ $("achBtn").onclick=()=>window.__toggleAch();
     else if(dt<17){ fastT+=dt; slowT=0; if(fastT>6000 && fxScale!==1){ fxScale=1; fastT=0; } }
     else { slowT=0; fastT=0; } })(performance.now());
 })();
+</script>
+<script>
+"use strict";
+/* ================= v5 "ĐẠI MỞ RỘNG": THỜI TIẾT THEO VÙNG · BỐN MÙA · ĐỜI SỐNG HOANG DÃ · SỰ KIỆN ĐỘNG TRÊN MAP · VẬT TƯƠNG TÁC · DANH TIẾNG VÙNG · FIELD BOSS ================= */
+ITEM_VALUE["Gỗ"]=6;
+function repChange(zi,d){ if(!G||zi<0) return; G.zoneRep=G.zoneRep||{}; G.zoneRep[zi]=Math.max(-50,Math.min(100,(G.zoneRep[zi]||0)+d)); }
+function curZi(){ return G?ZONES.indexOf(zoneAt(G.p.x,G.p.y)):-1; }
+
+/* ---------- gán key ổn định cho mọi vật trang trí (để lưu trạng thái chặt cây/sửa nhà/đốt trại) ---------- */
+const ITEM_BY_KEY={};
+ZONES.forEach((z,zi)=>{ z.items.forEach((d,i)=>{ if(!d.key) d.key=zi+":"+i; ITEM_BY_KEY[d.key]=d; }); });
+
+/* ---------- đặt VẬT TƯƠNG TÁC (ix) khắp 120 vùng ---------- */
+{ const LORELESS=["stele","statue","grave","chess","guqin"];
+  ZONES.forEach((z,zi)=>{ const rnd=seededRand(31000+zi*67);
+    const inWater=(x,y)=>z.water&&x>z.water.x-34&&x<z.water.x+z.water.w+34&&y>z.water.y-34&&y<z.water.y+z.water.h+34;
+    const spot=()=>{ for(let t=0;t<9;t++){ const x=z.x+ZW*(0.3+rnd()*0.4), y=z.y+ZW*(0.32+rnd()*0.38); if(!inWater(x,y)) return [x,y]; } return [z.x+ZW/2,z.y+ZW/2+130]; };
+    const put=(k)=>{ const sp=spot(); const it={k,ix:1,x:sp[0],y:sp[1],s:1.05}; it.key="ix"+zi+"_"+z.items.length; z.items.push(it); ITEM_BY_KEY[it.key]=it; return it; };
+    const town=["city","village","port","temple"].includes(z.decor);
+    if(town){ put("well"); put("board"); put("dummy"); if(z.decor==="city"||z.decor==="temple") put("bell");
+      if(z.decor==="village"&&rnd()<0.85) put("ruinhouse"); if(rnd()<0.5) put("statue"); }
+    else { if(rnd()<0.85) put("stele"); if(rnd()<0.5) put("statue"); if(rnd()<0.5) put("grave"); if(rnd()<0.35) put("chess"); if(rnd()<0.3) put("guqin");
+      const trees=z.items.filter(d=>d.k==="tree"||d.k==="peach"); if(trees.length&&rnd()<0.65){ const tr=trees[(rnd()*trees.length)|0]; const it={k:"nest",ix:1,x:tr.x,y:tr.y,s:1}; it.key="ix"+zi+"_"+z.items.length; z.items.push(it); ITEM_BY_KEY[it.key]=it; } }
+    if(z.danger>=3&&["desert","steppe","canyon","forest","rain","mount"].includes(z.decor)){ const nT=1+((rnd()*2)|0); for(let i=0;i<nT;i++) put("tent"); }
+  }); }
+
+/* ---------- áp trạng thái thế giới đã lưu (cây đã chặt / nhà đã sửa / trại đã đốt) ---------- */
+const APPLIED={}; // key -> kind gốc (để hoàn nguyên khi nạp save khác trong cùng phiên)
+window.__applyWorld=function(){ if(!G) return;
+  for(const k in APPLIED){ const it=ITEM_BY_KEY[k]; if(it) it.k=APPLIED[k]; delete APPLIED[k]; }
+  if(G.chopped) for(const k in G.chopped){ const it=ITEM_BY_KEY[k]; if(it&&G.day-G.chopped[k].d<3){ APPLIED[k]=it.k; it.k="stump"; } }
+  if(G.fixed) for(const k in G.fixed){ const it=ITEM_BY_KEY[k]; if(it){ APPLIED[k]=it.k; it.k=G.fixed[k]; } } };
+
+/* ---------- THỜI TIẾT THEO VÙNG + BỐN MÙA ---------- */
+const SEASONS5=["Xuân","Hạ","Thu","Đông"];
+function zoneWeather(zi){ const z=ZONES[zi]; if(!z) return "Nắng";
+  const r=seededRand((Math.floor(dayHour/3)+G.day*8+zi*5)*131+17)(), d=z.decor;
+  if(d==="snow") return r<0.45?"Tuyết":(r<0.62?"Sương":"Nắng");
+  if(d==="desert"||d==="volcano") return r<0.72?"Nắng gắt":(r<0.9?"Nắng":"Sương");
+  if(d==="swamp"||d==="rain") return r<0.42?"Mưa":(r<0.52?"Giông":(r<0.78?"Nắng":"Sương"));
+  if(d==="mount"||d==="plateau"||d==="canyon") return r<0.2?"Mưa":(r<0.32?"Sương":(r<0.4?"Tuyết":"Nắng"));
+  if(dayHour>=5&&dayHour<8) return r<0.42?"Sương":(r<0.58?"Mưa":(r<0.64?"Giông":"Nắng"));
+  return r<0.26?"Mưa":(r<0.33?"Giông":(r<0.42?"Sương":"Nắng")); }
+setInterval(()=>{ if(!G||!running||CAVE) return; const zi=curZi(); if(zi<0) return;
+  weather=zoneWeather(zi);
+  const sIdx=Math.floor((G.day-1)/10)%4; window.__season=SEASONS5[sIdx];
+  if(sIdx===0){ window.__leafTree="#4c9440"; window.__leafPeach="#e79fb8"; window.__leafPeach2="#f4c3d4"; window.__bareTree=false; }
+  else if(sIdx===1){ window.__leafTree="#3f7a35"; window.__leafPeach="#7fae5a"; window.__leafPeach2="#93bd6d"; window.__bareTree=false; }
+  else if(sIdx===2){ window.__leafTree="#c07f2e"; window.__leafPeach="#d9903f"; window.__leafPeach2="#e8a95c"; window.__bareTree=false; }
+  else window.__bareTree=true;
+  window.__snowCap=(weather==="Tuyết"||(sIdx===3&&ZONES[zi].decor==="snow"));
+  window.__aggroMul=(weather==="Sương")?0.6:1; // sương mù: quái phát hiện người chơi chậm hơn
+  const z=ZONES[zi], onRoad=Math.abs(G.p.y-(z.y+ZW/2))<34||Math.abs(G.p.x-(z.x+ZW/2))<34;
+  window.__wxSpdMul=(weather==="Tuyết"&&!onRoad)?0.9:1; // tuyết: đi ngoài đường mòn chậm nhẹ
+  window.__rainShelter=(weather==="Mưa"||weather==="Giông");
+},1000);
+/* thời tiết ăn vào chiêu thức: hỏa yếu khi mưa/tuyết, mạnh khi nắng gắt; thủy/lôi mạnh khi mưa */
+const __csOrig=castSkill;
+castSkill=function(slot){ try{ const id=G&&G.loadout?G.loadout[slot]:null;
+  if(id&&SKILLS[id]){ const fx=(typeof SKILL_FX!=="undefined"&&SKILL_FX[id])?String(SKILL_FX[id][0]):"";
+    window.__castElem=(skillProfile(id,SKILLS[id])==="fire"||/fire|meteor|ninesuns|phoenix|flame/.test(fx))?"fire":(/water|thunder/.test(fx)?"thunder":"");
+    window.__castT=G.time; } }catch(e){}
+  return __csOrig(slot); };
+const __dmgOrig=dmgEnemy;
+dmgEnemy=function(e,dmg,color,opts){ if(window.__castElem&&G&&G.time-(window.__castT||0)<1.2){ let m=1;
+    if(window.__castElem==="fire"){ if(weather==="Mưa"||weather==="Giông") m=0.78; else if(weather==="Tuyết") m=0.88; else if(weather==="Nắng gắt") m=1.15; }
+    else if(window.__castElem==="thunder"){ if(weather==="Mưa"||weather==="Giông") m=1.2; }
+    if(m!==1) dmg=Math.round(dmg*m); }
+  return __dmgOrig(e,dmg,color,opts); };
+/* vẽ thêm: tuyết rơi / chớp giông / nắng gắt / đất ướt khi mưa + đời sống hoang dã + điểm sự kiện */
+const __rhOrig=window.__renderHook;
+window.__renderHook=function(now){ if(__rhOrig) __rhOrig(now); if(!G||CAVE) return;
+  try{ drawWild(now); drawDevMarks(now);
+    if(weather==="Tuyết"){ ctx.strokeStyle="rgba(255,255,255,.6)"; ctx.lineWidth=1.6; ctx.beginPath();
+      for(let i=0;i<56;i++){ const rx=(i*83+now*0.04*(1+i%3))%VW, ry=(i*61+now*0.32)%VH; ctx.moveTo(rx,ry); ctx.lineTo(rx+1.6,ry+3.2); } ctx.stroke(); }
+    if(weather==="Giông"&&Math.random()<0.007){ ctx.fillStyle="rgba(255,255,240,.26)"; ctx.fillRect(0,0,VW,VH); if(AC&&!muted) tone(58,0.5,"sawtooth",0.045,-18); }
+    if(weather==="Nắng gắt"){ ctx.fillStyle="rgba(255,190,80,.07)"; ctx.fillRect(0,0,VW,VH); }
+    if(weather==="Mưa"||weather==="Giông"){ ctx.fillStyle="rgba(18,28,48,.10)"; ctx.fillRect(0,0,VW,VH); }
+  }catch(e){} };
+
+/* ---------- ĐỜI SỐNG HOANG DÃ (không thù địch): hươu, thỏ, chim đàn, cá nhảy ---------- */
+const WILD=[];
+function wildKindFor(z){ const d=z.decor;
+  if(z.water&&Math.random()<0.4) return "fish";
+  if(d==="snow") return Math.random()<0.6?"rabbit":"bird";
+  if(d==="steppe"||d==="flowers"||d==="village") return ["deer","rabbit","bird"][(Math.random()*3)|0];
+  if(d==="desert") return Math.random()<0.5?"rabbit":"bird";
+  return ["rabbit","bird","deer"][(Math.random()*3)|0]; }
+setInterval(()=>{ if(!G||!running||CAVE) return; const p=G.p, z=zoneAt(p.x,p.y);
+  for(let i=WILD.length-1;i>=0;i--){ const w=WILD[i]; const d=Math.hypot(w.x-p.x,w.y-p.y);
+    if(d>950){ WILD.splice(i,1); continue; }
+    w.t-=0.13;
+    if(w.kind==="fish"){ w.ph=(w.ph||0)+0.09; if(w.ph>=1){ w.ph=0; w.x=z.water.x+30+Math.random()*(z.water.w-60); w.y=z.water.y+20+Math.random()*(z.water.h-40); } continue; }
+    if(d<105){ const a=Math.atan2(w.y-p.y,w.x-p.x); w.vx=Math.cos(a)*(w.kind==="bird"?215:150); w.vy=Math.sin(a)*(w.kind==="bird"?215:150); w.flee=1.1; } // giật mình bỏ chạy / chim bay vụt
+    else if(w.t<=0){ w.t=1.4+Math.random()*2.4; const a=Math.random()*6.28, sp=w.kind==="deer"?34:26; w.vx=Math.cos(a)*sp; w.vy=Math.sin(a)*sp; if(Math.random()<0.4){ w.vx=0; w.vy=0; } }
+    if(w.flee>0) w.flee-=0.13; else { w.vx*=0.92; w.vy*=0.92; }
+    w.x+=w.vx*0.13; w.y+=w.vy*0.13;
+    w.x=Math.max(z.x+26,Math.min(z.x+ZW-26,w.x)); w.y=Math.max(z.y+30,Math.min(z.y+ZW-26,w.y)); }
+  if(WILD.length<7){ const a=Math.random()*6.28, dist=400+Math.random()*280;
+    let x=p.x+Math.cos(a)*dist, y=p.y+Math.sin(a)*dist;
+    x=Math.max(z.x+26,Math.min(z.x+ZW-26,x)); y=Math.max(z.y+30,Math.min(z.y+ZW-26,y));
+    const kind=wildKindFor(z);
+    if(kind==="fish"){ if(!z.water) return; x=z.water.x+30+Math.random()*(z.water.w-60); y=z.water.y+20+Math.random()*(z.water.h-40); }
+    WILD.push({kind,x,y,vx:0,vy:0,t:Math.random()*2,ph:Math.random(),flee:0}); }
+},130);
+function drawWild(now){ const p=G.p;
+  WILD.forEach(w=>{ const sx=w.x-cam.x, sy=w.y-cam.y; if(sx<-40||sx>VW+40||sy<-60||sy>VH+40) return;
+    ctx.textAlign="center";
+    if(w.kind==="fish"){ const j=Math.sin((w.ph||0)*Math.PI); if(j<0.06) return;
+      ctx.font="17px serif"; ctx.fillText("🐟",sx,sy-j*30+6); spawnP(w.x,w.y-2,"#bfe3f2",0,0,0,0); return; }
+    if(w.kind==="bird"){ ctx.font="16px serif"; const fl=Math.sin(now/90)*3;
+      ctx.fillText("🐦",sx,sy-34-Math.abs(fl)); ctx.fillText("🐦",sx-17,sy-27-fl); ctx.fillText("🐦",sx+16,sy-28+fl); return; }
+    drawShadow(sx,sy,9); ctx.font=(w.kind==="deer"?"24px":"17px")+" serif";
+    ctx.fillText(w.kind==="deer"?"🦌":"🐇",sx,sy-4+((w.flee>0||Math.abs(w.vx)+Math.abs(w.vy)>8)?-Math.abs(Math.sin(now/110))*3:0)); }); }
+
+/* ---------- DANH TIẾNG VÙNG + NPC NHỚ VIỆC NGƯỜI CHƠI LÀM ---------- */
+const __dlgOrig=window.__dlgHook;
+window.__dlgHook=function(npc){ if(__dlgOrig) __dlgOrig(npc); try{ if(!G) return;
+  const rep=(G.zoneRep&&G.zoneRep[npc.zone])||0; let c="";
+  if(rep>=25) c="Dân "+ZONES[npc.zone].name+" quý mến ngươi lắm — đi đâu cũng có người chào hỏi, giá cả ở đây ưu đãi ngươi hẳn.";
+  else if(rep<=-15) c="Người vùng này vẫn dè chừng ngươi… làm thêm việc thiện ở đây thì họ mới mở lòng.";
+  else if(G.flags&&G.flags.fbKills>0) c="Nghe nói ngươi đã hạ field boss ở vùng xa — cả giang hồ đang bàn tán về ngươi đấy!";
+  else if((G.stats&&G.stats.devDone||0)>=3) c="Việc ngươi hay ra tay nghĩa hiệp dọc đường, dân các vùng đều truyền tai nhau rồi.";
+  else if(G.kills>300) c="Danh tiếng trừ gian diệt bạo của ngươi đồn xa thật đấy…";
+  if(c){ const dlg=$("dialog"), dt=dlg?dlg.querySelector(".dt"):null;
+    if(dt){ const d2=document.createElement("div"); d2.className="dt"; d2.style.color="var(--gold2)"; d2.textContent="💬 "+c; dt.after(d2); } } }catch(e){} };
+
+/* ---------- FIELD BOSS VÙNG XA (3+ con, hồi sinh theo ngày) ---------- */
+const FBOSS5=[{cx:11,cy:9,name:"Hỏa Diệm Ma Quân",hp:5400,atk:34},{cx:2,cy:8,name:"Tuyết Nguyên Cự Thú",hp:5000,atk:32},{cx:1,cy:9,name:"Độc Chướng Ma Vương",hp:5200,atk:33},{cx:11,cy:4,name:"Đông Hải Giao Vương",hp:4700,atk:31}];
+window.__fbSpawn=function(){ if(!G) return; G.flags=G.flags||{};
+  FBOSS5.forEach(f=>{ if(G.flags["fb_"+f.name]===G.day) return;
+    const z=ZONES.find(o=>o.cx===f.cx&&o.cy===f.cy); if(!z) return;
+    const foe=spawnFoe(z.x+ZW/2,z.y+ZW*0.4,f.name,f.hp,f.atk,true); foe.respawn=99999; foe.fbName=f.name; foe.spd=58;
+    z.items.push({k:"sign",x:foe.x+48,y:foe.y,s:1,label:"👹 "+f.name}); }); };
+function fbTick(){ if(!G) return; ENEMIES.forEach(e=>{ if(e.fbName&&e.dead&&!e.fbPaid){ e.fbPaid=1;
+  G.flags["fb_"+e.fbName]=G.day; G.flags.fbKills=(G.flags.fbKills||0)+1;
+  const zi=ZONES.indexOf(zoneAt(e.x,e.y)); G.gold+=600; fameChange(15,0); repChange(zi,10);
+  showResultBox("👹 Field Boss Gục Ngã","Ngươi đã hạ <b>"+e.fbName+"</b>! Nhận 600 vàng thưởng, Chính danh +15, danh tiếng vùng +10. Boss sẽ hồi sinh vào ngày mai."); sfxLevel&&sfxLevel(); updateHud(); saveGame(); } }); }
+
+/* ---------- VẬT TƯƠNG TÁC: dùng bằng phím E / nút chạm ---------- */
+const STELE_LORE=["“Kiếm không nhanh bằng tâm tĩnh.” — bia cổ của một kiếm khách vô danh.","“Nước chảy đá mòn, người luyện võ cũng vậy.”","“Đỉnh cao nhất của võ học là không đánh mà thắng.”","Tương truyền bia này do cao thủ đời trước khắc bằng đầu ngón tay.","“Giang hồ không phải nơi phân thắng bại, mà là nơi phân lòng người.”","“Muốn đi xa, hãy đi cùng bằng hữu.”","Mật mã khắc mờ: “Đông ba, tây bảy, nam chín” — chẳng ai hiểu nghĩa gì.","“Kẻ mạnh nhất là kẻ biết dừng tay.”"];
+function ixFlag(kind,key){ return "ix_"+kind+"_"+key; }
+function ixUse(it,zi){ const p=G.p, key=it.key, fl=G.flags||(G.flags={});
+  const onceDay=(tag)=>fl[ixFlag(tag,key)]===G.day, markDay=(tag)=>{ fl[ixFlag(tag,key)]=G.day; };
+  switch(it.k){
+   case "stele": { const lore=STELE_LORE[Math.abs(hash(key))%STELE_LORE.length];
+     if(!fl[ixFlag("stele",key)]){ markDay("stele"); gainXP(15); showResultBox("🪨 Bia Đá Cổ","Ngươi đọc kỹ từng chữ khắc trên bia tại "+ZONES[zi].name+":<br><i>"+lore+"</i><br><br>Ngộ ra đôi điều — +15 kinh nghiệm."); }
+     else showResultBox("🪨 Bia Đá Cổ","<i>"+lore+"</i>"); tone(320,0.3,"sine",0.06); break; }
+   case "chess": if(onceDay("chess")){ toast("Bàn cờ này hôm nay đã ngồi lâu rồi — mai quay lại nhé."); break; } markDay("chess");
+     timingGame("♟️ Bàn Cờ Dở Dang","Một ván cờ dang dở của hai cao thủ. Chờ vạch đỏ vào vùng vàng để đi nước quyết định!",ok=>{
+       if(ok){ gainXP(25); toast("♟️ Nước cờ tuyệt diệu! +25 kinh nghiệm ngộ đạo."); } else toast("♟️ Nước đi chưa chuẩn — ván cờ vẫn còn đó chờ người sau."); updateHud(); saveGame(); }); break;
+   case "guqin": if(onceDay("guqin")){ toast("Dây đàn cần nghỉ — mai hãy gảy tiếp."); break; } markDay("guqin");
+     [523,587,659,784,880].forEach((f,i)=>setTimeout(()=>tone(f,0.7,"sine",0.07),i*130));
+     G.foodBuff={atk:0,def:0,spd:3,t:G.time+240}; toast("🎵 Tiếng đàn cổ cầm ngân vang — tâm thần thư thái: Tốc độ +3 trong 4 phút."); saveGame(); break;
+   case "well": if(onceDay("well")){ toast("Hôm nay đã uống nước giếng này rồi."); break; } markDay("well");
+     p.hp=Math.min(p.maxhp,p.hp+Math.round(p.maxhp*0.2)); tone(500,0.25,"sine",0.06,300); spawnP(p.x,p.y-16,"#7fd1f2",8,110,0.4,3);
+     toast("💧 Nước giếng mát lành — hồi 20% sinh lực."); updateHud(); saveGame(); break;
+   case "bell": tone(196,1.1,"sine",0.16); setTimeout(()=>tone(98,1.3,"sine",0.1),60); spawnP(it.x,it.y-30,"#ffd98a",10,130,0.5,3);
+     if(!onceDay("bell")){ markDay("bell"); fameChange(1,0); toast("🔔 Tiếng chuông ngân xa — lòng người an tĩnh. Chính danh +1."); } else toast("🔔 Chuông ngân vang khắp vùng."); saveGame(); break;
+   case "grave": { tone(220,0.4,"sine",0.05,-60); const r=Math.random();
+     if(onceDay("grave")){ toast("Đã thắp hương vái lạy rồi."); break; } markDay("grave");
+     if(r<0.22){ const foe=spawnFoe(it.x+40,it.y,"Oán Hồn Cổ Mộ",120+zi*4,13,true); foe.respawn=99999; toast("👻 Khói hương lay động — một oán hồn hiện ra!"); }
+     else if(r<0.5){ addItem("Thảo Dược",1); toast("🪦 Bên bia mộ có bụi thảo dược mọc — hái được 1 Thảo Dược."); }
+     else toast("🪦 Ngươi thắp nén hương, vái lạy người xưa. Tâm an."); saveGame(); break; }
+   case "statue": if(onceDay("statue")){ toast("Hôm nay đã cầu nguyện rồi — thần linh thích lòng thành, không thích tham."); break; } markDay("statue");
+     { const buffs=[["⚔️ Tấn công +3",{atk:3,def:0,spd:0}],["🛡️ Phòng thủ +3",{atk:0,def:3,spd:0}],["👟 Tốc độ +3",{atk:0,def:0,spd:3}]];
+       const b=buffs[(Math.random()*3)|0]; G.foodBuff={atk:b[1].atk,def:b[1].def,spd:b[1].spd,t:G.time+300};
+       spawnP(it.x,it.y-34,"#ffd98a",12,120,0.6,3); tone(660,0.5,"sine",0.07);
+       toast("🙏 Cầu nguyện trước tượng thần: nhận phúc lành "+b[0]+" trong 5 phút."); } saveGame(); break;
+   case "nest": if(onceDay("nest")){ toast("Tổ chim đã xem rồi — để chim mẹ yên."); break; } markDay("nest");
+     { const r=Math.random();
+       if(r<0.2){ const foe=spawnFoe(it.x+26,it.y+10,"Xà Thủ Tổ",60+zi*3,11,false); foe.respawn=99999; toast("🐍 Một con rắn thủ tổ lao ra!"); }
+       else if(r<0.62){ addItem("Thảo Dược",1); toast("🪺 Trong tổ có thảo dược chim tha về — nhận 1 Thảo Dược."); }
+       else { G.gold+=15; sfxCoin&&sfxCoin(); toast("🪺 Trong tổ có đồng xu ai đánh rơi — +15 vàng."); } } saveGame(); break;
+   case "dummy": if(onceDay("dummy")){ toast("Hôm nay đã luyện với hình nhân này rồi."); break; } markDay("dummy");
+     tone(150,0.12,"square",0.1,-40); spawnP(it.x,it.y-20,"#c9b18a",8,130,0.35,3); gainXP(20);
+     toast("🥋 Tỉ thí với hình nhân gỗ — chiêu thức thuần thục hơn: +20 kinh nghiệm."); updateHud(); saveGame(); break;
+   case "board": boardInteract(zi); break;
+   case "tent": devChoice("⛺ Lều Sơn Tặc","Một chiếc lều trại khả nghi giữa vùng hoang — có thể là ổ sơn tặc. Đốt trại sẽ trừ gian nhưng mang ác danh.",[
+     ["🔥 Đốt trại",()=>{ G.fixed=G.fixed||{}; G.fixed[key]="bone"; APPLIED[key]=it.k; it.k="bone"; fameChange(0,4); repChange(zi,3);
+       spawnFx(it.x,it.y-14,"#f0763a",16,{spd:170,life:0.5,s:3.4,shape:1}); tone(300,0.3,"sawtooth",0.08,160);
+       if(Math.random()<0.5){ spawnFoe(it.x+70,it.y,"Sơn Tặc Giữ Trại",80+zi*3,12,false); spawnFoe(it.x-60,it.y+20,"Sơn Tặc Giữ Trại",80+zi*3,12,false); toast("🔥 Trại cháy! Hai tên sơn tặc giữ trại xông ra!"); }
+       else toast("🔥 Đốt trụi lều sơn tặc! Ác danh +4, dân vùng cảm kích (danh tiếng vùng +3)."); updateHud(); saveGame(); }],
+     ["Để yên",()=>{}]]); break;
+   case "ruinhouse": devChoice("🏚️ Nhà Đổ Nát","Căn nhà hư nát của dân nghèo vùng "+ZONES[zi].name+". Sửa lại cần <b>80 vàng + 2 Gỗ</b> (chặt cây bằng phím E gần cây để lấy gỗ).",[
+     ["🔨 Sửa nhà (80 vàng + 2 Gỗ)",()=>{ if(G.gold<80||(G.items["Gỗ"]||0)<2){ toast("Chưa đủ 80 vàng và 2 Gỗ để sửa nhà."); return; }
+       G.gold-=80; G.items["Gỗ"]-=2; G.fixed=G.fixed||{}; G.fixed[key]="house"; APPLIED[key]=it.k; it.k="house";
+       fameChange(2,0); repChange(zi,6); spawnP(it.x,it.y-16,"#ffd98a",12,130,0.5,3); sfxLevel&&sfxLevel();
+       toast("🏠 Nhà đã sửa xong khang trang! Dân vùng cảm kích — danh tiếng vùng +6, Chính danh +2."); updateHud(); saveGame(); }],
+     ["Để sau",()=>{}]]); break;
+  } }
+let B2FOE=null;
+function boardInteract(zi){ if(G.bounty2){ const bz=ZONES[G.bounty2.zi];
+    showResultBox("📋 Bảng Cáo Thị","Đang có treo thưởng: hạ <b>"+G.bounty2.name+"</b> tại <b>"+bz.name+"</b> — thưởng "+G.bounty2.reward+" vàng (điểm tím trên minimap)."); return; }
+  const names=["Hắc Phong Song Sát","Độc Nhãn Long","Quỷ Kiến Sầu","Thiết Tí La Hán","Huyết Thủ Nhân Đồ","Phi Thiên Hồ Ly"];
+  const near=ZONES.map((z,i)=>i).filter(i=>Math.abs(ZONES[i].cx-ZONES[zi].cx)+Math.abs(ZONES[i].cy-ZONES[zi].cy)<=2&&ZONES[i].danger>=2);
+  const tzi=near.length?near[(Math.random()*near.length)|0]:zi;
+  const nm=names[(Math.random()*names.length)|0], reward=170+ZONES[tzi].danger*25;
+  G.bounty2={zi:tzi,name:nm,reward}; B2FOE=null;
+  showResultBox("📋 Bảng Cáo Thị — Treo Thưởng Mới","Nhận treo thưởng: hạ <b>"+nm+"</b> đang lẩn trốn tại <b>"+ZONES[tzi].name+"</b>. Thưởng: <b>"+reward+" vàng</b> + danh vọng. (Xem điểm tím trên minimap khi tới gần vùng đó.)");
+  tone(440,0.15,"sine",0.07); saveGame(); }
+function bountyTick(){ if(!G||!G.bounty2) return;
+  if(B2FOE&&B2FOE.dead){ const rw=G.bounty2.reward, zi=G.bounty2.zi; G.gold+=rw; fameChange(6,0); repChange(zi,5);
+    toast("📜 Đã hạ "+G.bounty2.name+"! Nhận thưởng "+rw+" vàng — Chính danh +6, danh tiếng vùng +5."); sfxCoin&&sfxCoin();
+    G.bounty2=null; B2FOE=null; updateHud(); saveGame(); return; }
+  if(!B2FOE){ const z=ZONES[G.bounty2.zi]; if(!z) { G.bounty2=null; return; }
+    if(Math.hypot(G.p.x-(z.x+ZW/2),G.p.y-(z.y+ZW/2))<1500){ B2FOE=spawnFoe(z.x+ZW/2,z.y+ZW*0.42,G.bounty2.name,420+z.danger*60,15+z.danger,true); B2FOE.respawn=99999;
+      z.items.push({k:"sign",x:B2FOE.x+44,y:B2FOE.y,s:1,label:"📜 "+G.bounty2.name}); } } }
+window.__ixInteract=function(){ if(!G||CAVE||dlgNPC) return false; const p=G.p;
+  const nn=nearestNPC(); if(nn&&Math.hypot(nn.x-p.x,nn.y-p.y)<58) return false; // ưu tiên nói chuyện
+  const z=zoneAt(p.x,p.y), zi=ZONES.indexOf(z);
+  if(z.water&&p.x>z.water.x-46&&p.x<z.water.x+z.water.w+46&&p.y>z.water.y-46&&p.y<z.water.y+z.water.h+46) return false; // ưu tiên câu cá ở bờ nước
+  let best=null,bd=62;
+  z.items.forEach(d=>{ if(!d.ix) return; const dd=Math.hypot(d.x-p.x,d.y-p.y); if(dd<bd){ bd=dd; best=d; } });
+  if(best){ ixUse(best,zi); return true; }
+  let bt=null,td=54;
+  z.items.forEach(d=>{ if(d.k==="tree"||d.k==="pine"||d.k==="peach"||d.k==="bamboo"){ const dd=Math.hypot(d.x-p.x,d.y-p.y); if(dd<td){ td=dd; bt=d; } } });
+  if(bt){ // CHẶT CÂY: cây đổ thật, để lại gốc, mọc lại sau 3 ngày
+    G.chopped=G.chopped||{}; G.chopped[bt.key]={d:G.day,k:bt.k}; APPLIED[bt.key]=bt.k;
+    spawnP(bt.x,bt.y-20,"#7fb069",14,170,0.6,3.4); spawnFx(bt.x,bt.y-10,"#c9b18a",6,{spd:120,life:0.4,s:3});
+    tone(140,0.16,"square",0.11,-50); setTimeout(()=>tone(90,0.3,"square",0.1,-30),130);
+    bt.k="stump"; addItem("Gỗ",2); if(Math.random()<0.25) addItem("Linh Thảo",1);
+    toast("🪓 Cây đổ xuống — nhận 2 Gỗ. Gốc cây sẽ mọc lại sau 3 ngày."); jobXP&&jobXP("hunt",2,true); updateHud(); saveGame(); return true; }
+  return false; };
+/* cây mọc lại sau 3 ngày + dọn trạng thái cũ */
+const __dayOrig=window.__dayHook;
+window.__dayHook=function(){ if(__dayOrig) __dayOrig(); if(!G||!G.chopped) return;
+  for(const k in G.chopped){ if(G.day-G.chopped[k].d>=3){ const it=ITEM_BY_KEY[k]; if(it&&it.k==="stump"){ it.k=G.chopped[k].k; delete APPLIED[k]; } delete G.chopped[k]; } } };
+
+/* ---------- SỰ KIỆN ĐỘNG TRÊN MAP (9 loại mới — cùng 9 sự kiện thế giới theo lịch = 18 loại) ---------- */
+let DEVS=[], devCd=18;
+function devChoice(title,body,btns){ const box=$("eventBox");
+  box.innerHTML="<h3>"+title+"</h3><p>"+body+"</p><div class=\"dBtns\">"+btns.map((b,i)=>'<button class="btn'+(i>0?" ghost":"")+'" id="dvB'+i+'">'+b[0]+"</button>").join("")+"</div>";
+  box.classList.remove("hidden");
+  btns.forEach((b,i)=>{ $("dvB"+i).onclick=()=>{ box.classList.add("hidden"); b[1](); }; }); }
+function devPoint(z){ const p=G.p; for(let t=0;t<10;t++){ const a=Math.random()*6.28, dist=240+Math.random()*280;
+    const x=Math.max(z.x+60,Math.min(z.x+ZW-60,p.x+Math.cos(a)*dist)), y=Math.max(z.y+70,Math.min(z.y+ZW-70,p.y+Math.sin(a)*dist));
+    if(z.water&&x>z.water.x-20&&x<z.water.x+z.water.w+20&&y>z.water.y-20&&y<z.water.y+z.water.h+20) continue;
+    return [x,y]; } return [z.x+ZW/2,z.y+ZW/2]; }
+function devSign(z,x,y,label){ const it={k:"sign",x,y,s:1.15,label}; z.items.push(it); return it; }
+function devDone(dv,msg){ dv.stage="done"; dv.items.forEach(it=>{ const z=ZONES[dv.zi], ix=z.items.indexOf(it); if(ix>=0) z.items.splice(ix,1); });
+  G.stats=G.stats||{}; G.stats.devDone=(G.stats.devDone||0)+1; if(msg) toast(msg); updateHud(); saveGame(); }
+function spawnDev(){ const zi=curZi(); if(zi<0) return; const z=ZONES[zi], town=["city","village","port","temple"].includes(z.decor)&&z.danger<=2;
+  let pool=town?["hoiLang","cuuNguoi","tiThi","ruongBau","phaiChien","hoTong"]
+               :["thuDu","sonTac","hoTong","ruongBau","cuuNguoi","tiThi","phaiChien"];
+  if(z.decor==="steppe") pool.push("nguaHoang","nguaHoang");
+  const type=pool[(Math.random()*pool.length)|0], pt=devPoint(z);
+  const dv={type,zi,x:pt[0],y:pt[1],stage:"wait",foes:[],items:[],t:300,icon:"❗"};
+  const hpS=1+z.danger*0.3;
+  if(type==="thuDu"){ dv.icon="🐺"; dv.items.push(devSign(z,dv.x,dv.y,"🐺 Bầy thú dữ!"));
+    for(let i=0;i<4+(z.danger>4?1:0);i++){ const a=Math.random()*6.28; dv.foes.push(spawnFoe(dv.x+Math.cos(a)*90,dv.y+Math.sin(a)*90,"Dã Thú Dữ",Math.round(70*hpS),11+z.danger,false)); }
+    dv.stage="fight"; toast("🐺 Một bầy thú dữ xuất hiện gần đây! (điểm cam trên minimap)"); }
+  else if(type==="sonTac"){ dv.icon="⛺"; dv.items.push(devSign(z,dv.x,dv.y,"⛺ Sơn tặc chặn đường!")); toast("⛺ Phía trước có sơn tặc chặn đường thu phí!"); }
+  else if(type==="hoTong"){ dv.icon="🚚"; const cart={k:"cart",x:dv.x,y:dv.y,s:1.3}; z.items.push(cart); dv.items.push(cart); dv.items.push(devSign(z,dv.x+34,dv.y+8,"🚚 Thương đoàn cần hộ vệ")); toast("🚚 Một thương đoàn đang nghỉ chân gần đây, cần người hộ vệ."); }
+  else if(type==="tiThi"){ dv.icon="⚔️"; dv.items.push(devSign(z,dv.x,dv.y,"⚔️ Cao thủ tỉ thí"));
+    const f1=spawnFoe(dv.x-42,dv.y,"Cao thủ áo xanh",300,14,true), f2=spawnFoe(dv.x+42,dv.y,"Cao thủ áo đỏ",300,14,true);
+    f1.respawn=f2.respawn=99999; f1.state=f2.state="idle"; dv.foes=[f1,f2]; dv.sides=[f1,f2];
+    toast("⚔️ Hai cao thủ đang tỉ thí giữa đường!"); }
+  else if(type==="phaiChien"){ dv.icon="🏯"; dv.items.push(devSign(z,dv.x,dv.y,"🏯 Đệ tử hai phái đánh nhau"));
+    const a1=spawnFoe(dv.x-52,dv.y-16,"Đệ tử phái A",130*hpS,12,false), a2=spawnFoe(dv.x-30,dv.y+26,"Đệ tử phái A",130*hpS,12,false);
+    const b1=spawnFoe(dv.x+52,dv.y-16,"Đệ tử phái B",130*hpS,12,false), b2=spawnFoe(dv.x+30,dv.y+26,"Đệ tử phái B",130*hpS,12,false);
+    [a1,a2,b1,b2].forEach(f=>{ f.respawn=99999; f.state="idle"; }); dv.foes=[a1,a2,b1,b2]; dv.sides=[[a1,a2],[b1,b2]];
+    toast("🏯 Đệ tử hai môn phái đang xô xát gần đây!"); }
+  else if(type==="ruongBau"){ dv.icon="💰"; const ch={k:"chestnew",x:dv.x,y:dv.y,s:1.2}; z.items.push(ch); dv.items.push(ch); dv.items.push(devSign(z,dv.x+30,dv.y+6,"💰 Rương báu?"));
+    toast("💰 Có thứ gì đó lấp lánh gần đây…"); }
+  else if(type==="hoiLang"){ dv.icon="🎉"; dv.items.push(devSign(z,dv.x,dv.y,"🎉 Hội làng "+z.name)); toast("🎉 "+z.name+" đang mở hội làng!"); }
+  else if(type==="cuuNguoi"){ dv.icon="🆘"; dv.items.push(devSign(z,dv.x,dv.y,"🆘 Người bị thương!")); toast("🆘 Có tiếng kêu cứu gần đây!"); }
+  else if(type==="nguaHoang"){ dv.icon="🐴"; dv.items.push(devSign(z,dv.x,dv.y,"🐴 Đàn ngựa hoang")); toast("🐴 Một đàn ngựa hoang đang gặm cỏ gần đây!"); }
+  DEVS.push(dv); }
+function devInteract(dv){ const zi=dv.zi;
+  if(dv.type==="ruongBau"){ const g=80+((Math.random()*130)|0); G.gold+=g; let extra="";
+    if(Math.random()<0.3){ const t=GEAR_SHOP[(Math.random()*GEAR_SHOP.length)|0]; G.gear.push(makeGear(t.name,t.slot,t.atk,t.def,t.spd,false)); extra=" và "+t.name; }
+    sfxCoin&&sfxCoin(); devDone(dv,"💰 Mở rương báu: +"+g+" vàng"+extra+"!"); return; }
+  if(dv.type==="cuuNguoi"){ if((G.items["Kim Sang Dược"]||0)>0){ G.items["Kim Sang Dược"]--; fameChange(8,0); repChange(zi,6);
+      devDone(dv,"🩹 Ngươi dùng Kim Sang Dược cứu người lạ mặt. Anh ta cảm tạ rối rít — Chính danh +8, danh tiếng vùng +6."); }
+    else { fameChange(4,0); repChange(zi,3); if(Math.random()<0.4){ addItem("Thảo Dược",1); }
+      devDone(dv,"🩹 Ngươi băng bó sơ cứu cho người bị thương — Chính danh +4, danh tiếng vùng +3."); } return; }
+  if(dv.type==="hoiLang"){ timingGame("🎉 Hội Làng "+ZONES[zi].name,"Hội làng tưng bừng! Chờ vạch đỏ vào vùng vàng để thắng trò chơi dân gian.",ok=>{
+      if(ok){ G.gold+=100; fameChange(6,0); repChange(zi,5); devDone(dv,"🎉 Thắng trò chơi hội làng! +100 vàng, Chính danh +6, dân làng quý mến +5."); }
+      else { addItem("Bánh Quế Hoa",1); fameChange(2,0); repChange(zi,2); devDone(dv,"🎉 Vui hội là chính — nhận Bánh Quế Hoa, Chính danh +2."); } }); return; }
+  if(dv.type==="nguaHoang"){ timingGame("🐴 Thuần Phục Ngựa Hoang","Nhẹ nhàng tiếp cận… chờ vạch đỏ vào vùng vàng rồi ra tay!",ok=>{
+      if(ok){ if(!G.horse){ G.horse=1; devDone(dv,"🐎 Thuần phục thành công! Ngươi đã có ngựa thường — phím T để cưỡi."); }
+        else { G.gold+=90; devDone(dv,"🐎 Bắt được ngựa hoang, bán cho thương nhân +90 vàng."); } }
+      else { dv.stage="done"; dv.items.forEach(it=>{ const z=ZONES[dv.zi], ix=z.items.indexOf(it); if(ix>=0) z.items.splice(ix,1); }); toast("💨 Đàn ngựa hoảng chạy mất rồi…"); } }); return; }
+  if(dv.type==="sonTac"&&(dv.stage==="wait"||dv.stage==="armed")){ devChoice("⛺ Sơn Tặc Chặn Đường","“Muốn qua đường này, nộp 60 vàng mãi lộ!” — ba tên sơn tặc lăm lăm đao kiếm.",[
+    ["💰 Nộp 60 vàng",()=>{ if(G.gold<60){ toast("Không đủ 60 vàng! Chúng cười khẩy… chuẩn bị đánh thôi."); dv.foes.forEach(f=>f.state="chase"); return; }
+      G.gold-=60; repChange(zi,-2); devDone(dv,"💰 Nộp phí mãi lộ — mất 60 vàng, dân vùng chê ngươi nhu nhược (danh tiếng vùng -2)."); }],
+    ["⚔️ Đánh tan chúng",()=>{ dv.stage="fight"; toast("⚔️ Sơn tặc xông lên!"); }]]);
+    if(!dv.foes.length) for(let i=0;i<3;i++){ const a=Math.random()*6.28; const f=spawnFoe(dv.x+Math.cos(a)*80,dv.y+Math.sin(a)*80,"Sơn Tặc Chặn Đường",Math.round(85*(1+ZONES[zi].danger*0.3)),12+ZONES[zi].danger,false); f.state="idle"; f.respawn=99999; dv.foes.push(f); }
+    dv.stage="armed"; return; }
+  if(dv.type==="hoTong"&&dv.stage==="wait"){ dv.stage="fight";
+    for(let i=0;i<2;i++){ const a=Math.random()*6.28; dv.foes.push(spawnFoe(dv.x+Math.cos(a)*120,dv.y+Math.sin(a)*120,"Kẻ Cướp Thương Đoàn",Math.round(80*(1+ZONES[zi].danger*0.3)),12,false)); }
+    toast("⚔️ Kẻ cướp xông vào cướp hàng — bảo vệ thương đoàn!"); return; }
+  if((dv.type==="tiThi"||dv.type==="phaiChien")&&dv.stage==="wait"){
+    if(dv.type==="tiThi"){ devChoice("⚔️ Cao Thủ Tỉ Thí","Hai cao thủ đang so tài — kiếm khí tung hoành. Ngươi muốn…",[
+      ["🎲 Đặt 50 vàng: áo xanh thắng",()=>{ if(G.gold<50){ toast("Không đủ 50 vàng đặt cược."); return; } G.gold-=50; dv.bet=0; dv.stage="duel"; toast("🎲 Đã đặt cửa áo xanh — xem họ phân thắng bại!"); }],
+      ["🎲 Đặt 50 vàng: áo đỏ thắng",()=>{ if(G.gold<50){ toast("Không đủ 50 vàng đặt cược."); return; } G.gold-=50; dv.bet=1; dv.stage="duel"; toast("🎲 Đã đặt cửa áo đỏ — xem họ phân thắng bại!"); }],
+      ["👀 Chỉ đứng xem",()=>{ dv.stage="duel"; }]]); }
+    else { devChoice("🏯 Đệ Tử Hai Phái Đánh Nhau","Đệ tử hai phái đang xô xát dữ dội vì tranh chấp địa bàn.",[
+      ["✋ Ra tay can ngăn (đánh tan cả hai bên)",()=>{ dv.stage="fight"; dv.foes.forEach(f=>{ f.state="chase"; }); toast("⚔️ Ngươi xông vào can ngăn — cả hai bên quay sang đánh ngươi!"); }],
+      ["👀 Đứng xem kết cục",()=>{ dv.stage="duel"; toast("👀 Ngươi đứng ngoài quan sát…"); }]]); }
+    return; }
+  toast("Sự kiện đang diễn ra — hãy xử lý những kẻ liên quan gần điểm "+dv.icon+" trên minimap."); }
+window.__devInteract=function(){ if(!G||CAVE) return false; const p=G.p;
+  for(const dv of DEVS){ if(dv.stage==="done") continue;
+    if(Math.hypot(p.x-dv.x,p.y-dv.y)<66){ devInteract(dv); return true; } } return false; };
+function devTick(dt){ if(!G) return;
+  devCd-=dt;
+  if(!DEVS.length&&devCd<=0&&!CAVE){ devCd=55+Math.random()*45; spawnDev(); }
+  for(let i=DEVS.length-1;i>=0;i--){ const dv=DEVS[i]; dv.t-=dt;
+    if(dv.stage==="duel"&&dv.sides){ // hai bên tự đánh nhau: trừ máu qua lại + tia lửa
+      const A=dv.sides[0], B=dv.sides[1]; const aA=(Array.isArray(A)?A:[A]).filter(f=>!f.dead), aB=(Array.isArray(B)?B:[B]).filter(f=>!f.dead);
+      if(aA.length&&aB.length){ const atk=Math.random()<0.5?[aA,aB]:[aB,aA]; const src=atk[0][(Math.random()*atk[0].length)|0], dst=atk[1][(Math.random()*atk[1].length)|0];
+        const dmg=9+((Math.random()*9)|0); dst.hp-=dmg; addDmg(dst.x,dst.y-56,"-"+dmg,"#ffd98a"); spawnP(dst.x,dst.y-24,"#ffd98a",3,120,0.3,2.6);
+        if(dst.hp<=0) killEnemy(dst); }
+      else { const winA=aA.length>0; dv.stage="done";
+        dv.items.forEach(it=>{ const z=ZONES[dv.zi], ix=z.items.indexOf(it); if(ix>=0) z.items.splice(ix,1); });
+        if(dv.type==="tiThi"){ if(dv.bet!==undefined){ if((winA?0:1)===dv.bet){ G.gold+=115; toast("🎲 "+(winA?"Áo xanh":"Áo đỏ")+" thắng — ngươi thắng cược, nhận 115 vàng!"); } else toast("🎲 "+(winA?"Áo xanh":"Áo đỏ")+" thắng — ngươi thua cược 50 vàng."); }
+          else { fameChange(2,0); toast("⚔️ Trận tỉ thí kết thúc — "+(winA?"áo xanh":"áo đỏ")+" thắng trong gang tấc. Ngươi học lỏm được đôi chiêu (Chính danh +2)."); } }
+        else { repChange(dv.zi,2); toast("🏯 Trận xô xát tự tan — một bên rút lui. Dân vùng bàn tán (danh tiếng vùng +2)."); }
+        G.stats=G.stats||{}; G.stats.devDone=(G.stats.devDone||0)+1; updateHud(); saveGame(); } }
+    if(dv.stage==="fight"&&dv.foes.length&&dv.foes.every(f=>f.dead)){ const zi=dv.zi;
+      if(dv.type==="thuDu"){ G.gold+=60+zi; fameChange(4,0); repChange(zi,3); devDone(dv,"🐺 Đã đánh tan bầy thú dữ! Dân vùng tặng "+(60+zi)+" vàng — Chính danh +4."); }
+      else if(dv.type==="sonTac"){ G.gold+=95; fameChange(5,0); repChange(zi,4); devDone(dv,"⚔️ Đánh tan sơn tặc chặn đường! Nhặt được 95 vàng — Chính danh +5, danh tiếng vùng +4."); }
+      else if(dv.type==="hoTong"){ G.gold+=130; fameChange(6,0); repChange(zi,5); devDone(dv,"🚚 Bảo vệ thương đoàn thành công! Thương nhân trả công 130 vàng — Chính danh +6, danh tiếng vùng +5."); }
+      else if(dv.type==="phaiChien"){ fameChange(8,0); if(G.sect){ G.contrib+=30; G.contribTotal+=30; } repChange(zi,4); devDone(dv,"🏯 Đã can ngăn vụ xô xát hai phái! Chính danh +8"+(G.sect?", cống hiến phái +30":"")+"."); }
+      else devDone(dv,null); }
+    if(dv.t<=0&&dv.stage!=="done"){ dv.items.forEach(it=>{ const z=ZONES[dv.zi], ix=z.items.indexOf(it); if(ix>=0) z.items.splice(ix,1); }); dv.stage="done"; }
+    if(dv.stage==="done") DEVS.splice(i,1); } }
+setInterval(()=>{ if(!G||!running) return; devTick(0.5); fbTick(); bountyTick(); },500);
+function drawDevMarks(now){ const p=G.p;
+  DEVS.forEach(dv=>{ if(dv.stage==="done") return; const sx=dv.x-cam.x, sy=dv.y-cam.y;
+    if(sx<-30||sx>VW+30||sy<-60||sy>VH+30) return;
+    ctx.font="19px serif"; ctx.textAlign="center"; ctx.fillText(dv.icon,sx,sy-44+Math.sin(now/300)*3.4);
+    ctx.fillStyle="#f5cf87"; ctx.font="bold 10px 'Be Vietnam Pro'"; ctx.shadowColor="#000"; ctx.shadowBlur=3;
+    ctx.fillText("[E] Sự kiện",sx,sy-26); ctx.shadowBlur=0; }); }
+/* minimap: chấm cam = sự kiện động gần đây · chấm đỏ to = field boss · chấm tím = mục tiêu treo thưởng */
+const __mmOrig=drawMinimap;
+drawMinimap=function(){ __mmOrig(); try{ if(!G) return; const m=$("minimap"); if(!m||m.offsetParent===null) return;
+  const g=m.getContext("2d"), sx=m.width/WORLD_W, sy=m.height/WORLD_H;
+  DEVS.forEach(dv=>{ if(dv.stage==="done") return; g.fillStyle="#ff9f2e"; g.beginPath(); g.arc(dv.x*sx,dv.y*sy,3.4,0,6.29); g.fill(); });
+  ENEMIES.forEach(e=>{ if(e.fbName&&!e.dead){ g.fillStyle="#ff2e63"; g.fillRect(e.x*sx-2.5,e.y*sy-2.5,5,5); } });
+  if(G.bounty2&&B2FOE&&!B2FOE.dead){ g.fillStyle="#c77fd1"; g.fillRect(B2FOE.x*sx-2,B2FOE.y*sy-2,4,4); } }catch(e){} };
+/* thành tựu mới cho thế giới 120 vùng */
+ACHS.push({id:"a60",name:"Vân Du Tứ Phương",desc:"Khám phá 60 vùng",cond:()=>Object.keys(G.visited||{}).length>=60},
+ {id:"a120",name:"Đại Giang Hồ Toàn Đồ",desc:"Khám phá đủ 120 vùng",cond:()=>Object.keys(G.visited||{}).length>=120},
+ {id:"afb",name:"Đồ Long Giả",desc:"Hạ 2 field boss vùng xa",cond:()=>(G.flags&&G.flags.fbKills||0)>=2},
+ {id:"adev",name:"Nghĩa Hiệp Dọc Đường",desc:"Hoàn thành 5 sự kiện động trên map",cond:()=>(G.stats&&G.stats.devDone||0)>=5});
 </script>
 </body>
 </html>
