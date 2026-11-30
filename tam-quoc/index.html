@@ -3187,12 +3187,22 @@ function updateSiege(dt,W,H){
     for(const u of B.units){if(u.dead||u.side===g.side)continue;const d=Math.hypot(u.x-g.x,u.y-g.y);if(d<fd){fd=d;foe=u;}}
     for(const og of B.genUnits){if(og.dead||og.side===g.side)continue;const d=Math.hypot(og.x-g.x,og.y-g.y);if(d<fd){fd=d;foe=og;}}
     if(!foe)continue;
-    const onWall=!!g.onWall,range=onWall?245:(g.projType?g.range:(foe&&foe.onWall?170:125)),bonus=onWall?1.25:1;
-    if(!onWall&&fd>range){const gsp=1.32*(B.siege&&g.side==='atk'&&fd>170?2.6:1);const step=Math.min(gsp*dt*(g.slowT>0?0.4:1),fd-range*0.85);g.x+=(foe.x-g.x)/(fd||1)*step;g.y+=(foe.y-g.y)/(fd||1)*step*0.8;g.moving=true;}
+    const onWall=!!g.onWall,range=onWall?245:(g.projType?g.range:46),bonus=onWall?1.25:1;
+    if(!onWall&&fd>range){const gsp=1.32*(B.siege&&g.side==='atk'&&fd>70?2.6:1);const step=Math.min(gsp*dt*(g.slowT>0?0.4:1),fd-range*0.85);g.x+=(foe.x-g.x)/(fd||1)*step;g.y+=(foe.y-g.y)/(fd||1)*step*0.8;g.moving=true;}
     else if(dt>0&&(g.cd-=dt)<=0){
       g.cd=27+Math.random()*8;g.atkAnim=16;
       const dirG=g.side==='atk'?1:-1;
       if(g.projType){if(g.projType==='bow')playSmp('bow',0.08,1);B.projs.push({x:g.x+dirG*22,y:g.y-40,foe:foe,side:g.side,from:g,type:g.projType,t:0,trail:[],bonus:bonus});}
+      else if(fd<=76){
+        let dmg;
+        if(foe.name)dmg=foe.maxHp*0.026*(0.65+g.vo/70)*dmgCap(stanceMult(g.side).dealt*genDmgM(g))*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1)*bonus;
+        else dmg=foe.per*(1.9+g.vo/45)*dmgCap(stanceMult(g.side).dealt*genDmgM(g))*bonus;
+        dmg=siegeWallMod(foe,dmg);foe.hp-=dmg;g.dmgDealt=(g.dmgDealt||0)+dmg;foe.flash=8;
+        B.effects.push({x:foe.x,y:foe.y-(foe.name?44:8),life:8,type:'spark'});
+        if(Math.random()<0.4)playSmp('sw6',0.07,0.9+Math.random()*0.2);
+        if(foe.name){if(Math.random()<0.6)B.texts.push({x:foe.x,y:foe.y-76,life:40,txt:'-'+Math.max(1,Math.round(dmg*10)),color:'#ffe9a8'});if(foe.hp<=0)killGeneral(foe);}
+        else if(foe.hp<=0&&!foe.dead){foe.dead=1;foe.vx=(g.side==='atk'?1:-1)*1.6;B.sp[g.side]=Math.min(100,B.sp[g.side]+0.6);g.kills=(g.kills||0)+Math.max(1,Math.round(foe.per));}
+      }
       else{
         let dmg;
         if(foe.name)dmg=foe.maxHp*0.026*(0.65+g.vo/70)*dmgCap(stanceMult(g.side).dealt*genDmgM(g))*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1)*bonus;
@@ -3254,7 +3264,7 @@ function updateSiege(dt,W,H){
         p.dmg=siegeWallMod(foe,p.dmg);
         foe.hp-=p.dmg;
         if(p.from){if(p.from.name)p.from.dmgDealt=(p.from.dmgDealt||0)+p.dmg;else B.solDmg[p.side]+=p.dmg;}
-        if(foe.name){foe.flash=7;if(Math.random()<0.5)B.texts.push({x:foe.x,y:foe.y-76,life:40,txt:'-'+Math.max(1,Math.round(p.dmg)),color:'#ffe9a8'});if(foe.hp<=0)killGeneral(foe);}
+        if(foe.name){foe.flash=7;if(Math.random()<0.5)B.texts.push({x:foe.x,y:foe.y-76,life:40,txt:'-'+Math.max(1,Math.round(p.dmg*10)),color:'#ffe9a8'});if(foe.hp<=0)killGeneral(foe);}
         else if(foe.hp<=0&&!foe.dead){foe.dead=1;foe.vx=(p.side==='atk'?1:-1)*1.6;B.sp[p.side]=Math.min(100,B.sp[p.side]+0.6);if(p.from&&p.from.name)p.from.kills=(p.from.kills||0)+Math.max(1,Math.round(foe.per));}
         B.effects.push({x:tx,y:ty,life:8,type:'spark'});
         if(foe.onWall){B.effects.push({x:wallX-3,y:foe.y+(Math.random()*16-8),life:11,type:'dust'});B.effects.push({x:wallX-3,y:foe.y+(Math.random()*12-6),life:9,type:'dust'});}
@@ -3622,9 +3632,9 @@ function instantBattle(atkFac,fromId,toId,offMonth){
   const pa=sidePower(gens,atkTroops,to.garrison,atkFac,to.owner)*momentumMult(atkFac)*(offMonth?TUNING.offMonthAtkPower:1)*(0.75+Math.random()*0.5),pd=sidePower(to.garrison,Math.max(1,to.troops),gens,to.owner,atkFac)*((S.defBonus&&S.defBonus[toId])?S.defBonus[toId].mult:1)*wallMult(toId)*((S.defPenalty&&S.defPenalty[toId])?S.defPenalty[toId].mult:1)*(0.75+Math.random()*0.5);
   from.troops-=ownCommit;
   if(pa>pd){const sgP=Math.max(0.05,Math.min(0.9,0.25+(pa/pd-1)*0.75))*(1-0.35*((to.whp==null?wallMaxOf(toId):to.whp)/Math.max(1,wallMaxOf(toId))));
-    if(Math.random()>=sgP){const survA=Math.max(60,Math.round(atkTroops*(1-pd/pa*0.55)));to.troops=Math.max(80,Math.round(defBefore*0.5));to.whp=Math.max(0,(to.whp==null?wallMaxOf(toId):to.whp)-Math.round(wallMaxOf(toId)*0.25));from.troops+=Math.floor(survA*0.5);log(FACTIONS[atkFac].name+' thắng trận ngoài thành '+RMAP[toId].name+' nhưng công thành thất bại — thành vẫn đứng vững.');return 'siegefail';}
-    const surv=Math.max(60,Math.round(atkTroops*(1-pd/pa*0.55)));const oldG=to.garrison.slice(),oldOwner=to.owner;to.owner=atkFac;S.retake=S.retake||{};S.retake[oldOwner]={city:toId,turns:2};if(S.retake[atkFac]&&S.retake[atkFac].city===toId)delete S.retake[atkFac];handleCityPrisoners(toId,atkFac);to.troops=surv;to.garrison=gens.slice();from.garrison=from.garrison.filter(n=>!gens.includes(n));retreatGenerals(oldG.filter(n=>!gens.includes(n)),oldOwner,toId);log(FACTIONS[atkFac].name+' chiếm '+RMAP[toId].name+'.');return 'win';}
-  to.troops=Math.max(80,Math.round(to.troops*(1-pa/pd*0.75)));from.troops+=Math.floor(atkTroops*0.5);log(FACTIONS[atkFac].name+' đánh '+RMAP[toId].name+' thất bại, tàn quân rút về.');return 'lose';
+    if(Math.random()>=sgP){const survA=Math.round(atkTroops*(1-pd/pa*0.55));to.troops=Math.round(defBefore*0.5);to.whp=Math.max(0,(to.whp==null?wallMaxOf(toId):to.whp)-Math.round(wallMaxOf(toId)*0.25));from.troops+=Math.floor(survA*0.5);log(FACTIONS[atkFac].name+' thắng trận ngoài thành '+RMAP[toId].name+' nhưng công thành thất bại — thành vẫn đứng vững.');return 'siegefail';}
+    const surv=Math.round(atkTroops*(1-pd/pa*0.55));const oldG=to.garrison.slice(),oldOwner=to.owner;to.owner=atkFac;S.retake=S.retake||{};S.retake[oldOwner]={city:toId,turns:2};if(S.retake[atkFac]&&S.retake[atkFac].city===toId)delete S.retake[atkFac];handleCityPrisoners(toId,atkFac);to.troops=surv;to.garrison=gens.slice();from.garrison=from.garrison.filter(n=>!gens.includes(n));retreatGenerals(oldG.filter(n=>!gens.includes(n)),oldOwner,toId);log(FACTIONS[atkFac].name+' chiếm '+RMAP[toId].name+'.');return 'win';}
+  to.troops=Math.round(to.troops*(1-pa/pd*0.75));from.troops+=Math.floor(atkTroops*0.5);log(FACTIONS[atkFac].name+' đánh '+RMAP[toId].name+' thất bại, tàn quân rút về.');return 'lose';
 }
 function aiTransferGenerals(f){
   // GĐ2.2: tháng Nội chính — điều 1 tướng từ thành hậu phương (không kề địch, quân >800, còn >=2 tướng)
