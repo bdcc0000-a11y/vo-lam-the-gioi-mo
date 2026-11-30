@@ -2713,6 +2713,8 @@ function battleLoop(ts){
     if(!u.arrived)for(const og of (B.genUnits||[])){if(og.side!==foeSide||og.dead)continue;const d=Math.hypot(og.x-u.x,og.y-u.y);if(d<genDist){genDist=d;egu=og;}}
     const bestDist=best?Math.hypot(best.x-u.x,best.y-u.y):1e9;
     if(u.arrived){u.moving=false;u.vx=0;u.vy=0;
+      if(B._afT!==B.t){B._afT=B.t;B._af={atk:0,def:0};for(const v of B.units)if(!v.dead&&!v.arrived&&!v.fleeing)B._af[v.side]++;}
+      if(B.t-(u.arrT||0)>45&&B._af[foeSide]>0){u.arrived=false;u.passDir*=-1;}
     }else if(u.rally&&bestDist>=30){
       if(B.t>(u.startD||0)+420)u.rally=false;
       const rdx=u.hx-u.x,rdy=u.hy-u.y,rd2=Math.hypot(rdx,rdy)||1;
@@ -2771,7 +2773,7 @@ function battleLoop(ts){
       u.x+=u.vx;u.y+=u.vy;u.moving=Math.abs(u.vx)>0.22||Math.abs(u.vy)>0.22;
       if(u.moving&&Math.random()<0.05+Math.min(0.14,Math.abs(u.vx||0)*0.04)&&B.effects.length<70)B.effects.push({x:u.x-u.passDir*6,y:u.y+5,life:12,type:'dust'});
       if((u.passDir>0&&u.x>=W-16)||(u.passDir<0&&u.x<=16)){
-        u.arrived=true;u.rally=false;B.break[u.side]++;B.moraleBonus[u.side]=Math.min(24,B.moraleBonus[u.side]+0.4);
+        u.arrived=true;u.rally=false;u.arrT=B.t;B.break[u.side]++;B.moraleBonus[u.side]=Math.min(24,B.moraleBonus[u.side]+0.4);
         if(B.break[u.side]%15===0)B.texts.push({x:u.x,y:u.y-30,life:60,txt:'🚩 Đột phá ×'+B.break[u.side],color:'#7ec8ff'});
         if(Math.random()<0.3)B.effects.push({x:u.x,y:u.y+4,life:12,type:'dust'});
       }
