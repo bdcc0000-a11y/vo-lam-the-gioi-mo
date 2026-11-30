@@ -1274,7 +1274,7 @@ function tryRecruitPrisoner(name){
   pr.tried=true;const rate=prisonerRate(name,pr);
   if(Math.random()*100<rate){delete S.prisoners[name];placeGeneralHome(name,S.player);log('🎉 '+name+' cảm phục và quy hàng phe '+FACTIONS[S.player].name+'!');toast('🎉 '+name+' đã quy hàng!');try{const m=tqMeta();m.flags=m.flags||{};m.flags.prisonerRecruit=1;tqMetaSave(m);}catch(e){}telemetry('prisoner',{act:'recruit',name:name});questProg('prisrecruit',1);achCheck();}
   else{log('🎲 Chiêu hàng '+name+' thất bại (tỷ lệ '+rate+'%) — tướng còn chưa phục.');toast(name+' chưa chịu hàng (tỷ lệ '+rate+'%). Giam thêm vài tháng, tỷ lệ sẽ tăng.');}
-  save();renderTop();renderPanel();openPrisoners();
+  save();renderTop();renderPanel();if(!$('prisonerModal').classList.contains('hidden'))openPrisoners();
 }
 function handleCityPrisoners(cityId,newOwner){
   if(!S.prisoners)return;
@@ -1437,15 +1437,11 @@ function openCityMenu(id){
   if(mine){
     const freeCard=n=>{const hh=HMAP[n];const cost=FREE_COST[hh.tier]||150;const dis=monthType()!=='noi'||((S.cmd||{})[id]||0)<cost||st.garrison.length>=6;return '<div style="display:flex;align-items:center;gap:7px;margin:5px 0;background:#241b0e;border:1px solid #6a5636;border-radius:9px;padding:5px 7px"><img src="'+hh.img+'" data-hero="'+n+'" style="width:38px;height:38px;border-radius:7px;object-fit:cover;cursor:pointer"><span style="flex:1;font-size:12.5px"><span data-hero="'+n+'" style="cursor:pointer"><span class="tier t'+hh.tier+'">'+hh.tier+'</span> <b>'+n+'</b></span> · '+hh.role+'<br><small>Võ '+hh.vo+' · Trí '+hh.tri+' · Chỉ '+hh.chi+' · ⚡ '+hh.skill+' · <i>bấm hình/tên để xem chi tiết</i></small></span><button data-freerec="'+n+'" '+(dis?'disabled':'')+'>Chiêu mộ<br>'+cost+'🎖️</button></div>';};
     const fvHere=(S.freeVisits&&S.freeVisits[id])||[];
-    if(fvHere.length){
-      h+='<div style="margin:7px 0;background:#2a2110;border:1.5px solid #e8c85a;border-radius:10px;padding:6px 8px"><div style="font-size:13px">🕊️ <b>Tướng tự do đang ghé thành này:</b><br><small>🎖️ Điểm Chỉ Huy của thành: <b>'+((S.cmd||{})[id]||0)+'</b> — chiêu mộ tốn điểm này (không tốn vàng), điểm tăng mỗi tháng theo tổng Chỉ của tướng trấn giữ</small></div>'+fvHere.map(freeCard).join('')+(monthType()!=='noi'?'<div class="cmInfo">⏳ Tháng này là tháng '+MONTH_TYPES[monthType()].icon+' '+MONTH_TYPES[monthType()].name+' — đợi tháng 🏯 Nội chính mới chiêu mộ được, họ vẫn ở lại đây chờ ba.</div>':'')+(st.garrison.length>=6?'<div class="cmInfo">Thành đã đủ 6 tướng — điều bớt tướng đi nơi khác mới chiêu mộ thêm được.</div>':'')+'</div>';
-    }else{
-      const nbVis=r.nb.filter(x=>S.regions[x]&&S.regions[x].owner===S.player&&((S.freeVisits||{})[x]||[]).length);
-      if(nbVis.length)h+='<div class="cmInfo" style="margin-top:6px">🕊️ Tướng tự do đang ghé thành kề của mình: <b>'+nbVis.map(x=>RMAP[x].name).join(', ')+'</b> — mở popup của thành đó để chiêu mộ vào tháng 🏯 Nội chính.</div>';
-    }
     const mtNow=monthType();
     const monthTab=mtNow==='war'?'mil':(mtNow==='noi'?'noi':'gen');
     const tabDefs=[['gen','🎖️','Tướng']];
+    const prisHereN=Object.keys(S.prisoners||{}).filter(n=>S.prisoners[n].holder===S.player&&S.prisoners[n].city===id).length;
+    tabDefs.push(['recruit','🕊️','Chiêu mộ'+((fvHere.length+prisHereN)?' ('+(fvHere.length+prisHereN)+')':'')]);
     if(mtNow==='war')tabDefs.push(['mil','⚔️','Quân sự']);
     if(mtNow==='noi')tabDefs.push(['noi','🏯','Nội chính']);
     tabDefs.push(['talent','✦','Talent']);
@@ -1466,6 +1462,16 @@ function openCityMenu(id){
         if(mvMode&&MOVE_SEL.size){const maxTake=Math.max(0,st.troops-Math.min(100,st.troops));h+='<div style="margin-top:7px;background:#241a0c;border:1px solid #5a4a2a;border-radius:9px;padding:6px 8px"><div style="font-size:12.5px">🪖 Lính đi theo: <b id="mvTroopAmt">'+Math.min(MOVE_TROOPS,maxTake)+'</b> / tối đa '+maxTake+' <small>(thành gốc giữ lại ít nhất 100 lính)</small></div><input id="mvTroopRange" type="range" min="0" max="'+maxTake+'" step="10" value="'+Math.min(MOVE_TROOPS,maxTake)+'" style="width:100%"></div>';}
         if(mvMode&&MOVE_SEL.size)h+='<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">'+mvOthers.map(x=>{const ok=hasPath(id,x.id);return '<button data-movedest="'+x.id+'" '+(ok?'':'disabled')+'>'+(ok?'➡️ ':'🚫 ')+x.name+' ('+S.regions[x.id].garrison.length+'/6)</button>';}).join('')+'</div>';
       }
+    }else if(effTab==='recruit'){
+      h+='<div style="font-size:13px;margin:2px 0 4px">🕊️ <b>Tướng tự do</b> <small>(chiêu mộ bằng 🎖️ điểm Chỉ Huy của thành: <b>'+((S.cmd||{})[id]||0)+'</b> — điểm tăng mỗi tháng theo tổng Chỉ của tướng trấn giữ)</small></div>';
+      if(fvHere.length){h+=fvHere.map(freeCard).join('')+(monthType()!=='noi'?'<div class="cmInfo">⏳ Tháng này là tháng '+MONTH_TYPES[monthType()].icon+' '+MONTH_TYPES[monthType()].name+' — đợi tháng 🏯 Nội chính mới chiêu mộ được, họ vẫn ở lại đây chờ ba.</div>':'')+(st.garrison.length>=6?'<div class="cmInfo">Thành đã đủ 6 tướng — điều bớt tướng đi nơi khác mới chiêu mộ thêm được.</div>':'');}
+      else{const nbVis=r.nb.filter(x=>S.regions[x]&&S.regions[x].owner===S.player&&((S.freeVisits||{})[x]||[]).length);
+        h+='<div class="cmInfo">Hiện không có tướng tự do nào ghé thành này.'+(nbVis.length?' Đang có khách ở thành kề của mình: <b>'+nbVis.map(x=>RMAP[x].name).join(', ')+'</b>.':' Khách thường ghé vào tháng 🏯 Nội chính.')+'</div>';}
+      const prisHere=Object.keys(S.prisoners||{}).filter(n=>S.prisoners[n].holder===S.player&&S.prisoners[n].city===id);
+      h+='<div style="font-size:13px;margin:9px 0 4px">🔒 <b>Tù binh đang giam ở thành này</b> <small>(chiêu hàng vào tháng 🤝 Ngoại giao, mỗi người thử 1 lần/tháng)</small></div>';
+      if(prisHere.length){h+=prisHere.map(n=>{const pr=S.prisoners[n],hh=HMAP[n];const rate=prisonerRate(n,pr);const lord=isLord(n);
+        return '<div style="display:flex;align-items:center;gap:7px;margin:5px 0;background:#1d1626;border:1px solid #4a3a5e;border-radius:9px;padding:5px 7px"><img src="'+hh.img+'" data-hero="'+n+'" style="width:38px;height:38px;border-radius:7px;object-fit:cover;cursor:pointer"><span style="flex:1;font-size:12.5px"><span data-hero="'+n+'" style="cursor:pointer"><span class="tier t'+hh.tier+'">'+hh.tier+'</span> <b>'+n+'</b></span> · phe '+(FACTIONS[pr.from]?FACTIONS[pr.from].name:pr.from)+'<br><small>Đã giam '+pr.turns+' tháng · tỉ lệ chiêu hàng <b>'+rate+'%</b>'+(pr.tried?' · đã thử tháng này':'')+'</small></span>'+(lord?'<span style="font-size:11.5px;color:#ffd94a">👑 Chủ thế lực<br>không chiêu hàng</span>':'<button data-prisrec="'+n+'" '+((monthType()!=='ngoai'||pr.tried)?'disabled':'')+'>🎯 Chiêu hàng<br>'+rate+'%</button>')+'</div>';}).join('');}
+      else h+='<div class="cmInfo">Không có tù binh nào đang giam ở thành này. Bắt được tướng địch trong trận rồi giam ở đây thì quay lại chiêu hàng nhé ba.</div>';
     }else if(effTab==='noi'){
       const noiOff=monthType()!=='noi';let noiWait=0;if(noiOff){for(let i=1;i<=12-curMonth();i++){if((S.yearPlan||[])[curMonth()-1+i]==='noi'){noiWait=i;break;}}}
       if(noiOff)h+='<div class="cmInfo">🔒 Tháng này không phải tháng 🏯 Nội chính — tuyển quân, phát triển và xây dựng chỉ mở vào tháng Nội chính'+(noiWait?(' (còn '+noiWait+' tháng nữa)'):' (lịch năm sau sẽ có)')+'.</div>';if(false)h+='<div class="cmInfo">📅 Trái tháng: tuyển quân '+TUNING.offMonthRecruitCost+' vàng &amp; quân ×'+TUNING.offMonthRecruitYield+'; phát triển/xây giá ×'+TUNING.offMonthBuildCost+'. Đúng tháng 🏯 Nội chính: giá gốc, quân đủ 100%.</div>';
@@ -1543,6 +1549,7 @@ function openCityMenu(id){
   m.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>devCity(id,b.dataset.dev));
   m.querySelectorAll('[data-bld]').forEach(b=>b.onclick=()=>buildCity(id,b.dataset.bld));
   m.querySelectorAll('[data-freerec]').forEach(b=>b.onclick=()=>{recruitFree(b.dataset.freerec,id);renderTop();openCityMenu(id);});
+  m.querySelectorAll('[data-prisrec]').forEach(b=>b.onclick=()=>{tryRecruitPrisoner(b.dataset.prisrec);openCityMenu(id);});
   const rc=$('cmRecruit');if(rc)rc.onclick=()=>{if(monthType()!=='noi'){toast('🏯 Tuyển quân chỉ làm vào tháng Nội chính, ba nhé.');return;}if(S.gold[S.player]<150){toast('Không đủ vàng (cần 150).');return;}const amt=Math.min(recruitAmt(st),cityCap(st)-st.troops);if(amt<=0)return;S.gold[S.player]-=150;st.troops+=amt;(S.acted[id]=S.acted[id]||{}).recruit=true;log('Tuyển thêm '+amt+' quân ở '+r.name+'.');tutStep('recruit');ftue('first_recruit');questProg('recruit',1);save();refreshNodes();renderPanel();openCityMenu(id);};
   const cw=$('cmWar');if(cw)cw.onclick=()=>startWar(id);
   const cwe=$('cmWarE');if(cwe)cwe.onclick=()=>{const origins=r.nb.filter(n=>S.regions[n].owner===S.player&&canAttackFrom(n));if(origins.length===1){closeCityMenu();askWar(origins[0],id);}else pickWarOrigin(id);};
