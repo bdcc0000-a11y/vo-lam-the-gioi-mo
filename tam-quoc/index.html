@@ -888,6 +888,9 @@ function aiUseTalent(f){
   else applyTalent(name);
 }
 const FREE_COST={SR:600,S:400,R:250,N:150};
+const FREE_TRY_COST={SR:300,S:200,R:125,N:75};
+function envoyRate(envoyName,tier){const e=HMAP[envoyName];if(!e)return 0;const base={SR:18,S:32,R:52,N:72}[tier]||50;return Math.max(5,Math.min(95,Math.round(base+(e.chi-50)*0.6+(e.tri-50)*0.3)));}
+function bestEnvoy(st){let bn=null,bs=-1;for(const n of st.garrison){const e=HMAP[n];if(!e)continue;const sc=e.chi*0.6+e.tri*0.3;if(sc>bs){bs=sc;bn=n;}}return bn;}
 function FREE_NAMES(){return HEROES.filter(h=>h.free).map(h=>h.name);}
 function moveTroopsCalc(fromSt,toSt,want){
   const leave=Math.min(100,fromSt.troops);
@@ -920,19 +923,31 @@ function rollFreeVisits(){
       if(cand.length&&myCities.length){const nm=cand[Math.floor(Math.random()*cand.length)];const cid=myCities[0].id;(S.freeVisits[cid]=S.freeVisits[cid]||[]).push(nm);taken.add(nm);log('🌟 Danh tiếng vang xa — '+nm+' (hạng '+HMAP[nm].tier+') chủ động tìm tới '+RMAP[cid].name+' xin yết kiến!');}}}
   if(S.wishlist&&S.wishlist.length)for(const cid in S.freeVisits){if(!S.regions[cid]||S.regions[cid].owner!==S.player)continue;for(const n of (S.freeVisits[cid]||[]))if(S.wishlist.includes(n))log('★ Tình báo: '+n+' — mục tiêu ba đã ghim — đang ghé '+RMAP[cid].name+'!');}
 }
-function recruitFree(name,cityId){
+function recruitFree(name,cityId,envoyName){
   const st=S.regions[cityId];if(!st||st.owner!==S.player)return;
-  const h=HMAP[name];if(!h)return;const cost=FREE_COST[h.tier]||150;
+  const h=HMAP[name];if(!h)return;const cost=FREE_TRY_COST[h.tier]||75;
   if(!((S.freeVisits||{})[cityId]||[]).includes(name))return;
   if(monthType()!=='noi'){toast('⏳ Chỉ chiêu mộ được tướng tự do vào tháng 🏯 Nội chính — họ vẫn ở lại thành này chờ ba.');return;}
-  if(((S.cmd||{})[cityId]||0)<cost){toast('Thành này chưa đủ điểm Chỉ Huy để chiêu mộ '+name+' — cần '+cost+'🎖️, đang có '+(((S.cmd||{})[cityId]||0))+'🎖️. Điểm Chỉ Huy tăng mỗi tháng theo tổng Chỉ của tướng trấn giữ thành.');return;}
+  if(!st.garrison.length){toast('Thành này không có tướng nào — điều 1 tướng tới đây làm thuyết khách đã ba!');return;}
+  const envoy=(envoyName&&st.garrison.includes(envoyName))?envoyName:bestEnvoy(st);
+  if(!S.freeTried)S.freeTried={};if(!S.cmd)S.cmd={};const tkey=cityId+'|'+name;
+  if(S.freeTried[tkey]===S.turn){toast('Tháng này đã thử chiêu mộ '+name+' rồi — chờ tháng Nội chính sau nhé ba.');return;}
+  if(((S.cmd||{})[cityId]||0)<cost){toast('Thành này chưa đủ điểm Chỉ Huy — cần '+cost+'🎖️, đang có '+(((S.cmd||{})[cityId]||0))+'🎖️. Điểm tăng mỗi tháng theo tổng Chỉ của tướng trấn giữ thành.');return;}
   if(st.garrison.length>=6){toast('Thành đã đủ 6 tướng — điều bớt tướng đi nơi khác đã!');return;}
-  S.cmd[cityId]-=cost;st.garrison.push(name);
-  S.freePool=S.freePool.filter(n=>n!==name);S.freeVisits[cityId]=S.freeVisits[cityId].filter(n=>n!==name);
-  log('🎲 Chiêu mộ thành công tướng tự do '+name+' (hạng '+h.tier+') tại '+RMAP[cityId].name+' với '+cost+' điểm Chỉ Huy.');
-  toast('🎉 '+name+' (hạng '+h.tier+') đã về dưới trướng ba!');save();
-  try{const m=tqMeta();m.flags=m.flags||{};m.flags.freeRecruit=1;if((S.wishlist||[]).includes(name))m.flags.wishRecruit=1;tqMetaSave(m);}catch(e){}
-  telemetry('recruit_free',{name:name,tier:h.tier});questProg('freerecruit',1);achCheck();renderTop();
+  const rate=envoyRate(envoy,h.tier);
+  S.cmd[cityId]-=cost;S.freeTried[tkey]=S.turn;
+  if(Math.random()*100<rate){
+    st.garrison.push(name);
+    S.freePool=S.freePool.filter(n=>n!==name);S.freeVisits[cityId]=S.freeVisits[cityId].filter(n=>n!==name);
+    log('🎲 '+envoy+' thuyết phục thành công! Tướng tự do '+name+' (hạng '+h.tier+') về với ba tại '+RMAP[cityId].name+' (tỉ lệ '+rate+'%).');
+    toast('🎉 '+envoy+' chiêu mộ được '+name+' (hạng '+h.tier+')!');
+    try{const m=tqMeta();m.flags=m.flags||{};m.flags.freeRecruit=1;if((S.wishlist||[]).includes(name))m.flags.wishRecruit=1;tqMetaSave(m);}catch(e){}
+    telemetry('recruit_free',{name:name,tier:h.tier});questProg('freerecruit',1);achCheck();
+  }else{
+    log('💬 '+envoy+' đi chiêu mộ '+name+' ở '+RMAP[cityId].name+' nhưng bị từ chối (tỉ lệ '+rate+'%).');
+    toast('💬 '+name+' từ chối rồi ba — thuyết khách '+envoy+' chưa đủ sức thuyết phục (tỉ lệ '+rate+'%). Tháng sau thử lại nhé.');
+  }
+  save();renderTop();
 }
 function aiFreeRecruit(f){
   if(!S.freeVisits||!S.freePool)return;let _frN=0;
@@ -1393,7 +1408,7 @@ function showGame(){
   if(S&&!S.tutorial)S.tutorial={step:3,done:true};if(S&&!S.wishlist)S.wishlist=[];if(S&&S.freeUpgrades===undefined)S.freeUpgrades=0;
   if(S&&(!S.album||!S.album.length))S.album=REGIONS.filter(r=>S.regions[r.id]&&S.regions[r.id].owner===S.player).flatMap(r=>S.regions[r.id].garrison.slice());if(S&&!S._albumSeeded)S._albumSeeded=1;if(S&&S.pityFree===undefined)S.pityFree=0;if(S&&S.streak===undefined)S.streak=0;if(S&&!S.chronicle)S.chronicle=[];if(S&&S.daily===undefined)S.daily=null;if(S&&!S.eventsDone)S.eventsDone={};if(S&&!S.difficulty)S.difficulty='normal';if(S&&!S.lords)S.lords=Object.assign({},S.scenario==='dongtrac'?LORDS_DT:LORDS_CLASSIC);if(S&&!S.genHp)S.genHp={};if(S&&!S.genHpT)S.genHpT={};if(S&&!S.lordSet){S.lordSet={};if(S.lords)Object.values(S.lords).forEach(n=>S.lordSet[n]=1);}if(S&&S.rebelFacs)for(const k in S.rebelFacs){FACTIONS[k]={name:S.rebelFacs[k].name,color:S.rebelFacs[k].color,icon:S.rebelFacs[k].icon};CAPITALS[k]=S.rebelFacs[k].capital;}if(S)S.ver=SAVE_VERSION;
   if(S&&!S.freePool)S.freePool=FREE_NAMES().filter(n=>!REGIONS.some(r=>S.regions[r.id]&&S.regions[r.id].garrison.includes(n)));
-  if(S&&!S.freeVisits)S.freeVisits={};if(S&&!S.cmd)S.cmd={};
+  if(S&&!S.freeVisits)S.freeVisits={};if(S&&!S.cmd)S.cmd={};if(S&&!S.freeTried)S.freeTried={};
   $('startScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');
   buildMap();renderTop();renderPanel();renderLog();showMonthSplash();
 }
@@ -1448,7 +1463,10 @@ function openCityMenu(id){
   let h='<div class="cmHead"><b>'+r.name+'</b><span>'+f.icon+' '+f.name+(CAPITALS[st.owner]===id?' · kinh đô':'')+'</span></div>';
   h+='<div class="cmInfo">🪖 '+st.troops+'/'+cityCap(st)+' quân · 💰 '+cityGold(st)+' · 🍚 '+cityFood(st)+'/tháng · 🧱 '+(st.whp==null?wallMaxOf(id):st.whp)+'/'+wallMaxOf(id)+' bền</div>';
   if(mine){
-    const freeCard=n=>{const hh=HMAP[n];const cost=FREE_COST[hh.tier]||150;const dis=monthType()!=='noi'||((S.cmd||{})[id]||0)<cost||st.garrison.length>=6;return '<div style="display:flex;align-items:center;gap:7px;margin:5px 0;background:#241b0e;border:1px solid #6a5636;border-radius:9px;padding:5px 7px"><img src="'+hh.img+'" data-hero="'+n+'" style="width:38px;height:38px;border-radius:7px;object-fit:cover;cursor:pointer"><span style="flex:1;font-size:12.5px"><span data-hero="'+n+'" style="cursor:pointer"><span class="tier t'+hh.tier+'">'+hh.tier+'</span> <b>'+n+'</b></span> · '+hh.role+'<br><small>Võ '+hh.vo+' · Trí '+hh.tri+' · Chỉ '+hh.chi+' · ⚡ '+hh.skill+' · <i>bấm hình/tên để xem chi tiết</i></small></span><button data-freerec="'+n+'" '+(dis?'disabled':'')+'>Chiêu mộ<br>'+cost+'🎖️</button></div>';};
+    const freeCard=n=>{const hh=HMAP[n];const tcost=FREE_TRY_COST[hh.tier]||75;const tried=S.freeTried&&S.freeTried[id+'|'+n]===S.turn;const be=bestEnvoy(st);const dis=monthType()!=='noi'||((S.cmd||{})[id]||0)<tcost||st.garrison.length>=6||tried||!st.garrison.length;
+      const opts=st.garrison.map(g=>{const e=HMAP[g];return '<option value="'+g+'"'+(g===be?' selected':'')+'>'+g+' (Chỉ '+e.chi+' · Trí '+e.tri+') → '+envoyRate(g,hh.tier)+'%</option>';}).join('');
+      return '<div style="margin:5px 0;background:#241b0e;border:1px solid #6a5636;border-radius:9px;padding:5px 7px"><div style="display:flex;align-items:center;gap:7px"><img src="'+hh.img+'" data-hero="'+n+'" style="width:38px;height:38px;border-radius:7px;object-fit:cover;cursor:pointer"><span style="flex:1;font-size:12.5px"><span data-hero="'+n+'" style="cursor:pointer"><span class="tier t'+hh.tier+'">'+hh.tier+'</span> <b>'+n+'</b></span> · '+hh.role+'<br><small>Võ '+hh.vo+' · Trí '+hh.tri+' · Chỉ '+hh.chi+' · ⚡ '+hh.skill+'</small></span><button data-freerec="'+n+'" '+(dis?'disabled':'')+'>Chiêu mộ thử<br>'+tcost+'🎖️</button></div>'
+      +'<div style="font-size:12px;margin-top:4px">🗣️ Thuyết khách: '+(st.garrison.length?'<select data-envoy="'+n+'" style="max-width:250px;background:#171208;color:#f3e2b8;border:1px solid #6a5636;border-radius:6px;padding:2px 3px">'+opts+'</select>':'<i>thành không có tướng — điều 1 tướng tới mới chiêu mộ được</i>')+(tried?'<br><small>Đã thử chiêu mộ tháng này — tháng Nội chính sau thử lại nhé ba.</small>':'<br><small>Tỉ lệ theo Chỉ/Trí của thuyết khách · mỗi lần thử tốn điểm, bị từ chối vẫn mất điểm.</small>')+'</div></div>';};
     const fvHere=(S.freeVisits&&S.freeVisits[id])||[];
     const mtNow=monthType();
     const monthTab=mtNow==='war'?'mil':(mtNow==='noi'?'noi':'gen');
@@ -1562,7 +1580,7 @@ function openCityMenu(id){
   const cp=$('cmPris');if(cp)cp.onclick=()=>openPrisoners();
   m.querySelectorAll('[data-dev]').forEach(b=>b.onclick=()=>devCity(id,b.dataset.dev));
   m.querySelectorAll('[data-bld]').forEach(b=>b.onclick=()=>buildCity(id,b.dataset.bld));
-  m.querySelectorAll('[data-freerec]').forEach(b=>b.onclick=()=>{recruitFree(b.dataset.freerec,id);renderTop();openCityMenu(id);});
+  m.querySelectorAll('[data-freerec]').forEach(b=>b.onclick=()=>{const sel=m.querySelector('[data-envoy="'+b.dataset.freerec+'"]');recruitFree(b.dataset.freerec,id,sel?sel.value:null);renderTop();openCityMenu(id);});
   m.querySelectorAll('[data-prisrec]').forEach(b=>b.onclick=()=>{tryRecruitPrisoner(b.dataset.prisrec);openCityMenu(id);});
   const rp2=$('cmRepair');if(rp2)rp2.onclick=()=>repairCity(id);
   const rc=$('cmRecruit');if(rc)rc.onclick=()=>{if(monthType()!=='noi'){toast('🏯 Tuyển quân chỉ làm vào tháng Nội chính, ba nhé.');return;}if(S.gold[S.player]<150){toast('Không đủ vàng (cần 150).');return;}const amt=Math.min(recruitAmt(st),cityCap(st)-st.troops);if(amt<=0)return;S.gold[S.player]-=150;st.troops+=amt;(S.acted[id]=S.acted[id]||{}).recruit=true;log('Tuyển thêm '+amt+' quân ở '+r.name+'.');tutStep('recruit');ftue('first_recruit');questProg('recruit',1);save();refreshNodes();renderPanel();openCityMenu(id);};
@@ -3001,19 +3019,22 @@ function buildSiegeArt(W,H){
   const wx=B.siege.wallX, cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;
   const c=cv2.getContext('2d');
   let seed=987654321;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
-  // --- TOA THANH / CUNG DIEN LON sau tuong (anh that, tan bien) ---
+  // --- TOA THANH / CUNG DIEN LON sau tuong (anh that, cat canh tren + ep mau hoang hon) ---
   const pim=SIEGE_IMG.palace;
   if(pim&&pim.complete&&pim.naturalWidth){
-    const bw2=Math.max(30,W-(wx+6)),bh2=Math.round(H*0.96),bx=wx+6,by=Math.round(H*0.02);
+    const bx=wx-16,bw2=Math.max(30,W-bx),bh2=Math.round(H*0.99),by=Math.round(H*0.005);
     const tc=document.createElement('canvas');tc.width=bw2;tc.height=bh2;const tg2=tc.getContext('2d');
-    const sc=Math.max(bw2/pim.naturalWidth,bh2/pim.naturalHeight),dw=pim.naturalWidth*sc,dh=pim.naturalHeight*sc;
-    tg2.drawImage(pim,(bw2-dw)/2,(bh2-dh)/2-Math.min(50,bh2*0.07),dw,dh);
+    const sw=pim.naturalWidth*0.74,sh=pim.naturalHeight*0.66,sx0=(pim.naturalWidth-sw)/2;
+    const sc=Math.max(bw2/sw,bh2/sh),dw=sw*sc,dh=sh*sc;
+    tg2.drawImage(pim,sx0,0,sw,sh,(bw2-dw)/2,(bh2-dh)/2-Math.min(40,bh2*0.05),dw,dh);
     tg2.globalCompositeOperation='destination-out';
-    let mg=tg2.createLinearGradient(0,0,30,0);mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(1,'rgba(0,0,0,0)');tg2.fillStyle=mg;tg2.fillRect(0,0,30,bh2);
+    let mg=tg2.createLinearGradient(0,0,46,0);mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(1,'rgba(0,0,0,0)');tg2.fillStyle=mg;tg2.fillRect(0,0,46,bh2);
     mg=tg2.createLinearGradient(0,0,0,64);mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(1,'rgba(0,0,0,0)');tg2.fillStyle=mg;tg2.fillRect(0,0,bw2,64);
     mg=tg2.createLinearGradient(0,bh2,0,bh2-64);mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(1,'rgba(0,0,0,0)');tg2.fillStyle=mg;tg2.fillRect(0,bh2-64,bw2,64);
     mg=tg2.createLinearGradient(bw2,0,bw2-26,0);mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(1,'rgba(0,0,0,0)');tg2.fillStyle=mg;tg2.fillRect(bw2-26,0,26,bh2);
-    c.save();c.globalAlpha=0.97;c.drawImage(tc,bx,by);c.restore();
+    c.save();c.globalAlpha=0.96;c.drawImage(tc,bx,by);
+    const wg2=c.createLinearGradient(0,by,0,by+bh2);wg2.addColorStop(0,'rgba(74,88,44,.10)');wg2.addColorStop(0.55,'rgba(52,60,32,.16)');wg2.addColorStop(1,'rgba(18,22,12,.42)');
+    c.fillStyle=wg2;c.fillRect(bx,by,bw2,bh2);c.restore();
   }
   // --- pho sau tuong: mai nha + cua so sang den ---
   for(let i=0;i<7;i++){const ry=H*(0.03+i*0.145),rw=54+rnd()*36,rx=wx+62+rnd()*22;
@@ -3134,6 +3155,11 @@ function drawSiegeWall(ctx,W,H){
     ctx.fillStyle='#e06a1e';ctx.beginPath();ctx.ellipse(fp[0],fp[1]-5,3.4*fl,6.4*fl,0,0,6.29);ctx.fill();
     ctx.fillStyle='#ffd94a';ctx.beginPath();ctx.ellipse(fp[0],fp[1]-4,1.9*fl,4.2*fl,0,0,6.29);ctx.fill();
     ctx.fillStyle='#3a2c1c';ctx.fillRect(fp[0]-1.4,fp[1],2.8,6);});
+  // suong mu troi truoc cung dien + chan tuong (tao chieu sau, bot 'gia')
+  ctx.fillStyle='rgba(216,222,206,.07)';
+  for(let k=0;k<3;k++){const myy=H*(0.34+0.24*k)+Math.sin(t*0.013+k*2.2)*7,mxx=wx+66+Math.sin(t*0.009+k*1.7)*22;
+    ctx.beginPath();ctx.ellipse(mxx,myy,86,13,0,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(mxx+52,myy+5,60,10,0,0,6.29);ctx.fill();}
   // thanh do ben tuong + vet vo khi tuong sap/do
   const fracW=Math.max(0,(sg.wallHp||0)/Math.max(1,sg.wallMax||1));
   ctx.fillStyle='rgba(10,8,4,.74)';ctx.fillRect(wx-8,H*0.5-66,108,16);
