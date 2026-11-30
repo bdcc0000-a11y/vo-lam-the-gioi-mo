@@ -1701,7 +1701,10 @@ function renderPrepTroops(){
 }
 function aiFormFor(name){const h=HMAP[name];const pools={'Võ tướng':['phongthi','truongxa','phongthi'],'Mưu sĩ':['hacduc','huyenvu','truongxa'],'Quân chủ':['truongxa','huyenvu','hacduc']};const p=pools[h.role]||['truongxa'];return p[nameHash(name+'gf')%p.length];}
 function ensureGenForms(cfg){if(!cfg.genForms)cfg.genForms={};const fill=(gens,side)=>{gens.forEach(n=>{if(!cfg.genForms[n])cfg.genForms[n]=(cfg.playerSide===side)?(side==='atk'?'truongxa':'huyenvu'):aiFormFor(n);});};fill(cfg.atkGens,'atk');fill(cfg.defGens,'def');}
+const SIEGE_IMG={};
+function loadSiegeImg(key,src){if(SIEGE_IMG[key])return SIEGE_IMG[key];const im=new Image();im.onload=()=>{if(B&&B.siege)B.siege.art=null;};im.src=src;SIEGE_IMG[key]=im;return im;}
 function openBattle(cfg){
+  loadSiegeImg('palace','assets/bg/siege-palace.jpg');loadSiegeImg('stone','assets/bg/siege-stone.jpg');
   $('turnPrep').classList.add('hidden');
   ensureGenForms(cfg);
   if(cfg.atkGens[0]&&cfg.genForms[cfg.atkGens[0]])cfg.atkForm=cfg.genForms[cfg.atkGens[0]];
@@ -2971,6 +2974,20 @@ function buildSiegeArt(W,H){
   const wx=B.siege.wallX, cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;
   const c=cv2.getContext('2d');
   let seed=987654321;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+  // --- TOA THANH / CUNG DIEN LON sau tuong (anh that, tan bien) ---
+  const pim=SIEGE_IMG.palace;
+  if(pim&&pim.complete&&pim.naturalWidth){
+    const bw2=Math.max(30,W-(wx+6)),bh2=Math.round(H*0.96),bx=wx+6,by=Math.round(H*0.02);
+    const tc=document.createElement('canvas');tc.width=bw2;tc.height=bh2;const tg2=tc.getContext('2d');
+    const sc=Math.max(bw2/pim.naturalWidth,bh2/pim.naturalHeight),dw=pim.naturalWidth*sc,dh=pim.naturalHeight*sc;
+    tg2.drawImage(pim,(bw2-dw)/2,(bh2-dh)/2-Math.min(50,bh2*0.07),dw,dh);
+    tg2.globalCompositeOperation='destination-out';
+    let mg=tg2.createLinearGradient(0,0,30,0);mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(1,'rgba(0,0,0,0)');tg2.fillStyle=mg;tg2.fillRect(0,0,30,bh2);
+    mg=tg2.createLinearGradient(0,0,0,64);mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(1,'rgba(0,0,0,0)');tg2.fillStyle=mg;tg2.fillRect(0,0,bw2,64);
+    mg=tg2.createLinearGradient(0,bh2,0,bh2-64);mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(1,'rgba(0,0,0,0)');tg2.fillStyle=mg;tg2.fillRect(0,bh2-64,bw2,64);
+    mg=tg2.createLinearGradient(bw2,0,bw2-26,0);mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(1,'rgba(0,0,0,0)');tg2.fillStyle=mg;tg2.fillRect(bw2-26,0,26,bh2);
+    c.save();c.globalAlpha=0.97;c.drawImage(tc,bx,by);c.restore();
+  }
   // --- pho sau tuong: mai nha + cua so sang den ---
   for(let i=0;i<7;i++){const ry=H*(0.03+i*0.145),rw=54+rnd()*36,rx=wx+62+rnd()*22;
     c.fillStyle='rgba(34,26,19,.62)';c.fillRect(rx,ry+10,rw,15);
@@ -2986,6 +3003,16 @@ function buildSiegeArt(W,H){
     c.fillStyle='#5d4630';c.beginPath();c.moveTo(sx,y-8);c.lineTo(sx-13,y+3);c.lineTo(sx,y+13);c.closePath();c.fill();
     c.fillStyle='#7d6242';c.beginPath();c.moveTo(sx,y-8);c.lineTo(sx-13,y+3);c.lineTo(sx-3,y+2);c.closePath();c.fill();}
   // --- than tuong: gach da tung vien ---
+  const sim=SIEGE_IMG.stone;
+  if(sim&&sim.complete&&sim.naturalWidth){
+    c.save();
+    const ts=185;
+    for(let ty2=0;ty2<H;ty2+=ts){const tx2=wx-((Math.round(ty2/ts))%2?46:0);
+      const dx0=Math.max(tx2,wx),dx1=Math.min(tx2+ts,wx+56);if(dx1<=dx0)continue;
+      c.drawImage(sim,(dx0-tx2)/ts*sim.naturalWidth,0,(dx1-dx0)/ts*sim.naturalWidth,sim.naturalHeight,dx0,ty2,dx1-dx0,ts);}
+    const shg=c.createLinearGradient(wx,0,wx+56,0);shg.addColorStop(0,'rgba(255,244,214,.12)');shg.addColorStop(0.55,'rgba(0,0,0,.04)');shg.addColorStop(1,'rgba(0,0,0,.30)');
+    c.fillStyle=shg;c.fillRect(wx,0,56,H);c.restore();
+  }else{
   const bg2=c.createLinearGradient(wx,0,wx+56,0);bg2.addColorStop(0,'#877c6c');bg2.addColorStop(0.55,'#6d6455');bg2.addColorStop(1,'#4e473d');
   c.fillStyle=bg2;c.fillRect(wx,0,56,H);
   const bh=23,bw=33;
@@ -2999,6 +3026,7 @@ function buildSiegeArt(W,H){
     }}
   c.strokeStyle='rgba(28,22,16,.5)';c.lineWidth=1.6;
   for(let ry=0;ry<=H;ry+=bh){c.beginPath();c.moveTo(wx,ry);c.lineTo(wx+56,ry);c.stroke();}
+  }
   // vet moc, reu, nut, khoi den
   for(let i=0;i<12;i++){const sx=wx+4+rnd()*48;c.fillStyle='rgba(30,24,16,'+(0.05+rnd()*0.07)+')';c.fillRect(sx,0,2.4+rnd()*3,H);}
   for(let i=0;i<9;i++){const mx=wx+3+rnd()*48,my=rnd()*H;c.fillStyle='rgba(84,110,52,.16)';c.beginPath();c.ellipse(mx,my,4+rnd()*8,3+rnd()*6,0,0,6.29);c.fill();}
