@@ -2065,7 +2065,7 @@ function spawnGenerals(){
       const range=h.role==='Mưu sĩ'?168:(isBow?150:(tr&&tr.cls==='giao'?52:38));
       B.genUnits.push({side,name:n,img:h.img,vo:h.vo,role:h.role,lead:i===0,dead:false,fleeing:false,dmgDealt:0,skillUsed:false,castEvery:castEveryFor(h),hitCount:0,silenceT:0,
         range,projType:h.role==='Mưu sĩ'?'magic':(isBow?'arrow':null),skillCd:0,face:side==='atk'?1:-1,tier:h.tier,skill:h.skill,passive:h.passive,talent:h.talent,talentCd:0,shieldT:0,dmgBuffT:0,dmgBuffMult:1,slowT:0,
-        x:side==='atk'?W*0.075:W*0.925,y:H*(0.34+0.20*i),hx:side==='atk'?W*0.075:W*0.925,hy:H*(0.34+0.20*i),hp:Math.max(1,Math.round(hp*((typeof S!=='undefined'&&S&&S.genHp&&S.genHp[n]!=null)?S.genHp[n]:1))),maxHp:hp,cd:20+i*9,flash:0,ph:Math.random()*6.28});
+        x:side==='atk'?W*0.28:W*0.72,y:H*(0.34+0.20*i),hx:side==='atk'?W*0.28:W*0.72,hy:H*(0.34+0.20*i),hp:Math.max(1,Math.round(hp*((typeof S!=='undefined'&&S&&S.genHp&&S.genHp[n]!=null)?S.genHp[n]:1))),maxHp:hp,cd:20+i*9,flash:0,ph:Math.random()*6.28});
     });
   };
   mk(B.atkGens,'atk');mk(B.defGens,'def');
@@ -2596,7 +2596,7 @@ function battleLoop(ts){
       // ranged generals keep their distance (kiting)
       if(g.projType&&fd<g.range*0.55){g.x-=(foe.x-g.x)/fd*0.8*dt;g.y-=(foe.y-g.y)/fd*0.5*dt;g.moving=true;}
       if(fd>reach){
-        const step=Math.min(1.32*dt*(g.slowT>0?0.4:1),fd-reach*0.8);
+        const gsp=1.32*(fd>300?2.6:1);const step=Math.min(gsp*dt*(g.slowT>0?0.4:1),fd-reach*0.8);
         g.x+=(foe.x-g.x)/fd*step;g.y+=(foe.y-g.y)/fd*step*0.8;g.moving=step>0.15;
       }else if(dt>0&&(g.cd-=dt)<=0){
         g.cd=27+Math.random()*8;g.atkAnim=16;
