@@ -472,6 +472,18 @@ function seededRand(seed){let s=seed>>>0||1;return ()=>{s=(Math.imul(s,1664525)+
 "use strict";
 /* ================= CHỌN NHÂN VẬT ================= */
 const $=id=>document.getElementById(id);
+/* PHONE ĐỜI CŨ: ctx.roundRect chỉ có từ Safari 16 / Chrome 99 — máy cũ & webview trong app (Messenger/Zalo…)
+   không có hàm này, render() văng lỗi GIỮA khung hình mỗi khi NPC nổi bong bóng thoại: nền vẽ xong nhưng
+   người chơi/quái không bao giờ được vẽ -> nhìn như lỗi/đen. Polyfill bằng đường cong tay cho mọi máy. */
+if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){ r=Math.max(0,Math.min(r||0,w/2,h/2));
+    this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r); this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r); this.closePath(); return this; }; }
+/* Thoát HTML cho tên người chơi tự nhập (tên con, tên phái riêng) trước khi đưa vào innerHTML */
+function escH(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+/* Lưới lỗi toàn cục: đếm lỗi lẻ tẻ để vòng lặp tự biết đường khôi phục thay vì chết lặng */
+window.__errCount=0;
+window.addEventListener("error",function(){ window.__errCount++; });
+window.addEventListener("unhandledrejection",function(){ window.__errCount++; });
 /* Đóng popup/panel qua data-close="id" — gắn bằng JS (ủy quyền) thay cho onclick inline,
    vì onclick inline bị chặn trong khung nhúng nên nút Đóng bấm không có tác dụng. */
 document.addEventListener("click",e=>{ const b=e.target&&e.target.closest?e.target.closest("[data-close]"):null;
@@ -1977,6 +1989,13 @@ window.addEventListener("resize",()=>applyViewportSize(false));
 window.addEventListener("orientationchange",()=>{ setTimeout(()=>applyViewportSize(true),60); setTimeout(()=>applyViewportSize(true),380); });
 if(window.visualViewport) visualViewport.addEventListener("resize",()=>applyViewportSize(false));
 document.addEventListener("fullscreenchange",()=>{ setTimeout(()=>applyViewportSize(true),60); setTimeout(()=>applyViewportSize(true),380); });
+/* PHONE: khóa máy / chuyển app rồi quay lại — trình duyệt có thể đã vứt mặt canvas (khung đen) hoặc đóng băng
+   mốc thời gian khung hình. Khi trang hiện lại: đặt lại mốc thời gian + ép tính lại kích thước để vẽ lại ngay. */
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ try{ lastTs=performance.now(); }catch(e){} setTimeout(()=>applyViewportSize(true),80); } });
+window.addEventListener("pageshow",()=>{ try{ lastTs=performance.now(); }catch(e){} setTimeout(()=>applyViewportSize(true),80); });
+/* Mất ngữ cảnh canvas khi GPU phone quá tải bộ nhớ: chặn việc trình duyệt bỏ hẳn canvas, khôi phục xong vẽ lại ngay */
+cv.addEventListener("contextlost",e=>{ e.preventDefault(); });
+cv.addEventListener("contextrestored",()=>{ applyViewportSize(true); });
 resize();
 let cam={x:0,y:0}, shakeT=0, hitStop=0, curZone=null, zoneToastT=0;
 /* Polish di chuyển (nâng cấp cảm giác): quán tính, Shift chạy nhanh tốn thể lực, bob/tilt khi đi,
@@ -3392,11 +3411,25 @@ function update(dt,now){
   tickFX(dt);
   updateHud();
 }
+/* KHIÊN CHỐNG ĐEN/ĐỨNG MÀN HÌNH: trước đây chỉ một lỗi bất kỳ trong update/render (trạng thái lạ của vùng/NPC/hang…)
+   cũng làm khung hình đó không vẽ được; lỗi lặp lại mỗi khung = đứng hình/đen chết hẳn trên phone, không đường cứu.
+   Nay mỗi khung được bọc try/catch: lỗi lẻ -> bỏ qua đúng 1 khung; lỗi dai dẳng ~1,5 giây liên tục -> TỰ KHÔI PHỤC:
+   thoát hang an toàn, đóng panel/hộp thoại đang mở, báo một tiếng rồi chơi tiếp bình thường. */
+let __frErr=0;
 function loop(ts){ if(!running) return; requestAnimationFrame(loop);
   let dt=Math.min(0.05,(ts-lastTs)/1000||0.016); lastTs=ts;
   fpsCnt++; fpsShowT+=dt; if(fpsShowT>=0.5){ $("fpsTxt").textContent=Math.round(fpsCnt/fpsShowT)+" FPS"; fpsCnt=0; fpsShowT=0; }
-  if(hitStop>0){ hitStop-=dt; render(ts); return; } // hit-stop: đóng băng logic, vẫn vẽ
-  update(dt,ts); render(ts); drawMinimap(); }
+  try{
+    if(hitStop>0){ hitStop-=dt; render(ts); return; } // hit-stop: đóng băng logic, vẫn vẽ
+    update(dt,ts); render(ts); drawMinimap();
+    __frErr=0;
+  }catch(err){ __frErr++; if(window.console&&console.warn) console.warn("[Võ Lâm] lỗi khung hình — đã tự bỏ qua:",err);
+    if(__frErr>=90){ __frErr=0;
+      try{ if(window.__inCave&&__inCave()&&typeof exitCave==="function") exitCave(); }catch(e){}
+      try{ closeDialog(); }catch(e){}
+      try{ document.querySelectorAll(".panelBox,#eventBox").forEach(b=>b.classList.add("hidden")); }catch(e){}
+      try{ toast("⚠️ Vừa trục trặc hiển thị — game đã tự khôi phục, cứ chơi tiếp nhé!"); }catch(e){}
+    } } }
 /* ================= HUD ================= */
 /* HUD cập nhật tối đa 10 lần/giây thay vì mỗi khung hình (60 lần/giây): trước đây mỗi khung hình đều ghi
    lại innerHTML của tên/vàng/nhiệm vụ/bounty -> trình duyệt phải phân tích lại HTML + tính lại bố cục liên
@@ -3846,7 +3879,7 @@ function openChildDialog(ch){ dlgNPC={name:"__con"}; const stg=childStageName(ch
   if(ch.age<6) acts=`<button class="btn" id="cPlay">🧸 Chơi đùa (+tình thân, tốn 1 giờ)</button><button class="btn" id="cStory">📖 Kể chuyện giang hồ (+tình thân)</button>`;
   else if(ch.age<18) acts=`<button class="btn" id="cTeach">📖 Dạy võ (truyền thừa)</button><button class="btn" id="cJob">🛠️ Chọn nghề cho con</button><button class="btn" id="cPlay">🤗 Trò chuyện (+tình thân)</button>`;
   else acts=`<button class="btn" id="cFollow">${G.childFollow===ch.id?"🏠 Cho con về trông nhà":"⚔️ Mời con đi theo hỗ trợ"}</button><button class="btn" id="cTeach">📖 Truyền dạy thêm võ học</button><button class="btn" id="cPlay">🤗 Trò chuyện (+tình thân)</button>`;
-  $("dialog").innerHTML=`<div class="dn">👨‍👩‍👧 ${ch.name} — con của ${CHARS[G.charIdx].name} & ${G.spouse||"—"}</div>
+  $("dialog").innerHTML=`<div class="dn">👨‍👩‍👧 ${escH(ch.name)} — con của ${CHARS[G.charIdx].name} & ${G.spouse||"—"}</div>
    <div class="dt" style="color:var(--dim);font-size:12.5px">Tuổi: <b style="color:var(--gold2)">${ch.age}</b> (${stg}) · Thiên phú: <b style="color:var(--gold2)">${ch.talent.name}</b> · Tính cách: ${ch.pers} · ❤️ Tình thân: ${ch.bond}/100</div>
    <div class="dt" style="color:var(--dim);font-size:12.5px">Chỉ số: ❤️ ${ch.hp} · ⚔️ ${ch.atk} · 🛡️ ${ch.def}${ch.skill?` · Võ học: <b style="color:var(--gold2)">${SKILLS[ch.skill]?SKILLS[ch.skill].name:ch.skill}</b>`:""}${ch.job?` · Nghề: <b style="color:var(--gold2)">${JOBS[ch.job]?JOBS[ch.job].name:ch.job}</b>`:""} · Đang: ${ch.act||"Ở nhà"}</div>
    <div class="dBtns">${acts}${evBtn}<button class="btn ghost" id="cClose">Đóng (E)</button></div>`;
@@ -3858,7 +3891,7 @@ function openChildDialog(ch){ dlgNPC={name:"__con"}; const stg=childStageName(ch
     toast("📖 Kể chuyện giang hồ cho "+ch.name+" nghe — tình thân "+ch.bond+", ngươi cũng ôn lại kinh nghiệm (+15 EXP)"); openChildDialog(ch); saveGame(); };
   const tb=$("cTeach"); if(tb) tb.onclick=()=>teachChildMenu(ch);
   const jb=$("cJob"); if(jb) jb.onclick=()=>{ dlgNPC={name:"__con"};
-    $("dialog").innerHTML=`<div class="dn">🛠️ Chọn nghề cho ${ch.name}</div><div class="dt">Nghề sẽ theo con khi trưởng thành và tăng thêm thu nhập trông nhà.</div><div class="dBtns">
+    $("dialog").innerHTML=`<div class="dn">🛠️ Chọn nghề cho ${escH(ch.name)}</div><div class="dt">Nghề sẽ theo con khi trưởng thành và tăng thêm thu nhập trông nhà.</div><div class="dBtns">
      ${Object.entries(JOBS).map(([k,j])=>`<button class="btn" data-cjob="${k}">${j.name}</button>`).join("")}<button class="btn ghost" id="cJobX">Quay lại</button></div>`;
     $("dialog").classList.remove("hidden");
     $("cJobX").onclick=()=>openChildDialog(ch);
@@ -3869,7 +3902,7 @@ function openChildDialog(ch){ dlgNPC={name:"__con"}; const stg=childStageName(ch
     openChildDialog(ch); updateHud(); saveGame(); };
   const eb=$("cEvent"); if(eb) eb.onclick=()=>showChildEvent(ch); }
 function teachChildMenu(ch){ dlgNPC={name:"__con"}; const ids=G.learned.filter(id=>SKILLS[id]);
-  $("dialog").innerHTML=`<div class="dn">📖 Truyền thừa võ học cho ${ch.name}</div>
+  $("dialog").innerHTML=`<div class="dn">📖 Truyền thừa võ học cho ${escH(ch.name)}</div>
    <div class="dt">Chọn 1 chiêu ngươi đã học (gồm chiêu phái và ngoại phái) để truyền lại — đây là võ học truyền thừa của gia tộc. Con mạnh lên theo thiên phú của chính con.</div>
    <div class="dBtns">${ids.length?ids.map(id=>`<button class="btn" data-teach="${id}">${SKILLS[id].name}${ch.skill===id?" ✓":""}</button>`).join(""):'<span class="dt">Ngươi chưa học chiêu nào.</span>'}<button class="btn ghost" id="cTeachX">Quay lại</button></div>`;
   $("dialog").classList.remove("hidden");
@@ -3901,7 +3934,7 @@ function showChildEvent(ch){ dlgNPC={name:"__con"}; let title="", body="", opts=
 function toggleFamilyPanel(){ const b=$("familyBox"); if(!b.classList.contains("hidden")){ b.classList.add("hidden"); return; } closePanels(); closePanels2(); $("bagBox").classList.add("hidden"); renderFamilyPanel(); b.classList.remove("hidden"); }
 function renderFamilyPanel(){ const b=$("familyBox"); const houseVal=G.house!==null&&G.house!==undefined?HOUSE_SPOTS[G.house].price:0;
   const assets=(G.gold||0)+(G.chestGold||0)+houseVal;
-  const kidRows=(G.children||[]).length?(G.children).map(ch=>`<div class="skillRow"><div class="si"><div class="sn">👧 ${ch.name} — ${ch.age} tuổi · ${childStageName(ch)}</div>
+  const kidRows=(G.children||[]).length?(G.children).map(ch=>`<div class="skillRow"><div class="si"><div class="sn">👧 ${escH(ch.name)} — ${ch.age} tuổi · ${childStageName(ch)}</div>
     <div class="sd">Thiên phú: ${ch.talent.name} · Tính cách: ${ch.pers} · ❤️ Tình thân ${ch.bond}/100 · ⚔️${ch.atk} 🛡️${ch.def} ❤️${ch.hp}${ch.skill?`<br>Võ học: ${SKILLS[ch.skill]?SKILLS[ch.skill].name:ch.skill}`:""}${ch.job?` · Nghề: ${JOBS[ch.job]?JOBS[ch.job].name:ch.job}`:""}${childEventReady(ch)?" · ❗ Có sự kiện":""}</div></div>
     ${ch.age>=18?`<button class="btn" data-follow="${ch.id}">${G.childFollow===ch.id?"Đang đi theo ✓":"Cho đi theo"}</button>`:""}</div>`).join(""):`<p class="dim">Chưa có con. Kết hôn + có nhà, rồi nghỉ qua đêm tại nhà — tin vui sẽ đến.</p>`;
   b.innerHTML=`<h3>👨‍👩‍👧 Gia Đình & Gia Tộc</h3>
@@ -3932,7 +3965,7 @@ function toggleLegendPanel(){ const b=$("legendBox"); if(!b.classList.contains("
 function renderLegendPanel(){ const c=CHARS[G.charIdx]; const houseVal=G.house!==null&&G.house!==undefined?HOUSE_SPOTS[G.house].price:0;
   $("legendBox").innerHTML=`<h3>🏆 Truyền Kỳ Của Bạn — ${c.name}</h3>
   <p style="font-size:15px;line-height:1.7">Từ một hiệp khách ${c.faction}, <b>${c.name}</b> đã đi qua <b>${G.day} ngày</b> giang hồ, đạt <b>cấp ${G.lv}</b>${G.sect?`, trở thành <b>${RANKS[G.sectRank]}</b> của <b>${G.sect}</b>`:""}.
-  ${G.spouse?`Kết tóc cùng <b>${G.spouse}</b>${(G.children||[]).length?`, sinh dưỡng ${G.children.length} người con (${G.children.map(ch=>ch.name+" "+ch.age+" tuổi").join(", ")})`:""}.`:""}
+  ${G.spouse?`Kết tóc cùng <b>${G.spouse}</b>${(G.children||[]).length?`, sinh dưỡng ${G.children.length} người con (${G.children.map(ch=>escH(ch.name)+" "+ch.age+" tuổi").join(", ")})`:""}.`:""}
   ${clanTitle()?`Gia tộc đạt danh hiệu <b>${clanTitle()}</b> với danh tiếng ${clanFame()}.`:""}</p>
   <h4>Thống kê hành trình</h4>
   <div class="statGrid">
@@ -4752,7 +4785,7 @@ function startAuction(){ const pool=[["Ỷ Thiên Kiếm (bản hiếm)","weapon
     $("au50").onclick=bidFn(50); $("au120").onclick=bidFn(120); }
   draw(); }
 /* vòng kiểm tra sự kiện/linh thú/thần binh/thành tựu */
-setInterval(()=>{ if(!G||!running) return;
+setInterval(()=>{ try{ if(!G||!running) return;
   // thông báo sự kiện ngày mới lúc >= 8h
   if(!CAVE&&G.wEvDay!==G.day&&dayHour>=8&&!(!$("eventBox").classList.contains("hidden"))){ G.wEvDay=G.day; wevAnnounce(); }
   // bí cảnh ngẫu nhiên: cổng xuất hiện gần người chơi
@@ -4806,7 +4839,7 @@ setInterval(()=>{ if(!G||!running) return;
   if(wg&&TB_SKILL[wg.name]&&!G.learned.includes(TB_SKILL[wg.name])){ const id=TB_SKILL[wg.name]; G.learned.push(id);
     const sl=G.loadout.indexOf(null); if(sl>=0) G.loadout[sl]=id; renderSkillBar();
     toast("✨ Thần binh "+wg.name+" cộng hưởng — lĩnh ngộ chiêu riêng: "+SKILLS[id].name+"!"); }
-  checkAch(); },500);
+  checkAch(); }catch(e){} },500);
 /* thần binh: chiêu riêng + công thức rèn tại thợ rèn (đẩy vào CRAFTS) */
 SKILLS.tb1={name:"Ỷ Thiên Kiếm Khí",sect:null,kind:"aoe",mp:44,cd:7,mul:2.9,r:165,desc:"Chiêu riêng của Ỷ Thiên Kiếm: kiếm khí diện rộng hủy diệt."};
 SKILLS.tb2={name:"Đồ Long Đao Khí",sect:null,kind:"cone",mp:40,cd:6,mul:2.8,r:150,desc:"Chiêu riêng của Đồ Long Đao: đao khí nón xé gió."};
@@ -4839,7 +4872,7 @@ function renderOwnPanel(){ const b=$("ownBox"); if(!G) return;
       toast("🏯 Khai sơn lập phái: "+nm+" tại "+ZONES[G.ownSect.zone].name+"!"); sfxLevel&&sfxLevel(); renderOwnPanel(); updateHud(); saveGame(); };
     return; }
   const os=G.ownSect; const power=os.disciples.reduce((a,d)=>a+d.power,0);
-  b.innerHTML='<h3>🏯 '+os.name+' — Phái riêng của ngươi</h3><p>Trụ sở (điểm tập kết): <b>'+ZONES[os.zone].name+'</b> · Lập ngày '+os.foundDay+' · Sức mạnh phái: <b style="color:var(--gold2)">'+power+'</b></p>'
+  b.innerHTML='<h3>🏯 '+escH(os.name)+' — Phái riêng của ngươi</h3><p>Trụ sở (điểm tập kết): <b>'+ZONES[os.zone].name+'</b> · Lập ngày '+os.foundDay+' · Sức mạnh phái: <b style="color:var(--gold2)">'+power+'</b></p>'
    +'<h4>Đệ tử ('+os.disciples.length+'/5)</h4>'+(os.disciples.length?os.disciples.map(d=>'<div class="skillRow"><div class="si"><div class="sn">'+d.name+'</div><div class="sd">Sức mạnh: '+d.power+' · Tự luyện võ mỗi ngày (+1~3 sức mạnh, mang về vàng/tài nguyên)</div></div></div>').join(""):'<p class="dim">Chưa có đệ tử — hãy nói chuyện với NPC có thiện cảm ≥ 60 và bấm nút mời gia nhập.</p>')
    +'<p class="dim">Thu nhập phái mỗi ngày: '+(os.disciples.length*6)+' vàng + thỉnh thoảng Linh Thảo do đệ tử hái về.</p>'
    +'<div class="row"><button class="btn ghost" data-close="ownBox">Đóng</button></div>'; }
@@ -4949,6 +4982,10 @@ $("achBtn").onclick=()=>window.__toggleAch();
     }catch(e){} });
   /* --- Tự giảm hiệu ứng hạt khi máy yếu: khung hình chậm kéo dài -> giảm mật độ hạt còn 45%; máy khỏe lại -> khôi phục --- */
   let fxScale=1, slowT=0, fastT=0, lastT=performance.now();
+  /* PHONE YẾU (RAM ≤3GB hoặc ≤4 nhân CPU): hạ sẵn trần phân giải xuống 1.0 + giảm hạt còn 45% NGAY từ đầu,
+     thay vì để máy giật nặng vài giây đầu trận rồi bộ tự điều chỉnh mới kịp hạ — khoảng giật đầu là lúc dễ chết nhất. */
+  const WEAK_PHONE=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)&&(((navigator.deviceMemory||9)<=3)||((navigator.hardwareConcurrency||9)<=4));
+  if(WEAK_PHONE){ fxScale=0.45; if(!window.__dprCap) window.__dprCap=1; }
   /* Tự hạ độ phân giải canvas khi máy yếu kéo dài (bớt điểm ảnh phải vẽ = đòn bẩy hiệu năng lớn nhất trên
      phone), máy khỏe ổn định thì nâng trả dần từng nấc. Trần mặc định: phone 1.5 / máy tính 2, sàn 1. */
   const QCAP_MAX=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)?1.5:2;
@@ -4961,8 +4998,10 @@ $("achBtn").onclick=()=>window.__toggleAch();
   (function qLoop(t){ requestAnimationFrame(qLoop); const now=t||performance.now(), dt=now-lastT; lastT=now;
     const inGame=(typeof running!=="undefined") && running;
     if(!inGame || dt<=0 || dt>250){ slowT=0; return; }
-    if(dt>25){ slowT+=dt; fastT=0; if(slowT>2500 && fxScale===1){ fxScale=0.45; slowT=0; qDpr(-0.25); } }
-    else if(dt<17){ fastT+=dt; slowT=0; if(fastT>6000 && fxScale!==1){ fxScale=1; fastT=0; qDpr(0.25); } }
+    /* Ngưỡng đổi chất lượng nới rộng (hạ: chậm dai dẳng 4,5s · nâng: mượt ổn định 12s): mỗi lần đổi trần phân giải
+       là một lần canvas bị cấp phát lại = 1 khung đen; máy lưng chừng ngưỡng cũ cứ hạ-nâng liên tục = đen nhấp nháy. */
+    if(dt>25){ slowT+=dt; fastT=0; if(slowT>4500 && fxScale===1){ fxScale=0.45; slowT=0; qDpr(-0.25); } }
+    else if(dt<17){ fastT+=dt; slowT=0; if(fastT>12000 && fxScale!==1){ fxScale=1; fastT=0; qDpr(0.25); } }
     else { slowT=0; fastT=0; } })(performance.now());
 })();
 </script>
@@ -5008,7 +5047,7 @@ function zoneWeather(zi){ const z=ZONES[zi]; if(!z) return "Nắng";
   if(d==="mount"||d==="plateau"||d==="canyon") return r<0.2?"Mưa":(r<0.32?"Sương":(r<0.4?"Tuyết":"Nắng"));
   if(dayHour>=5&&dayHour<8) return r<0.42?"Sương":(r<0.58?"Mưa":(r<0.64?"Giông":"Nắng"));
   return r<0.26?"Mưa":(r<0.33?"Giông":(r<0.42?"Sương":"Nắng")); }
-setInterval(()=>{ if(!G||!running||CAVE) return; const zi=curZi(); if(zi<0) return;
+setInterval(()=>{ try{ if(!G||!running||CAVE) return; const zi=curZi(); if(zi<0) return;
   weather=zoneWeather(zi);
   const sIdx=Math.floor((G.day-1)/10)%4; window.__season=SEASONS5[sIdx];
   if(sIdx===0){ window.__leafTree="#4c9440"; window.__leafPeach="#e79fb8"; window.__leafPeach2="#f4c3d4"; window.__bareTree=false; }
@@ -5020,7 +5059,7 @@ setInterval(()=>{ if(!G||!running||CAVE) return; const zi=curZi(); if(zi<0) retu
   const z=ZONES[zi], onRoad=Math.abs(G.p.y-(z.y+ZW/2))<34||Math.abs(G.p.x-(z.x+ZW/2))<34;
   window.__wxSpdMul=(weather==="Tuyết"&&!onRoad)?0.9:1; // tuyết: đi ngoài đường mòn chậm nhẹ
   window.__rainShelter=(weather==="Mưa"||weather==="Giông");
-},1000);
+}catch(e){} },1000);
 /* thời tiết ăn vào chiêu thức: hỏa yếu khi mưa/tuyết, mạnh khi nắng gắt; thủy/lôi mạnh khi mưa */
 const __csOrig=castSkill;
 castSkill=function(slot){ try{ const id=G&&G.loadout?G.loadout[slot]:null;
@@ -5053,7 +5092,7 @@ function wildKindFor(z){ const d=z.decor;
   if(d==="steppe"||d==="flowers"||d==="village") return ["deer","rabbit","bird"][(Math.random()*3)|0];
   if(d==="desert") return Math.random()<0.5?"rabbit":"bird";
   return ["rabbit","bird","deer"][(Math.random()*3)|0]; }
-setInterval(()=>{ if(!G||!running||CAVE) return; const p=G.p, z=zoneAt(p.x,p.y);
+setInterval(()=>{ try{ if(!G||!running||CAVE) return; const p=G.p, z=zoneAt(p.x,p.y);
   for(let i=WILD.length-1;i>=0;i--){ const w=WILD[i]; const d=Math.hypot(w.x-p.x,w.y-p.y);
     if(d>950){ WILD.splice(i,1); continue; }
     w.t-=0.13;
@@ -5069,12 +5108,12 @@ setInterval(()=>{ if(!G||!running||CAVE) return; const p=G.p, z=zoneAt(p.x,p.y);
     const kind=wildKindFor(z);
     if(kind==="fish"){ if(!z.water) return; x=z.water.x+30+Math.random()*(z.water.w-60); y=z.water.y+20+Math.random()*(z.water.h-40); }
     WILD.push({kind,x,y,vx:0,vy:0,t:Math.random()*2,ph:Math.random(),flee:0}); }
-},130);
+}catch(e){} },130);
 function drawWild(now){ const p=G.p;
   WILD.forEach(w=>{ const sx=w.x-cam.x, sy=w.y-cam.y; if(sx<-40||sx>VW+40||sy<-60||sy>VH+40) return;
     ctx.textAlign="center";
     if(w.kind==="fish"){ const j=Math.sin((w.ph||0)*Math.PI); if(j<0.06) return;
-      ctx.font="17px serif"; ctx.fillText("🐟",sx,sy-j*30+6); spawnP(w.x,w.y-2,"#bfe3f2",0,0,0,0); return; }
+      ctx.font="17px serif"; ctx.fillText("🐟",sx,sy-j*30+6); return; } // (bỏ spawnP n=0: qua lớp bọc giảm hạt nó thành 1 hạt MỖI khung hình cho MỖI con cá — phí CPU phone vô ích)
     if(w.kind==="bird"){ ctx.font="16px serif"; const fl=Math.sin(now/90)*3;
       ctx.fillText("🐦",sx,sy-34-Math.abs(fl)); ctx.fillText("🐦",sx-17,sy-27-fl); ctx.fillText("🐦",sx+16,sy-28+fl); return; }
     drawShadow(sx,sy,9); ctx.font=(w.kind==="deer"?"24px":"17px")+" serif";
@@ -5294,7 +5333,7 @@ function devTick(dt){ if(!G) return;
       else devDone(dv,null); }
     if(dv.t<=0&&dv.stage!=="done"){ dv.items.forEach(it=>{ const z=ZONES[dv.zi], ix=z.items.indexOf(it); if(ix>=0) z.items.splice(ix,1); }); dv.stage="done"; }
     if(dv.stage==="done") DEVS.splice(i,1); } }
-setInterval(()=>{ if(!G||!running) return; devTick(0.5); fbTick(); bountyTick(); },500);
+setInterval(()=>{ try{ if(!G||!running) return; devTick(0.5); fbTick(); bountyTick(); }catch(e){} },500);
 function drawDevMarks(now){ const p=G.p;
   DEVS.forEach(dv=>{ if(dv.stage==="done") return; const sx=dv.x-cam.x, sy=dv.y-cam.y;
     if(sx<-30||sx>VW+30||sy<-60||sy>VH+30) return;
