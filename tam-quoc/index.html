@@ -1744,7 +1744,7 @@ function openBattle(cfg){
   if(cfg.defGens[0]&&cfg.genForms[cfg.defGens[0]])cfg.defForm=cfg.genForms[cfg.defGens[0]];
   B={...cfg,fx:FXC.img,fxGlow:FXC.glow,over:false,speed:1,t:0,units:[],effects:[],shake:0,winner:null,endReason:null,
      sp:{atk:0,def:0},stance:{atk:'normal',def:'normal'},moraleBonus:{atk:0,def:0},buffFx:{atk:{t:0},def:{t:0}},defDown:{atk:0,def:0},defDownT:{atk:0,def:0},genCd:{atk:30,def:30},aiT:0,projs:[],pending:[],anims:[],selGen:null,hasteT:{atk:0,def:0},order:{atk:null,def:null},orderT:{atk:0,def:0},orderCd:{atk:0,def:0},slowmo:0,banner:null,freeze:0,routNote:{},deployT:165,duel:null,duelCharge:false,zones:[],break:{atk:0,def:0},phase:'fight',turn:1,turnT:0,prepT:0,turnStartCounts:null,solDmg:{atk:0,def:0}};
-  const gHp=(gens,troops)=>Math.round(troops*0.20)+220;
+  const gHp=(gens,troops)=>Math.round(troops*0.20)+(troops>0?220:30);
   B.genAtk={hp:gHp(cfg.atkGens,cfg.atkTroops),name:cfg.atkGens[0]||'Chủ tướng'};B.genAtk.max=B.genAtk.hp;
   B.genDef={hp:gHp(cfg.defGens,cfg.defTroops),name:cfg.defGens[0]||'Chủ tướng'};B.genDef.max=B.genDef.hp;
   B.rpsMult={atk:formEdge(cfg.atkForm,cfg.defForm)>0?1.12:1,def:formEdge(cfg.defForm,cfg.atkForm)>0?1.12:1};B.genForms=cfg.genForms;B.offMonth=!!cfg.offMonth;
@@ -1777,8 +1777,8 @@ function spawnUnits(){
   const gensOf=side=>side==='atk'?B.atkGens:B.defGens;
   const mk=(side,troops,fac)=>{
     const gens=gensOf(side);const form=FORMS[side==='atk'?B.atkForm||'truongxa':B.defForm||'truongxa'];
-    const n=Math.max(18,Math.min(DISP_CAP,Math.round(troops/9)));
-    const per=troops/n;const fid2=side==='atk'?B.atkForm||'truongxa':B.defForm||'truongxa';
+    const n=troops<=0?0:Math.max(18,Math.min(DISP_CAP,Math.round(troops/9)));
+    const per=n?troops/n:0;const fid2=side==='atk'?B.atkForm||'truongxa':B.defForm||'truongxa';
     const bandW=W*(fid2==='huyenvu'?0.115:fid2==='truongxa'?0.33:0.27),bandH=H*0.68;
     const gcN=Math.max(1,gens.length),gsz=Math.ceil(n/gcN);
     // Bố cục từng toán quân theo đúng hình trận: số hàng + độ dài từng hàng (hàng giữa dài = mũi tên Phong Thỉ, hai hàng cánh dài = cánh hạc Hạc Dực, khối dày = Huyền Vũ, hàng dài mỏng = Trường Xà)
