@@ -40,6 +40,7 @@ button{font-family:inherit;cursor:pointer}
 #mapWrap svg.links{position:absolute;inset:0;width:100%;height:100%}
 #mapInner{position:relative;width:100%;padding-top:78%;z-index:2}
 .node{position:absolute;transform:translate(-50%,-50%);width:78px;text-align:center;background:none;border:0;z-index:2}
+.node.cap.own .dot{box-shadow:0 0 0 2px #ffd94a,0 0 14px rgba(255,217,74,.8)}
 .node .dot{width:30px;height:30px;margin:0 auto;border-radius:50%;border:3px solid #0e0c08;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 .node .nm{font-size:12.5px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;margin-top:1px}
 .node .tr{font-size:11px;color:#ffe9a8;text-shadow:0 1px 3px #000}
@@ -304,6 +305,8 @@ button:not(.node){transition:filter .15s ease,transform .08s ease}
   <div style="margin:4px 0 8px"><button id="metaBtn" class="tbtn" style="font-size:13px;padding:7px 14px">📜 Sử sách · 🏅 Thành tựu · 📊 Số liệu</button></div>
   <div class="factions" id="factionCards"></div>
   <button id="continueBtn" class="hidden">▶ Tiếp tục ván đang chơi (tháng <span id="contTurn"></span>)</button>
+  <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button id="expSaveBtn" class="tbtn" style="font-size:12.5px;padding:7px 13px">⬇️ Xuất save (tải file)</button><button id="impSaveBtn" class="tbtn" style="font-size:12.5px;padding:7px 13px">⬆️ Nhập save (từ file)</button><input type="file" id="impFile" accept=".json,application/json" class="hidden"></div>
+  <div style="margin-top:5px;font-size:11px;color:#8a7c5f">Game tự lưu trên trình duyệt đang chơi. Xuất save để giữ bản sao — chuyển máy/trình duyệt thì Nhập save lại là chơi tiếp đúng ván đó.</div>
   <div style="margin-top:16px;font-size:11px;color:#8a7c5f">🔊 Âm thanh trận là TIẾNG THU THẬT: nhạc trận Sacred Battle (MusicLFiles CC BY 4.0), tiếng ngựa phi (CC0 — Wikimedia Commons), binh khí (CC0 — spritepilot.com; Gravity Sound CC BY 4.0 — Wikimedia Commons), tiếng hô xung trận (đám đông chiến trận gầm thét — Google Sound Library)</div>
 </div>
 
@@ -1092,6 +1095,12 @@ function log(msg){if(!S)return;S.log.unshift('Th.'+curMonth()+'/'+curYear()+': '
 function renderLog(){$('log').innerHTML=S.log.map(l=>l.indexOf('— Tháng')===0?'<div class="lgM">'+l+'</div>':'<div>'+l+'</div>').join('');}
 const SAVE_VERSION=2;
 function save(){try{localStorage.setItem('huyetma_tq_v1',JSON.stringify(S));}catch(e){}}
+function exportSave(){let raw=null;try{raw=localStorage.getItem('huyetma_tq_v1');}catch(e){}
+  if(!raw){toast('Chưa có ván nào được lưu trên trình duyệt này, ba chơi một ván trước đã.');return;}
+  const blob=new Blob([raw],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='huyetma-tam-quoc-save.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('⬇️ Đã tải file save — giữ file này để khôi phục hoặc chuyển máy.');}
+function importSaveText(txt){try{const o=JSON.parse(txt);if(!o||!o.regions||!o.player||typeof o.turn!=='number')throw new Error('bad');
+  localStorage.setItem('huyetma_tq_v1',JSON.stringify(o));toast('⬆️ Đã nhập save — đang tải lại game…');setTimeout(()=>location.reload(),700);return true;}catch(e){toast('⚠️ File này không phải file save hợp lệ.');return false;}}
+(function(){const eb=$('expSaveBtn'),ib=$('impSaveBtn'),fi=$('impFile');if(eb)eb.onclick=exportSave;if(ib&&fi)ib.onclick=()=>fi.click();if(fi)fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importSaveText(String(r.result||''));r.readAsText(f);};})();
 function load(){try{const s=localStorage.getItem('huyetma_tq_v1');return s?JSON.parse(s):null;}catch(e){return null;}}
 function facHeroes(f){return HEROES.filter(h=>h.faction===f).sort((a,b)=>(b.vo+b.tri+b.chi)-(a.vo+a.tri+a.chi));}
 function newGame(fac,scen){
@@ -1379,7 +1388,7 @@ function refreshNodes(){
     const warO=S.warTarget?(st.owner===S.player&&r.nb.includes(S.warTarget)):false;
     b.className='node'+(st.owner===S.player?' own':'')+(CAPITALS[st.owner]===r.id?' cap':'')+(S.sel===r.id?' sel':'')+((S.sel&&RMAP[S.sel]&&S.regions[S.sel].owner===S.player&&r.nb.includes(S.sel)&&st.owner!==S.player)?' enemyR':'')+(warT?' warT':'')+(warO?' warO':'')+(S.warFrom===r.id?' warFrom':'');
     $('mapWrap').classList.toggle('warMode',!!(S.warFrom||S.warTarget));
-    b.innerHTML='<div class="dot" style="background:'+f.color+';box-shadow:'+'0 2px 8px rgba(0,0,0,.6)">'+f.icon+'</div><div class="nm">'+r.name+'</div><div class="tr">🪖 '+st.troops+'</div>';
+    b.innerHTML='<div class="dot" style="background:'+f.color+';box-shadow:'+(st.owner===S.player?((CAPITALS[st.owner]===r.id?'0 0 0 2px #ffd94a,0 0 16px 5px rgba(255,217,74,.55),':'')+'0 0 14px 2px '+f.color+'66,'):'')+'0 2px 8px rgba(0,0,0,.6)">'+f.icon+'</div><div class="nm">'+r.name+'</div><div class="tr">🪖 '+st.troops+'</div>';
   });
   renderTop();
 }
