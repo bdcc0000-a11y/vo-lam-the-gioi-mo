@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="description" content="Huyết Ma Tam Quốc — game dàn trận Tam Quốc trên trình duyệt: 262 danh tướng, 80 binh chủng, 32 thành, 2 kịch bản (183 & Loạn Đổng Trác 190). Chơi ngay trên điện thoại, không cần cài đặt.">
+<meta name="description" content="Huyết Ma Tam Quốc — game dàn trận Tam Quốc trên trình duyệt: 262 danh tướng, 80 binh chủng, 32 thành, 2 kịch bản (183 & ĐM Loạn Thằng Mập 190). Chơi ngay trên điện thoại, không cần cài đặt.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
 <title>Huyết Ma Tam Quốc — Dàn Trận</title>
 <style>
@@ -312,7 +312,7 @@ button:not(.node){transition:filter .15s ease,transform .08s ease}
   <div class="sub" id="startSub">Dàn trận tranh thiên hạ — 262 danh tướng, 80 binh chủng, 32 vùng đất.<br>Vào trận, hai đạo quân ủi nhau như Spectral Force: tướng mạnh, quân đông, sĩ khí cao là đẩy được đối phương tới vỡ trận.</div>
   <div style="display:flex;gap:10px;justify-content:center;margin:10px 0 2px;flex-wrap:wrap">
     <button id="scenClassic" class="tbtn gold" style="font-size:14px;padding:9px 16px">🏯 4 màu bem nhau · 183</button>
-    <button id="scenDT" class="tbtn" style="font-size:14px;padding:9px 16px">⚔️ Loạn Đổng Trác · 190</button>
+    <button id="scenDT" class="tbtn" style="font-size:14px;padding:9px 16px">⚔️ ĐM Loạn Thằng Mập · 190</button>
   </div>
   <div class="sub" id="scenDesc" style="margin:4px 0 8px"></div>
   <div id="srStrip" style="overflow:hidden;margin:6px auto 10px;max-width:860px"></div>
@@ -3211,7 +3211,7 @@ function renderDiffRow(){const dr=$('diffRow');if(!dr)return;
   const mb=$('metaBtn');if(mb)mb.onclick=renderMetaModal;}
 function renderMetaModal(){let m={};try{m=tqMeta();}catch(e){}const b=$('metaBody');if(!b)return;let h='';
   h+='<b>📜 Sử sách — các ván đã kết thúc</b><br>';
-  if(m.history&&m.history.length)h+=m.history.map(g=>{const fd=FACTIONS[g.fac];return (g.res==='win'?'👑':'💀')+' '+(fd?fd.name:g.fac)+' · '+(g.scen==='dongtrac'?'Loạn Đổng Trác 190':'4 màu 183')+' · '+(g.res==='win'?'Thống nhất thiên hạ':'Diệt vong')+' sau '+g.months+' tháng (năm '+g.year+') · độ '+(DIFFS[g.diff]?DIFFS[g.diff].name:g.diff);}).join('<br>');
+  if(m.history&&m.history.length)h+=m.history.map(g=>{const fd=FACTIONS[g.fac];return (g.res==='win'?'👑':'💀')+' '+(fd?fd.name:g.fac)+' · '+(g.scen==='dongtrac'?'ĐM Loạn Thằng Mập 190':'4 màu 183')+' · '+(g.res==='win'?'Thống nhất thiên hạ':'Diệt vong')+' sau '+g.months+' tháng (năm '+g.year+') · độ '+(DIFFS[g.diff]?DIFFS[g.diff].name:g.diff);}).join('<br>');
   else h+='<i>Chưa có ván nào kết thúc — ván đầu tiên đang chờ ba viết sử.</i>';
   if(S&&S.chronicle&&S.chronicle.length)h+='<br><br><b>📜 Sử sách ván này (các trận kịch tính)</b><br>'+S.chronicle.map(c=>c.txt).join('<br>');
   h+='<br><br><b>🏅 Thành tựu ('+Object.keys(m.ach||{}).length+'/'+ACH.length+')</b>';
@@ -3572,7 +3572,7 @@ $('newBtn').onclick=()=>{const b=$('newBtn');if(b.dataset.arm){localStorage.remo
   function renderStartCards(){renderSRStrip();const ss=$('startSub');if(ss)ss.innerHTML='Dàn trận tranh thiên hạ — '+HEROES.length+' danh tướng, '+TROOPS.length+' binh chủng, '+REGIONS.length+' vùng đất, 2 kịch bản.<br>Vào trận, hai đạo quân ủi nhau như Spectral Force: tướng mạnh, quân đông, sĩ khí cao là đẩy được đối phương tới vỡ trận.';
     applyScenario(PENDING_SCEN);
     $('scenClassic').className='tbtn'+(PENDING_SCEN==='classic'?' gold':'');$('scenDT').className='tbtn'+(PENDING_SCEN==='dongtrac'?' gold':'');
-    $('scenDesc').innerHTML=PENDING_SCEN==='dongtrac'?'⚔️ <b>Loạn Đổng Trác (190):</b> theo đúng thế cục RTK11 — <b>17 thế lực</b> chư hầu chia nhau 32 thành: Đổng Trác giữ Lạc Dương · Trường An, Viên Thiệu ở Nam Bì, Tào Tháo ở Trần Lưu (Hứa Xương), Lưu Bị 4 tướng ở Bình Nguyên, Tôn Kiên ở Trường Sa... Tướng chưa xuất hiện (Triệu Vân, Tuân Úc, Quách Gia, Hoàng Trung...) đang là <b>tướng tự do</b> chờ chiêu mộ tại đúng thành lịch sử của họ. Chọn 1 trong 17 thế lực và thống nhất thiên hạ.':'🏯 <b>4 màu bem nhau (183):</b> 4 thế lực Ngụy · Thục · Ngô · Quần Hùng, mỗi phe 8 thành, ai chiếm đủ 32 thành là thắng.';
+    $('scenDesc').innerHTML=PENDING_SCEN==='dongtrac'?'⚔️ <b>ĐM Loạn Thằng Mập (190):</b> theo đúng thế cục RTK11 — <b>17 thế lực</b> chư hầu chia nhau 32 thành: Đổng Trác giữ Lạc Dương · Trường An, Viên Thiệu ở Nam Bì, Tào Tháo ở Trần Lưu (Hứa Xương), Lưu Bị 4 tướng ở Bình Nguyên, Tôn Kiên ở Trường Sa... Tướng chưa xuất hiện (Triệu Vân, Tuân Úc, Quách Gia, Hoàng Trung...) đang là <b>tướng tự do</b> chờ chiêu mộ tại đúng thành lịch sử của họ. Chọn 1 trong 17 thế lực và thống nhất thiên hạ.':'🏯 <b>4 màu bem nhau (183):</b> 4 thế lực Ngụy · Thục · Ngô · Quần Hùng, mỗi phe 8 thành, ai chiếm đủ 32 thành là thắng.';
     renderDiffRow();
     const cards=$('factionCards');
     cards.innerHTML=Object.keys(FACTIONS).map(f=>{const hs=facHeroes(f);const lord=hs.find(h=>['Tào Tháo','Lưu Bị','Tôn Quyền','Đổng Trác'].includes(h.name))||hs.slice().sort((a,b)=>(Math.max(b.vo,b.tri)-Math.max(a.vo,a.tri)))[0];
