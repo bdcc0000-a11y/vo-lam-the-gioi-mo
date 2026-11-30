@@ -778,6 +778,9 @@ const TALENT_DB={
 const TALENT_RATES_NEW={'Tu Sửa Thủy Lợi':0.70,'Chiêu Mộ Công Tượng':0.65,'Giả Mệnh Lệnh':0.50,'Truyền Đơn Chiêu Hàng':0.55,'Cống Nạp Xưng Thần':0.50,'Đổi Chác Quân Nhu':0.75,'Hỏa Công Doanh Trại':0.65,'Nghi Binh':0.60,'Mở Đường Vận Lương':0.90,'Đúc Binh Khí':0.85,'Chiêu Mộ Dân Binh':0.85,'Khổ Nhục Kế':0.80,'Mỹ Nhân Kế':0.70,'Thông Thương Hỗ Thị':0.85,'Trường Kỳ Hòa Ước':0.80,'Dạ Tập':0.80,'Trảm Thủ':0.45};
 const TALENT_RATES={'Chiêu Hiền Nạp Sĩ':0.90,'Đúc Tiền':0.85,'Đồn Điền':0.80,'Khai Kho Phát Thóc':0.75,'An Dân':0.70,'Thương Tài':0.65,'Công Tượng Tâm':0.60,'Thần Nông':0.55,'Tu Tạo Thành Quách':0.50,'Quân Nhu Đại Kế':0.40,'Nội Loạn Kế':0.85,'Đoạn Lương Kế':0.80,'Hỏa Công Kế':0.70,'Phục Binh Kế':0.70,'Hồi Mã Thương':0.70,'Điệu Hổ Ly Sơn':0.65,'Ly Gián Kế':0.60,'Không Thành Kế':0.55,'Ám Độ Trần Thương':0.50,'Thiên Hỏa Kế':0.40,'Tặng Lễ Thông Hiếu':0.90,'Mật Ước':0.85,'Sứ Giả Như Vân':0.80,'Hòa Đàm':0.70,'Trao Đổi Con Tin':0.65,'Mượn Binh':0.65,'Viễn Giao Cận Công':0.60,'Liên Hoành':0.55,'Chiêu An':0.45,'Hòa Thân':0.40,'Khuyến Nông Tang':0.75,'Chiêu Mộ Lưu Dân':0.70,'Đốt Lương Thảo':0.65,'Phản Gián Kế':0.55,'Kết Minh Ước':0.50,'Thuyết Khách':0.60};
 Object.keys(TALENT_RATES).forEach(k=>{if(TALENT_DB[k])TALENT_DB[k].rate=TALENT_RATES[k];});Object.keys(TALENT_RATES_NEW).forEach(k=>{if(TALENT_DB[k])TALENT_DB[k].rate=TALENT_RATES_NEW[k];});
+const TALENT_POOL_VO=['Hỏa Công Doanh Trại','Nghi Binh','Dạ Tập','Trảm Thủ','Đồn Điền','Quân Nhu Đại Kế','Mở Đường Vận Lương','Đúc Binh Khí','Chiêu Mộ Dân Binh'];
+const TALENT_POOL_MUU=['Nội Loạn Kế','Đoạn Lương Kế','Hỏa Công Kế','Phục Binh Kế','Hồi Mã Thương','Điệu Hổ Ly Sơn','Ly Gián Kế','Không Thành Kế','Ám Độ Trần Thương','Thiên Hỏa Kế','Khổ Nhục Kế','Mỹ Nhân Kế','Tặng Lễ Thông Hiếu','Mật Ước','Sứ Giả Như Vân','Hòa Đàm','Trao Đổi Con Tin','Mượn Binh','Viễn Giao Cận Công','Liên Hoành','Chiêu An','Hòa Thân','Thông Thương Hỗ Thị','Trường Kỳ Hòa Ước'];
+const TALENT_POOL_CHU=['Tặng Lễ Thông Hiếu','Mật Ước','Sứ Giả Như Vân','Hòa Đàm','Trao Đổi Con Tin','Mượn Binh','Viễn Giao Cận Công','Liên Hoành','Chiêu An','Hòa Thân','Thông Thương Hỗ Thị','Trường Kỳ Hòa Ước','Chiêu Hiền Nạp Sĩ','Đúc Tiền','Khai Kho Phát Thóc','An Dân','Thương Tài','Công Tượng Tâm','Thần Nông','Tu Tạo Thành Quách'];
 const TALENTS_BY_DOM={
  noi:['Chiêu Hiền Nạp Sĩ','Đúc Tiền','Đồn Điền','Khai Kho Phát Thóc','An Dân','Thương Tài','Công Tượng Tâm','Thần Nông','Tu Tạo Thành Quách','Quân Nhu Đại Kế','Mở Đường Vận Lương','Đúc Binh Khí','Chiêu Mộ Dân Binh'],
  ke:['Nội Loạn Kế','Đoạn Lương Kế','Hỏa Công Kế','Phục Binh Kế','Hồi Mã Thương','Điệu Hổ Ly Sơn','Ly Gián Kế','Không Thành Kế','Ám Độ Trần Thương','Thiên Hỏa Kế','Khổ Nhục Kế','Mỹ Nhân Kế'],
@@ -978,18 +981,15 @@ function decorateHeroes(){
     else if(rankOf[h.name]<48){h.tier='S';h._pool=S_SKILLS[h.role];h.passive=S_PASSIVES[nameHash(h.name)%S_PASSIVES.length];}
     else if(rankOf[h.name]<100){h.tier='R';h._pool=R_SKILLS[h.role];h.passive=ROLE_PASSIVE[h.role];}
     else{h.tier='N';h._pool=N_SKILLS[h.role];h.passive=ROLE_PASSIVE_N[h.role];}
-    const aff=h.role==='Quân chủ'?'ngoai':h.role==='Mưu sĩ'?'ke':'noi';
-    const dom=(nameHash(h.name+'dom')%4===0)?['noi','ke','ngoai'][nameHash(h.name+'dom2')%3]:aff;
-    const list=TALENTS_BY_DOM[dom];
-    const idx=h.tier==='SR'?7+nameHash(h.name)%3:h.tier==='S'?5+nameHash(h.name)%4:h.tier==='R'?2+nameHash(h.name)%5:nameHash(h.name)%6;
-    if(h.role==='Võ tướng'&&nameHash(h.name+'war')%6===0){h.talent=TALENTS_BY_DOM.war[nameHash(h.name+'war2')%TALENTS_BY_DOM.war.length];h.talentDom='war';}
-    else h.talent=list[Math.min(list.length-1,idx)];h.talentDom=h.talentDom||dom;if(h.talentDom===undefined)h.talentDom=dom;
-    if(TALENT_OVERRIDE[h.name]&&TALENT_DB[TALENT_OVERRIDE[h.name]]){h.talent=TALENT_OVERRIDE[h.name];h.talentDom=TALENT_DB[TALENT_OVERRIDE[h.name]].dom;}
+    h._tpool=h.role==='Võ tướng'?TALENT_POOL_VO:h.role==='Mưu sĩ'?TALENT_POOL_MUU:TALENT_POOL_CHU;
     const p=h.passive;p.desc=[p.dmg?('đòn đánh +'+Math.round((p.dmg-1)*100)+'%'):null,p.def?('nhận sát thương −'+Math.round((1-p.def)*100)+'%'):null,p.sp?('tiếp sức: sĩ khí đầu trận +'+Math.round(p.sp/5)):null,p.morale?('sĩ khí đầu trận +'+p.morale):null,p.moralePen?('sĩ khí địch đầu trận −'+p.moralePen):null,p.skillDmg?('sát thương chiêu +'+Math.round((p.skillDmg-1)*100)+'%'):null].filter(Boolean).join(' · ');
   });
   const _cm=new Map();HEROES.forEach(h=>{if(h._pool){if(!_cm.has(h._pool))_cm.set(h._pool,[]);_cm.get(h._pool).push(h);}});
   _cm.forEach((list,pool)=>{const sp=[...pool].sort((a,b)=>skillPow(b)-skillPow(a));list.sort((a,b)=>genScore(b.name)-genScore(a.name));list.forEach((h,i)=>{h.skill=sp[i%sp.length];delete h._pool;});});
   HEROES.forEach(h=>{if(SKILL_OVERRIDE[h.name])h.skill=SKILL_OVERRIDE[h.name];});
+  const _tm=new Map();HEROES.forEach(h=>{if(h._tpool){if(!_tm.has(h._tpool))_tm.set(h._tpool,[]);_tm.get(h._tpool).push(h);}});
+  _tm.forEach((list,pool)=>{list.sort((a,b)=>genScore(b.name)-genScore(a.name));list.forEach((h,i)=>{h.talent=pool[i%pool.length];h.talentDom=TALENT_DB[h.talent].dom;delete h._tpool;});});
+  HEROES.forEach(h=>{if(TALENT_OVERRIDE[h.name]&&TALENT_DB[TALENT_OVERRIDE[h.name]]){h.talent=TALENT_OVERRIDE[h.name];h.talentDom=TALENT_DB[TALENT_OVERRIDE[h.name]].dom;}});
   TROOPS.forEach(t=>t.rank={5:'SR',4:'S',3:'R',2:'N',1:'N'}[t.tier]);
 }
 HEROES.forEach(h=>{h._bf=h.faction;});
@@ -2108,10 +2108,10 @@ function runDuel(rawDt){
   const D=B.duel;if(!D)return;if(D.slowT>0){D.slowT-=rawDt;rawDt*=0.35;}D.t+=rawDt;
   for(const g of [D.a,D.d]){g.atkAnim=Math.max(0,(g.atkAnim||0)-rawDt);g.flash=Math.max(0,(g.flash||0)-rawDt);}
   choreoFrame(D,rawDt);updDuelHud(D.a,D.d);
-  const hitTimes=[46,100,154,208,262,316];
+  const hitTimes=[46,100,154,208,262,316,370,424,478,532];
   if(D.hit<hitTimes.length&&D.t>=hitTimes[D.hit]){
     const atk=D.hit%2===0?D.first:D.second,def=atk===D.a?D.d:D.a;D.hit++;
-    const pct=Math.max(0.03,Math.min(0.13,0.075+(atk.vo-def.vo)*0.0016));
+    const pct=Math.max(0.03,Math.min(0.13,0.075+(atk.vo-def.vo)*0.0016))*0.6;
     atk.atkAnim=16;B.freeze=Math.max(B.freeze||0,3);
     const dCh=Math.max(0.05,Math.min(0.22,0.12+(def.vo-atk.vo)*0.0015)),bCh=0.18,cCh=Math.max(0.08,Math.min(0.24,0.14+(atk.vo-def.vo)*0.0012));
     const roll=Math.random();let mult=1,tag='';
@@ -2127,7 +2127,7 @@ function runDuel(rawDt){
       if(tag==='crit'){playSmp('clang',0.32,0.8);}else if(tag==='block'){playSmp('parry',0.25,1);}else sfxHit('kiem',(def.x/Math.max(1,$('cv').width))*1.3-0.65);}
     if(def.hp<=0){killGeneral(def);D.done=true;B.banner={txt:'🏆 '+atk.name+' thắng đơn đấu!',t:150};setHighlight(75,'⚔️ '+atk.name+' chém ngã '+def.name+' trong đơn đấu!');say(atk,pk(DUEL_WIN),true);duelWinMoment(atk);hideDuelHudSoon();return;}
   }
-  if(!D.done&&D.t>=380){D.done=true;
+  if(!D.done&&D.t>=596){D.done=true;
     const wa=D.a.hp/D.a.maxHp>=D.d.hp/D.d.maxHp?D.a:D.d,lo=wa===D.a?D.d:D.a;
     hideDuelHudSoon();
     B.moraleBonus[wa.side]=Math.min(24,B.moraleBonus[wa.side]+8);
@@ -2166,11 +2166,11 @@ function runDebate(rawDt){
   const D=B.debate;if(!D)return;if(D.slowT>0){D.slowT-=rawDt;rawDt*=0.35;}D.t+=rawDt;
   for(const g of [D.a,D.d]){g.atkAnim=Math.max(0,(g.atkAnim||0)-rawDt);g.flash=Math.max(0,(g.flash||0)-rawDt);}
   choreoFrame(D,rawDt);updDuelHud(D.a,D.d);
-  const hitTimes=[46,100,154,208,262,316];
+  const hitTimes=[46,100,154,208,262,316,370,424,478,532];
   if(D.hit<hitTimes.length&&D.t>=hitTimes[D.hit]){
     const atk=D.hit%2===0?D.first:D.second,def=atk===D.a?D.d:D.a;D.hit++;
     const ta=HMAP[atk.name].tri,td=HMAP[def.name].tri;
-    const pct=Math.max(0.02,Math.min(0.10,0.055+(ta-td)*0.0016));
+    const pct=Math.max(0.02,Math.min(0.10,0.055+(ta-td)*0.0016))*0.6;
     atk.atkAnim=16;
     const dCh=Math.max(0.05,Math.min(0.22,0.12+(td-ta)*0.0015)),bCh=0.18,cCh=Math.max(0.08,Math.min(0.24,0.14+(ta-td)*0.0012));
     const roll=Math.random();let mult=1,tag='';
@@ -2185,7 +2185,7 @@ function runDebate(rawDt){
       else if(tag!=='crit'&&Math.random()<0.6)say(def,pk(DEBATE_HURT));}
     playSmp('pop',0.24,0.9+Math.random()*0.25);
   }
-  if(!D.done&&D.t>=380){D.done=true;
+  if(!D.done&&D.t>=596){D.done=true;
     const wa=D.a.hp/D.a.maxHp>=D.d.hp/D.d.maxHp?D.a:D.d,lo=wa===D.a?D.d:D.a;
     hideDuelHudSoon();
     B.sp[wa.side]=Math.min(100,B.sp[wa.side]+30);
@@ -2200,14 +2200,14 @@ function runDebate(rawDt){
 function say(g,txt,big){if(!g||g.dead||typeof B==='undefined'||!B)return;B.texts.push({x:g.x,y:g.y-104,life:big?125:108,txt:'💬 '+txt,bubble:true,follow:g});}
 function drawBubble(ctx,tx){const g=tx.follow,W=$('cv').width;ctx.save();ctx.globalAlpha=Math.min(1,tx.life/16);ctx.font='700 13.5px sans-serif';const tw=ctx.measureText(tx.txt).width,bw=tw+18,bh=25;const bx=Math.max(bw/2+4,Math.min(W-bw/2-4,g.x)),by=g.y-100-bh;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx-bw/2,by,bw,bh,9);else ctx.rect(bx-bw/2,by,bw,bh);ctx.fillStyle='rgba(255,251,238,.97)';ctx.fill();ctx.strokeStyle='#8a6d1f';ctx.lineWidth=1.4;ctx.stroke();const txp=Math.max(bx-bw/2+10,Math.min(bx+bw/2-10,g.x));ctx.beginPath();ctx.moveTo(txp-5,by+bh-1);ctx.lineTo(txp+5,by+bh-1);ctx.lineTo(g.x,by+bh+7);ctx.closePath();ctx.fillStyle='rgba(255,251,238,.97)';ctx.fill();ctx.fillStyle='#241a08';ctx.textAlign='center';ctx.fillText(tx.txt,bx,by+17);ctx.restore();}
 function duelWinMoment(wa){if(!wa||wa.dead||typeof B==='undefined'||!B)return;wa.atkAnim=16;setTimeout(()=>{if(wa&&!wa.dead)wa.atkAnim=16;},380);B.effects.push({x:wa.x,y:wa.y-26,life:20,type:'ring',color:'#ffd94a'});B.effects.push({x:wa.x,y:wa.y-26,life:13,type:'ring',color:'#fff3b0'});for(const u of B.units){if(!u.dead&&Math.hypot(u.x-wa.x,u.y-wa.y)<135)u.hopT0=B.t+Math.random()*14;}playSmp('crowd',0.32,1);if(Math.random()<0.7)playSmp('warcry',0.2,1);}
-function showDuelHud(a,d,mode){try{const h=$('duelHud');if(!h)return;h.style.display='flex';$('dhImgA').src=a.img;$('dhImgB').src=d.img;$('dhNameA').textContent=a.name;$('dhNameB').textContent=d.name;$('dhVs').textContent=mode==='debate'?'🗣️':'⚔️';$('dhStatA').textContent=(mode==='debate'?'Trí '+HMAP[a.name].tri:'Võ '+a.vo);$('dhStatB').textContent=(mode==='debate'?'Trí '+HMAP[d.name].tri:'Võ '+d.vo);updDuelHud(a,d);}catch(e){}}
+function showDuelHud(a,d,mode){try{const h=$('duelHud');if(!h)return;h.style.display='none';$('dhImgA').src=a.img;$('dhImgB').src=d.img;$('dhNameA').textContent=a.name;$('dhNameB').textContent=d.name;$('dhVs').textContent=mode==='debate'?'🗣️':'⚔️';$('dhStatA').textContent=(mode==='debate'?'Trí '+HMAP[a.name].tri:'Võ '+a.vo);$('dhStatB').textContent=(mode==='debate'?'Trí '+HMAP[d.name].tri:'Võ '+d.vo);updDuelHud(a,d);}catch(e){}}
 function updDuelHud(a,d){try{const A=$('dhHpA'),Bv=$('dhHpB');if(!A||!Bv)return;const fa=Math.max(0,a.hp/a.maxHp*100),fb=Math.max(0,d.hp/d.maxHp*100);A.style.width=fa+'%';Bv.style.width=fb+'%';A.className=fa<35?'low':'';Bv.className=fb<35?'low':'';}catch(e){}}
 function hideDuelHud(){const h=$('duelHud');if(h)h.style.display='none';}
 function hideDuelHudSoon(){setTimeout(()=>{if(!(typeof B!=='undefined'&&B&&((B.duel&&!B.duel.done)||(B.debate&&!B.debate.done))))hideDuelHud();},1100);}
-const DUEL_HIT_TIMES=[46,100,154,208,262,316];
+const DUEL_HIT_TIMES=[46,100,154,208,262,316,370,424,478,532];
 function choreoFrame(D,rawDt){
   const a=D.a,d=D.d;if(!a||!d||a.dead||d.dead)return;const ht=DUEL_HIT_TIMES;
-  if(!D.lunge&&D.hit<ht.length&&D.t>=ht[D.hit]-16){const atk=D.hit%2===0?D.first:D.second;D.lunge={g:atk,hitIdx:D.hit,phase:'in',t:0,fx:atk.x,fy:atk.y};if(D.hit===5)D.slowT=Math.max(D.slowT||0,52);else if(D.mode==='duel'&&D.hit===2)D.slowT=Math.max(D.slowT||0,26);}
+  if(!D.lunge&&D.hit<ht.length&&D.t>=ht[D.hit]-16){const atk=D.hit%2===0?D.first:D.second;D.lunge={g:atk,hitIdx:D.hit,phase:'in',t:0,fx:atk.x,fy:atk.y};if(D.hit===9)D.slowT=Math.max(D.slowT||0,52);else if(D.mode==='duel'&&D.hit===2)D.slowT=Math.max(D.slowT||0,26);}
   if(D.lunge){const L=D.lunge,def=L.g===a?d:a;
     const dhx=L.g===a?D.dx:D.ax,dhy=L.g===a?D.dy:D.ay,dirx=dhx>=L.fx?1:-1;
     const tx=dhx-dirx*30,ty=dhy+(L.fy-dhy)*0.25;
@@ -2217,7 +2217,7 @@ function choreoFrame(D,rawDt){
       L.g.x=L.ox+(hx-L.ox)*e;L.g.y=L.oy+(hy-L.oy)*e;if(k>=1)D.lunge=null;}}
   for(const g of [a,d]){if(D.lunge&&D.lunge.g===g)continue;
     const hx=g===a?D.ax:D.dx,hy=g===a?D.ay:D.dy;
-    let ox=Math.sin(D.t*0.045+(g===a?0:2.1))*5,oy=Math.cos(D.t*0.037+(g===a?1.3:0))*3.5;
+    let ox=Math.sin(D.t*0.03+(g===a?0:2.1))*3,oy=Math.cos(D.t*0.026+(g===a?1.3:0))*2;
     if(D.mode==='duel'&&D.lunge&&D.lunge.phase==='in'&&D.lunge.hitIdx===2)ox+=Math.sign(((g===a)?D.dx:D.ax)-hx)*15;
     if(g._kb){g._kb.t+=rawDt;const k=Math.min(1,g._kb.t/g._kb.dur),e=(1-k)*(1-k);ox+=g._kb.x*e;oy+=g._kb.y*e;if(k>=1)g._kb=null;}
     if(g._dg){g._dg.t+=rawDt;const k=Math.min(1,g._dg.t/g._dg.dur),e=(1-k)*(1-k);ox+=g._dg.x*e;oy+=g._dg.y*e;if(k>=1)g._dg=null;}
