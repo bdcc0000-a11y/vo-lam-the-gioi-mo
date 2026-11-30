@@ -1956,6 +1956,11 @@ function showEvent(forceId){ const ev=forceId==="win"?null:EVENTS[(Math.random()
 }
 /* ================= RENDER ================= */
 const cv=$("cv"), ctx=cv.getContext("2d");
+/* TỐI ƯU PHONE: trên máy cảm ứng, tắt hẳn shadowBlur của canvas — đây là thao tác vẽ đắt nhất trên GPU
+   điện thoại mà game dùng liên tục (bóng chữ tên NPC, số sát thương, nhãn [E]… mỗi khung hình) và là
+   nguyên nhân chính gây giật/đứng hình trên phone. Máy tính để bàn giữ nguyên 100% hiệu ứng. */
+const TOUCH_Q=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+if(TOUCH_Q){ try{ Object.defineProperty(ctx,"shadowBlur",{configurable:true,get(){return 0;},set(){}}); }catch(e){} }
 const atlasImgs=SHEETS.map((_,i)=>{ const im=new Image(); im.src=`assets/atlas${i+1}.png`; return im; });
 let VW=0,VH=0,DPR=1;
 let _lvw=0,_lvh=0,_lorient="";
@@ -1963,7 +1968,9 @@ function applyViewportSize(force){ const w=window.innerWidth, h=window.innerHeig
   /* Thanh địa chỉ trình duyệt thu/mở chỉ đổi chiều cao ít (≤60px), không đổi bề ngang/hướng -> bỏ qua để canvas khỏi nhảy kích thước liên tục */
   if(!force && w===_lvw && o===_lorient && Math.abs(h-_lvh)<=60) return;
   _lvw=w; _lvh=h; _lorient=o;
-  DPR=Math.min(2,window.devicePixelRatio||1); VW=w; VH=h; cv.width=Math.round(w*DPR); cv.height=Math.round(h*DPR); }
+  /* Trần DPR: phone cảm ứng 1.5 thay vì 2 (bớt ~44% số điểm ảnh phải vẽ mỗi khung hình); window.__dprCap
+     do bộ tự-điều-chỉnh-chất-lượng ở cuối file hạ thêm khi máy yếu kéo dài. Máy tính giữ trần 2. */
+  DPR=Math.min(window.__dprCap||(TOUCH_Q?1.5:2),window.devicePixelRatio||1); VW=w; VH=h; cv.width=Math.round(w*DPR); cv.height=Math.round(h*DPR); }
 function resize(){ applyViewportSize(true); }
 window.addEventListener("resize",()=>applyViewportSize(false));
 /* Xoay máy: orientationchange + visualViewport bắt được cả webview Messenger/iOS nơi resize đến trễ hoặc không đến; gọi lại sau 380ms khi kích thước đã ổn định */
@@ -3391,7 +3398,11 @@ function loop(ts){ if(!running) return; requestAnimationFrame(loop);
   if(hitStop>0){ hitStop-=dt; render(ts); return; } // hit-stop: đóng băng logic, vẫn vẽ
   update(dt,ts); render(ts); drawMinimap(); }
 /* ================= HUD ================= */
-function updateHud(){ if(!G) return; const p=G.p, c=CHARS[G.charIdx];
+/* HUD cập nhật tối đa 10 lần/giây thay vì mỗi khung hình (60 lần/giây): trước đây mỗi khung hình đều ghi
+   lại innerHTML của tên/vàng/nhiệm vụ/bounty -> trình duyệt phải phân tích lại HTML + tính lại bố cục liên
+   tục, trên phone gây giật, đứng và chữ HUD chớp tắt/"mất chữ". Trễ tối đa 100ms không nhận ra được khi chơi. */
+let _hudLast=0;
+function updateHud(){ if(!G) return; const _hn=performance.now(); if(_hn-_hudLast<100) return; _hudLast=_hn; const p=G.p, c=CHARS[G.charIdx];
   $("hudName").innerHTML=`${c.name} <span>· Cấp ${G.lv}${G.sect?" · "+G.sect:""}${G.tamEquip&&TAM_PHAP[G.tamEquip]?" · "+TAM_PHAP[G.tamEquip].icon+" "+TAM_PHAP[G.tamEquip].name:""}</span>`;
   $("hpFill").style.width=(p.hp/p.maxhp*100)+"%"; $("hpVal").textContent=`${Math.ceil(p.hp)}/${p.maxhp}`;
   $("mpFill").style.width=(p.mp/p.maxmp*100)+"%"; $("mpVal").textContent=`${Math.floor(p.mp)}/${p.maxmp}`;
@@ -3411,7 +3422,9 @@ function updateQuestHud(){ if(!G) return; const q=MAIN_Q[G.mq.step];
    +(G.sectQuests?`<div style="margin-top:4px">🏯 <b>NV phái hôm nay:</b> ${G.sectQuests.list.filter(q=>q.done).length}/3 hoàn thành <small>Chi tiết: phím P</small></div>`:"")
    +(G.wEv&&G.wEv.state==="active"?`<div style="margin-top:4px">🌏 <b>Sự kiện thế giới:</b> ${{luanKiem:"Hoa Sơn Luận Kiếm",giaoChien:"Môn Phái Giao Chiến",vanTieu:"Vận Tiêu Toàn Map",dauGia:"Đấu Giá Hội Lâm An",thuTrieu:"Thú Triều",truyNa:"Truy Nã: "+(G.wEv.target||"")+" @ "+(G.wEv.zoneName||""),leHoi:"Lễ Hội",saoBang:"Mưa Sao Băng — tìm 🌠",hongThuy:"Hồng Thủy Tam Hiệp — cứu 🆘"}[G.wEv.type]||G.wEv.type}</div>`:"")
    +(!G.story2.done?`<div style="margin-top:4px">📜 <b>Chương 2:</b> ${storyProgText()} <small>Nhật ký: phím Q</small></div>`:`<div style="margin-top:4px">📜 <b>Chương 2:</b> 🏆 Đã hoàn thành!</div>`); }
-function drawMinimap(){ const m=$("minimap"); if(!m||m.offsetParent===null) return; const g=m.getContext("2d");
+/* Minimap vẽ lại tối đa 5 lần/giây + cache context: trước đây vẽ lại toàn bộ 120 vùng + mọi NPC mỗi khung hình. */
+let _mmLast=0,_mmCtx=null;
+function drawMinimap(){ const _mn=performance.now(); if(_mn-_mmLast<200) return; const m=$("minimap"); if(!m||m.offsetParent===null) return; _mmLast=_mn; const g=_mmCtx||(_mmCtx=m.getContext("2d"));
   const sx=m.width/WORLD_W, sy=m.height/WORLD_H; g.fillStyle="#0d0805"; g.fillRect(0,0,m.width,m.height);
   ZONES.forEach(z=>{ g.fillStyle=z.color; g.globalAlpha=0.75; g.fillRect(z.x*sx,z.y*sy,z.w*sx,z.h*sy); }); g.globalAlpha=1;
   g.fillStyle="#ffd23e"; for(const hnm in HALLS){ const h=HALLS[hnm]; g.fillRect(h.cx*sx-2,h.cy*sy-2,4,4); } // chấm vàng: võ đường môn phái
@@ -4936,6 +4949,11 @@ $("achBtn").onclick=()=>window.__toggleAch();
     }catch(e){} });
   /* --- Tự giảm hiệu ứng hạt khi máy yếu: khung hình chậm kéo dài -> giảm mật độ hạt còn 45%; máy khỏe lại -> khôi phục --- */
   let fxScale=1, slowT=0, fastT=0, lastT=performance.now();
+  /* Tự hạ độ phân giải canvas khi máy yếu kéo dài (bớt điểm ảnh phải vẽ = đòn bẩy hiệu năng lớn nhất trên
+     phone), máy khỏe ổn định thì nâng trả dần từng nấc. Trần mặc định: phone 1.5 / máy tính 2, sàn 1. */
+  const QCAP_MAX=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)?1.5:2;
+  function qDpr(d){ const cur=window.__dprCap||QCAP_MAX, nx=Math.max(1,Math.min(QCAP_MAX,Math.round((cur+d)*100)/100));
+    if(nx===cur) return; window.__dprCap=nx; if(typeof applyViewportSize==="function") applyViewportSize(true); }
   if(typeof window.spawnP==="function"){ const _sp=window.spawnP;
     window.spawnP=function(x,y,c,n,spd,life,s){ return _sp(x,y,c,Math.max(1,Math.round((n||1)*fxScale)),spd,life,s); }; }
   if(typeof window.spawnFx==="function"){ const _sf=window.spawnFx;
@@ -4943,8 +4961,8 @@ $("achBtn").onclick=()=>window.__toggleAch();
   (function qLoop(t){ requestAnimationFrame(qLoop); const now=t||performance.now(), dt=now-lastT; lastT=now;
     const inGame=(typeof running!=="undefined") && running;
     if(!inGame || dt<=0 || dt>250){ slowT=0; return; }
-    if(dt>25){ slowT+=dt; fastT=0; if(slowT>2500 && fxScale===1){ fxScale=0.45; slowT=0; } }
-    else if(dt<17){ fastT+=dt; slowT=0; if(fastT>6000 && fxScale!==1){ fxScale=1; fastT=0; } }
+    if(dt>25){ slowT+=dt; fastT=0; if(slowT>2500 && fxScale===1){ fxScale=0.45; slowT=0; qDpr(-0.25); } }
+    else if(dt<17){ fastT+=dt; slowT=0; if(fastT>6000 && fxScale!==1){ fxScale=1; fastT=0; qDpr(0.25); } }
     else { slowT=0; fastT=0; } })(performance.now());
 })();
 </script>
