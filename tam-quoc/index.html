@@ -2973,7 +2973,7 @@ function siegeWallMod(foe,dmg){
   if(!B||!B.siege||B.siege.done||!foe.onWall)return dmg;
   const sg=B.siege;
   if(sg.wallHp>0){const ab=Math.min(sg.wallHp,dmg*0.30);sg.wallHp-=ab;
-    if(sg.wallHp<=0){sg.wallHp=0;sg.broken=true;B.banner={txt:'💥 TƯỜNG THÀNH VỠ! Quân thủ mất chỗ dựa — sát thương phải chịu tăng mạnh!',t:0,dur:170,color:'#ff9a5c'};playSmp('boom',0.4);}
+    if(sg.wallHp<=0){sg.wallHp=0;sg.broken=true;B.banner={txt:'💥 TƯỜNG THÀNH VỠ! Quân thủ mất chỗ dựa — sát thương phải chịu tăng mạnh!',t:170,color:'#ff9a5c'};playSmp('boom',0.4);}
     return dmg-ab;}
   return dmg*1.25;
 }
