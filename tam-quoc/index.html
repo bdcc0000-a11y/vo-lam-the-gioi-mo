@@ -267,7 +267,7 @@ button:not(.node){transition:filter .15s ease,transform .08s ease}
 @media (orientation:landscape) and (max-height:540px){#endFloat{display:block}#endTurnBtn{display:none}}
 #rotBlock{display:none}
 @media (orientation:portrait) and (max-width:640px){
- #rotBlock{display:flex;position:absolute;inset:0;z-index:70;background:rgba(12,9,4,.94);align-items:center;justify-content:center;text-align:center;color:#ffe1a8;padding:20px}
+ #rotBlock{display:flex;position:fixed;inset:0;z-index:999;background:rgba(12,9,4,.94);align-items:center;justify-content:center;text-align:center;color:#ffe1a8;padding:20px}
  #rotBlock .rbIn{font-size:17px;line-height:1.65}
  #rotBlock small{color:#c9b98f;font-size:12.5px}
  #rotateHint{display:none!important}
@@ -286,6 +286,7 @@ button:not(.node){transition:filter .15s ease,transform .08s ease}
 </style>
 </head>
 <body>
+<div id="rotBlock"><div class="rbIn">📱<br><b>Xoay ngang điện thoại để chơi</b><br><small>Game chỉ chơi ở màn hình ngang.<br>Xoay ngang máy là vào chơi ngay.</small></div></div>
 
 <!-- START -->
 <div id="startScreen">
@@ -332,7 +333,6 @@ button:not(.node){transition:filter .15s ease,transform .08s ease}
     <div class="bside" id="bLeft"></div><div id="vs">VS<div id="bTimer" style="font-size:13px;color:#ffd94a;font-weight:800;margin-top:1px">⏱️ 20s</div></div><div class="bside right" id="bRight"></div>
   </div>
   <div id="rotateHint">📱 Xoay ngang điện thoại để xem trận rõ hơn</div>
-  <div id="rotBlock"><div class="rbIn">📱<br><b>Xoay ngang điện thoại để vào trận</b><br><small>Trận đánh bắt buộc xem màn ngang mới rõ được.<br>Bản đồ và các màn khác vẫn chơi dọc bình thường.</small></div></div>
   <div id="turnPrep" class="hidden"><div id="turnPrepTitle">🏁 Kết thúc hiệp 1</div><div id="turnPrepBody"></div><button id="turnGo" class="btn gold">⚔️ Xung phong</button></div>
   <div id="cvWrap"><canvas id="cv"></canvas><div id="cutin"><div class="ci"><img id="ciImg"><img id="ciFx" style="width:92px;height:92px;object-fit:cover;border-radius:10px"><div><div class="cn" id="ciName"></div><div class="cs" id="ciSkill"></div></div></div></div></div>
   <div id="bBottom">
