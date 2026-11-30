@@ -55,7 +55,7 @@ button{font-family:inherit;cursor:pointer}
 #warBar.hidden{display:none}
 #warBar button{background:#3a2d1a;color:#f0e6d2;border:1px solid #6a5636;border-radius:8px;padding:6px 12px;font-weight:700;white-space:nowrap}
 .tier{display:inline-block;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:800;color:#fff;vertical-align:1px}
-.tSR{background:linear-gradient(90deg,#b8860b,#e03c31)}
+.tSR{background:linear-gradient(90deg,#8a5f06,#b02a20)}
 .tS{background:#7c3aed}.tR{background:#2563eb}.tN{background:#6b7280}
 .hcard{position:relative}
 .hcard .tier{position:absolute;top:6px;left:6px;z-index:2}
@@ -217,6 +217,11 @@ button:not(.node){transition:filter .15s ease,transform .08s ease}
 #stanceBtn1,#stanceBtn2{background:#3a2d1a;color:#f0e6d2;border:2px solid #6a5636;padding:11px 13px;border-radius:10px;font-weight:700;cursor:pointer}
 #stanceBtn1.on,#stanceBtn2.on{border-color:#ffd94a;background:rgba(255,217,74,.16);color:#ffd94a}
 #stanceBtn1,#stanceBtn2,#ordBtn1,#ordBtn2,#ordBtn3{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#ordBtn1.on,#ordBtn2.on,#ordBtn3.on{border-color:#ffd94a;background:rgba(255,217,74,.16);color:#ffd94a}
+#bBottom button{min-height:36px}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:0.01s!important;animation-iteration-count:1!important;transition-duration:0.01s!important;scroll-behavior:auto!important}
+}
 #holdTip{position:absolute;left:50%;bottom:132px;transform:translateX(-50%) translateY(8px);width:max-content;max-width:92vw;background:rgba(20,14,6,.96);border:1.5px solid #ffd94a;border-radius:12px;color:#f2e4bb;font-size:13px;line-height:1.55;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:80;text-align:left}
 #holdTip.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .gchip{display:flex;flex-direction:column;align-items:center;gap:1px;background:#2c2113;border:2px solid #6a5636;border-radius:10px;padding:4px 5px;cursor:pointer;color:#e8dfc8;font-size:10px;min-width:58px}
@@ -481,10 +486,10 @@ const TUNING={
 };
 /* ================= DATA ================= */
 const FACTIONS={
-  nguy:{name:'Ngụy',color:'#4a7ebb',icon:'🐉'},
+  nguy:{name:'Ngụy',color:'#5888c0',icon:'🐉'},
   thuc:{name:'Thục',color:'#4da653',icon:'🐲'},
-  ngo:{name:'Ngô',color:'#c0453e',icon:'🔥'},
-  quan:{name:'Quần Hùng',color:'#8a7a5c',icon:'🐺'}};
+  ngo:{name:'Ngô',color:'#ca635d',icon:'🔥'},
+  quan:{name:'Quần Hùng',color:'#938569',icon:'🐺'}};
 const HMAP={}; HEROES.forEach(h=>HMAP[h.name]=h);
 /* ---- scenario: Yellow Turban rebellion 184 (5 factions) ---- */
 const DT_FACTIONS={
