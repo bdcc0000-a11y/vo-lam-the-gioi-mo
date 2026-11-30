@@ -1687,7 +1687,7 @@ function openBattle(cfg){
   ensureGenForms(cfg);
   if(cfg.atkGens[0]&&cfg.genForms[cfg.atkGens[0]])cfg.atkForm=cfg.genForms[cfg.atkGens[0]];
   if(cfg.defGens[0]&&cfg.genForms[cfg.defGens[0]])cfg.defForm=cfg.genForms[cfg.defGens[0]];
-  B={...cfg,over:false,speed:1,t:0,units:[],effects:[],shake:0,winner:null,endReason:null,
+  B={...cfg,fx:FXC.img,fxGlow:FXC.glow,over:false,speed:1,t:0,units:[],effects:[],shake:0,winner:null,endReason:null,
      sp:{atk:0,def:0},stance:{atk:'normal',def:'normal'},moraleBonus:{atk:0,def:0},buffFx:{atk:{t:0},def:{t:0}},defDown:{atk:0,def:0},defDownT:{atk:0,def:0},genCd:{atk:30,def:30},aiT:0,projs:[],pending:[],anims:[],selGen:null,hasteT:{atk:0,def:0},order:{atk:null,def:null},orderT:{atk:0,def:0},orderCd:{atk:0,def:0},slowmo:0,banner:null,freeze:0,routNote:{},deployT:165,duel:null,duelCharge:false,zones:[],break:{atk:0,def:0},phase:'fight',turn:1,turnT:0,prepT:0,turnStartCounts:null,solDmg:{atk:0,def:0}};
   const gHp=(gens,troops)=>Math.round(troops*0.20)+220;
   B.genAtk={hp:gHp(cfg.atkGens,cfg.atkTroops),name:cfg.atkGens[0]||'Chủ tướng'};B.genAtk.max=B.genAtk.hp;
@@ -1714,7 +1714,7 @@ function openBattle(cfg){
     if(g){B.selGen=g;renderGenChips();}};
   B.raf=requestAnimationFrame(battleLoop);
 }
-function resizeCanvas(){const cv=$('cv');const r=$('cvWrap').getBoundingClientRect();const _portrait=window.innerWidth<=window.innerHeight;const Z=_portrait?3:((r.width>r.height&&r.height<=560)?1.55:1);cv.width=Math.max(320,Math.round(r.width*Z));cv.height=Math.max(240,Math.round(r.height*Z));cv.style.width=r.width+'px';cv.style.height=r.height+'px';}
+function resizeCanvas(){const cv=$('cv');const r=$('cvWrap').getBoundingClientRect();const _portrait=window.innerWidth<=window.innerHeight;const Z=_portrait?3:((r.width>r.height&&r.height<=560)?1.9:Math.min(1.75,window.devicePixelRatio||1));cv.width=Math.max(320,Math.round(r.width*Z));cv.height=Math.max(240,Math.round(r.height*Z));cv.style.width=r.width+'px';cv.style.height=r.height+'px';}
 window.addEventListener('resize',()=>{if(B){resizeCanvas();try{buildBattlefield();}catch(e){}}});
 function spawnUnits(){
   const cv=$('cv'),W=cv.width,H=cv.height;B.units=[];
@@ -1772,6 +1772,7 @@ function spawnUnits(){
 function aliveTroops(side){return Math.max(0,Math.round(B.units.filter(u=>u.side===side&&!u.dead).reduce((a,u)=>a+u.per*Math.max(0,u.hp/u.maxHp),0)));}
 function drawSoldier(ctx,u,t){
   const dir=u.side==='atk'?1:-1;const bob=u.dead?0:Math.sin(t/130+u.ph)*1.6;
+  if(!u.dead){ctx.save();ctx.fillStyle=((FACTIONS[u.fac]||{}).color||'#888888')+'7d';ctx.beginPath();ctx.ellipse(u.x,u.y+7,11,4,0,0,6.29);ctx.fill();ctx.restore();}
   const tim=B.timgs&&u.img?B.timgs[u.img]:null;
   if(tim&&tim.complete&&tim.naturalWidth){
     const hgt=(u.cls==='ky'?54:34)*(u.sz||1),wdt=hgt*(u.cls==='ky'?1.25:0.92);
@@ -1881,6 +1882,7 @@ const SKILL_FX_STYLE={};
 for(const k in SKILL_DB){const hs=[...k].reduce((a,c)=>a+c.charCodeAt(0)*7,0);SKILL_FX_STYLE[k]={hue:(hs*47)%360,pat:['blast','rain','sweep','ring'][hs%4]};}
 for(const n in SR_SKILL){const k=SR_SKILL[n];if(SKILL_FX_STYLE[k])SKILL_FX_STYLE[k].pat=['rain','sweep','ring','blast'][[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%4];}
 function maskRadial(src,w,h){try{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(src,0,0,w,h);g.globalCompositeOperation='destination-in';const gr=g.createRadialGradient(w/2,h/2,Math.min(w,h)*0.30,w/2,h/2,Math.min(w,h)*0.52);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(0.75,'rgba(0,0,0,0.96)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);return c;}catch(e){return src;}}
+const FXC={img:{},glow:{}};
 function loadFx(src){if(!B||!B.fx)return;if(!B.fxGlow)B.fxGlow={};if(B.fx[src])return;const im=new Image();B.fx[src]=im;im.onload=()=>{try{const mc=maskRadial(im,256,256);B.fx[src]=mc;const c=document.createElement('canvas');c.width=c.height=256;const g2=c.getContext('2d');g2.filter='blur(16px)';g2.drawImage(mc,-24,-24,304,304);g2.filter='none';B.fxGlow[src]=maskRadial(c,256,256);}catch(e){}};im.src=src;}
 const FX_COMPANION=[['fire','vfire'],['phoenix','vfire'],['flame','vfire'],['meteor','vfire'],['sun','vholy'],['ice','vfrost'],['frost','vfrost'],['snow','vfrost'],['water','vfrost'],['thunder','vthunder'],['purple','vvenom'],['poison','vvenom'],['blood','vshadow'],['shadow','vshadow'],['rainbow','vholy'],['lotus','vholy'],['yang','vholy'],['taiji','vholy'],['star','vholy'],['dipper','vholy']];
 function skillImg2(fxSrc,tier,sk,skName){try{if(tier<2&&(sk.mult||1)<1.35)return null;let key=null;for(const [kw,k] of FX_COMPANION){if(fxSrc.includes(kw)){key=k;break;}}if(!key)key=['vfire','vfrost','vholy','vshadow','vthunder','vvenom'][[...(skName||'skill')].reduce((a,c)=>a+c.charCodeAt(0),0)%6];const src=FXSRC[key];if(!src)return null;if(!B.fx[src])loadFx(src);return B.fx[src]||null;}catch(e){return null;}}
@@ -1917,7 +1919,8 @@ function useSkill(side,gen,multX){
   if(!gen)gen=side===B.playerSide?B.selGen:leadGen(side);
   if(!gen||gen.dead||gen.silenceT>0)return false;
   let sk=SKILL_DB[gen.skill]||SKILL_DB['Lôi Đình Trảm'];if(multX&&multX!==1)sk=Object.assign({},sk,{mult:(sk.mult||1)*multX});
-  if(HMAP[gen.name]&&HMAP[gen.name].tier==='SR'){setHighlight(60,'🌟 '+gen.name+' tung chiêu '+gen.skill+'!');if(side===B.playerSide)questProg('srskill',1);}
+  if(HMAP[gen.name]&&HMAP[gen.name].tier==='SR'){setHighlight(60,'🌟 '+gen.name+' tung chiêu '+gen.skill+'!');if(side===B.playerSide)questProg('srskill',1);
+  if(!B.duel&&!B.challengePending&&B.t-(B.lastCutinT||-9999)>210){B.lastCutinT=B.t;try{const ci=$('cutin');if(ci){$('ciImg').src=gen.img;const fx=$('ciFx');if(fx){fx.style.display='';fx.src=FXSRC[sk.fx]||'';}$('ciName').textContent=gen.name+' · hạng SR';$('ciSkill').textContent=gen.skill;ci.style.display='flex';setTimeout(()=>{ci.style.display='none';},950);}}catch(e){}}}
   gen.skillUsed=true;gen.skillCd=900;gen.casting=42;gen.atkAnim=16;
   const foe=side==='atk'?'def':'atk';
   const cv=$('cv');const enemies=B.units.filter(u=>u.side===foe&&!u.dead);
@@ -2015,7 +2018,7 @@ function spawnGenerals(){
     B.genUnits.filter(g=>g.side===sd).forEach(g=>{if(g.passive&&g.passive.morale)B.moraleBonus[sd]+=g.passive.morale;if(g.passive&&g.passive.sp)B.moraleBonus[sd]+=Math.round(g.passive.sp/5);});
     B.genUnits.filter(g=>g.side===foe).forEach(g=>{if(g.passive&&g.passive.moralePen)B.moraleBonus[sd]-=g.passive.moralePen;});});
   if(!B.fx)B.fx={};
-  B.fxGlow={};
+  B.fxGlow=FXC.glow;
   Object.values(FXSRC).forEach(src=>loadFx(src));
 }
 function leadGen(side){return B.genUnits?B.genUnits.find(g=>g.side===side&&g.lead):null;}
@@ -2204,7 +2207,7 @@ function killGeneral(g){
   B.slowmo=Math.max(B.slowmo||0,36);B.banner={txt:'⚔️ '+g.name+' TỬ TRẬN!',t:170};
   if(HMAP[g.name]&&HMAP[g.name].tier==='SR'){setHighlight(80,'⚡ Danh tướng '+g.name+' tử trận giữa trận!');
     if(!B.lastBigSlow||B.t-B.lastBigSlow>600){B.lastBigSlow=B.t;B.slowmo=Math.max(B.slowmo||0,54);
-      try{const ci=$('cutin');if(ci){$('ciImg').src=g.img;const fx=$('ciFx');if(fx)fx.style.display='none';$('ciName').textContent=g.name+' · hạng SR';$('ciSkill').textContent='TỬ TRẬN';ci.style.display='flex';setTimeout(()=>{ci.style.display='none';},1150);}}catch(e){}}}
+      try{const ci=$('cutin');if(ci){$('ciImg').src=g.img;const fx=$('ciFx');if(fx)fx.style.display='none';$('ciName').textContent=g.name+' · hạng SR';B.lastCutinT=B.t;$('ciSkill').textContent='TỬ TRẬN';ci.style.display='flex';setTimeout(()=>{ci.style.display='none';},1150);}}catch(e){}}}
   else setHighlight(50,'⚔️ '+g.name+' tử trận.');
   B.effects.push({x:g.x,y:g.y,life:26,type:'boom'});
   B.texts.push({x:g.x,y:g.y-58,life:70,txt:'⚔️ '+g.name+' TỬ TRẬN!',color:'#ff6b5e',big:true});
@@ -2231,6 +2234,19 @@ function drawGeneralUnit(ctx,g,t){
     if(g.side==='def')ctx.scale(-1,1);
     if(g.casting>0){const cs=1+0.07*g.casting/42;ctx.scale(cs,cs);}
     ctx.drawImage(img,-w/2,-h,w,h);
+  }else{
+    ctx.translate(g.x+dirS*lunge,g.y-bob);ctx.rotate(rock+dirS*swing*0.34);if(g.side==='def')ctx.scale(-1,1);
+    const col=((FACTIONS[g.side==='atk'?B.atkFac:B.defFac]||{}).color||'#888888');
+    ctx.strokeStyle='#2c2620';ctx.lineWidth=5;ctx.beginPath();const lp2=g.moving?Math.sin(t/90+g.ph)*7:0;ctx.moveTo(0,-24);ctx.lineTo(-6+lp2,0);ctx.moveTo(0,-24);ctx.lineTo(6-lp2,0);ctx.stroke();
+    ctx.fillStyle=col;ctx.fillRect(-13,-52,26,30);
+    ctx.fillStyle='rgba(255,217,74,.85)';ctx.fillRect(-13,-38,26,4);
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-13,-30,26,4);
+    ctx.fillStyle='#e8b98d';ctx.beginPath();ctx.arc(0,-59,8,0,6.29);ctx.fill();
+    ctx.fillStyle='#3d3a33';ctx.beginPath();ctx.arc(0,-61,8.6,3.14,6.29);ctx.fill();
+    ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-68);ctx.quadraticCurveTo(6,-76,12,-72);ctx.stroke();
+    ctx.strokeStyle='#d9d9d9';ctx.lineWidth=3.4;ctx.beginPath();
+    if(g.role==='Mưu sĩ'){ctx.moveTo(14,-46);ctx.lineTo(24,-64);}else{ctx.moveTo(12,-40);ctx.lineTo(30,-58);}
+    ctx.stroke();
   }
   ctx.restore();ctx.save();
   // weapon swoosh sweeping in front while swinging (melee) / casting glow (ranged)
