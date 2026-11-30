@@ -2072,7 +2072,7 @@ function endSingleTurn(){
   const at=aliveTroops('atk'),df=aliveTroops('def');
   if(at!==df)B.winner=at>df?'atk':'def';
   else{const gf=s2=>{const gs=B.genUnits.filter(g=>g.side===s2);const mx=gs.reduce((x,g)=>x+g.maxHp,0);return mx?gs.reduce((x,g)=>x+Math.max(0,g.hp),0)/mx:0;};B.winner=gf('atk')>=gf('def')?'atk':'def';}
-  B.endT=B.t;setTimeout(finishBattle,900);
+  B.endT=B.t;maybeSiege();
 }
 function startTurn(){
   if(!B||B.over||B.phase!=='prep')return;
@@ -2493,13 +2493,14 @@ function battleLoop(ts){
   if(B.phase==='prep')dt=0;
   const edt=((B.duel&&!B.duel.done)||(B.debate&&!B.debate.done)||B.challengePending||B.phase==='prep')?rawDt:dt;
   B.t+=dt;
-  if(B.phase==='fight'&&!B.challengeDone&&B.t>80&&!B.over&&!(B.duel&&!B.duel.done)&&!(B.debate&&!B.debate.done))maybeChallenge();
+  if(B.phase==='fight'&&!B.challengeDone&&B.t>80&&!B.over&&!B.siege&&!(B.duel&&!B.duel.done)&&!(B.debate&&!B.debate.done))maybeChallenge();
   if(B.bg&&B.bg.width===W&&B.bg.height===H)ctx.drawImage(B.bg,0,0);else{ctx.fillStyle='#56743a';ctx.fillRect(0,0,W,H);}
   if(!B.smokes){B.smokes=[];for(let i=0;i<8;i++)B.smokes.push({cx:i%2?W*0.955:W*0.045,ph:i*0.37});}
   for(const sm of B.smokes){const pr=((B.t*0.006+sm.ph)%1);ctx.fillStyle='rgba(228,222,205,'+(0.12*(1-pr)).toFixed(3)+')';ctx.beginPath();ctx.arc(sm.cx+Math.sin(B.t*0.01+sm.ph*9)*5+pr*16,H*0.20-pr*H*0.14,3+pr*13,0,6.29);ctx.fill();}
   if(!B.motes){B.motes=[];for(let i=0;i<26;i++)B.motes.push({x:Math.random()*W,y:Math.random()*H,s:.6+Math.random()*1.5,ph:Math.random()*6.28,sp:.10+Math.random()*.25});}
   ctx.fillStyle='rgba(255,240,190,.10)';for(const m of B.motes){m.x+=m.sp+Math.sin(B.t*0.02+m.ph)*.18;m.y-=0.05+0.05*Math.sin(B.t*0.013+m.ph);if(m.x>W+4){m.x=-4;m.y=Math.random()*H;}if(m.y<-4)m.y=H+4;ctx.beginPath();ctx.arc(m.x,m.y,m.s,0,6.29);ctx.fill();}
   drawFlags(ctx,B.t*16);
+  if(B.siege)drawSiegeWall(ctx,W,H);
   if(B.zones)for(const z of B.zones){ctx.save();ctx.globalAlpha=0.035+0.015*Math.sin(B.t*0.3+z.x);ctx.fillStyle=z.kind==='fire'?'#ff6a1e':'#6fc4ff';ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,6.29);ctx.fill();ctx.globalAlpha=0.30;ctx.strokeStyle=z.kind==='fire'?'#ffb03a':'#bfe6ff';ctx.lineWidth=2;ctx.stroke();ctx.restore();}
   const atkPow=B.atkGens.length?B.atkGens.reduce((a,n)=>a+HMAP[n].vo,0)/B.atkGens.length:45;
   const defPow=(B.defGens.length?B.defGens.reduce((a,n)=>a+HMAP[n].vo,0)/B.defGens.length:45)*wallMult(B.toId)*((S.defPenalty&&S.defPenalty[B.toId])?S.defPenalty[B.toId].mult:1);
@@ -2533,10 +2534,11 @@ function battleLoop(ts){
         if(myF<foF-0.08)setOrder(sd,'cothu');else if(foeGen.hp/foeGen.max<0.4)setOrder(sd,'san');else if(myF>foF+0.10)setOrder(sd,'tongcong');}}
   }
   if(B.aiT>560)B.aiT=0;
+  if(B.siege&&!B.siege.done)updateSiege(dt,W,H);
   // generals fight IN the field: advance with their troops, AoE swings, duel enemy generals
   const morNow={atk:moraleOf('atk'),def:moraleOf('def')};
   for(const g of (B.genUnits||[])){
-    if(g.dead)continue;
+    if(g.dead||(B.siege&&!B.siege.done))continue;
     g.flash=Math.max(0,(g.flash||0)-dt);g.moving=false;
     g.atkAnim=Math.max(0,(g.atkAnim||0)-dt);g.skillCd=Math.max(0,(g.skillCd||0)-dt);g.casting=Math.max(0,(g.casting||0)-dt);
     g.talentCd=Math.max(0,(g.talentCd||0)-dt);g.shieldT=Math.max(0,(g.shieldT||0)-dt);g.dmgBuffT=Math.max(0,(g.dmgBuffT||0)-dt);g.slowT=Math.max(0,(g.slowT||0)-dt);g.silenceT=Math.max(0,(g.silenceT||0)-dt);
@@ -2603,10 +2605,10 @@ function battleLoop(ts){
       const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy)||1;
       const sp=(p.type==='magic'?5.4:7.2)*dt;
       if(d<13){
-        if(foe.name){const dmg=foe.maxHp*0.026*(0.65+p.from.vo/70)*dmgCap(stanceMult(p.side).dealt*B.rpsMult[p.side]*genDmgM(p.from))*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1);
+        if(foe.name){const dmg=foe.maxHp*0.026*(0.65+p.from.vo/70)*dmgCap(stanceMult(p.side).dealt*B.rpsMult[p.side]*genDmgM(p.from))*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1)*(p.bonus||1);
           p.from.dmgDealt=(p.from.dmgDealt||0)+dmg;foe.hp-=dmg;foe.flash=8;B.texts.push({x:foe.x,y:foe.y-76,life:52,txt:'-'+Math.round(dmg*10),color:p.type==='magic'?'#d9b3ff':'#ffe9a8'});
           if(foe.hp<=0)killGeneral(foe);}
-        else{const _pd=foe.per*(1.9+p.from.vo/45)*dmgCap(stanceMult(p.side).dealt*genDmgM(p.from));foe.hp-=_pd;p.from.dmgDealt=(p.from.dmgDealt||0)+_pd;
+        else{const _pd=foe.per*(1.9+p.from.vo/45)*dmgCap(stanceMult(p.side).dealt*genDmgM(p.from))*(p.bonus||1);foe.hp-=_pd;p.from.dmgDealt=(p.from.dmgDealt||0)+_pd;
           if(foe.hp<=0&&!foe.dead){foe.dead=1;B.sp[p.side]=Math.min(100,B.sp[p.side]+0.8);}}
         B.effects.push({x:tx,y:ty,life:9,type:'spark'});if(!playSmp('arrow',0.15,0.95+Math.random()*0.1))sfxThud();
         return false;
@@ -2617,7 +2619,7 @@ function battleLoop(ts){
     });
   }
   // ===== TURN STRUCTURE: a turn ends when every living soldier has crossed to the far edge =====
-  if(B.phase==='fight'&&!B.over){
+  if(B.phase==='fight'&&!B.over&&!B.siege){
     B.turnT+=dt;
     const aliveSoldiers=B.units.filter(u=>!u.dead);
     if((aliveSoldiers.length&&aliveSoldiers.every(u=>u.arrived||u.fleeing))||B.turnT>1200)endSingleTurn();
@@ -2641,6 +2643,7 @@ function battleLoop(ts){
   for(const u of alive){centX[u.side]+=u.x;centY[u.side]+=u.y;centN[u.side]++;}
   centX.atk/=Math.max(1,centN.atk);centX.def/=Math.max(1,centN.def);centY.atk/=Math.max(1,centN.atk);centY.def/=Math.max(1,centN.def);
   for(const u of alive){
+    if(B.siege&&!B.siege.done)continue;
     if(!u.fleeing){const m=u.side==='atk'?morA:morD;if(m<24&&Math.random()<0.010*dt)u.fleeing=true;}
     if(u.fleeing){
       const dir2=u.side==='atk'?-1:1;
@@ -2856,6 +2859,7 @@ function battleLoop(ts){
       ctx.strokeStyle='#ffe9a8';ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke();
       ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(4,-3.6);ctx.lineTo(4,3.6);ctx.closePath();ctx.fill();}
     ctx.restore();}
+  if(B.sprojs)for(const p of B.sprojs){ctx.save();ctx.fillStyle=p.rock?'#8a7360':'#e8dcc0';ctx.beginPath();ctx.arc(p.x,p.y,p.rock?3.4:2.4,0,6.29);ctx.fill();ctx.restore();}
   // floating combat texts
   if(B.banner){B.banner.t-=rawDt;if(B.banner.t<=0)B.banner=null;
     else{const ba=B.banner;ctx.save();ctx.globalAlpha=Math.min(1,ba.t/40);ctx.textAlign='center';
@@ -2883,12 +2887,12 @@ function battleLoop(ts){
   R.querySelector('[data-mor]').style.width=moraleOf('def')+'%';
   const front=alive.length?alive.reduce((a,u)=>a+u.x,0)/alive.length/W:0.5;
   $('tugL').style.width=(100-front*100)+'%';
-  {const tsec=Math.max(0,Math.ceil((1200-B.turnT)/60));if(B._tsec!==tsec){B._tsec=tsec;const te=$('bTimer');if(te)te.textContent='⏱️ '+tsec+'s';}}
-  if(!B.over){
-    if(at<=0||df<=0){B.over=true;B.winner=at>df?'atk':'def';B.endReason='wipe';B.endT=ts;setTimeout(finishBattle,900);}
-    else if(!B.genUnits.some(g=>g.side==='atk'&&!g.dead)){B.over=true;B.winner='def';B.endReason='gens';B.endT=ts;setTimeout(finishBattle,900);}
-    else if(!B.genUnits.some(g=>g.side==='def'&&!g.dead)){B.over=true;B.winner='atk';B.endReason='gens';B.endT=ts;setTimeout(finishBattle,900);}
-    else if(B.t>10800){B.over=true;B.winner=at>=df?'atk':'def';B.endReason='wipe';B.endT=ts;setTimeout(finishBattle,900);}
+  {const tsec=B.siege?Math.max(0,Math.ceil((B.siege.dur-B.siege.t)/60)):Math.max(0,Math.ceil((1200-B.turnT)/60));if(B._tsec!==tsec){B._tsec=tsec;const te=$('bTimer');if(te)te.textContent=(B.siege?'🏰 ':'⏱️ ')+tsec+'s';}}
+  if(!B.over&&!B.siege){
+    if(at<=0||df<=0){B.over=true;B.winner=at>df?'atk':'def';B.endReason='wipe';B.endT=ts;maybeSiege();}
+    else if(!B.genUnits.some(g=>g.side==='atk'&&!g.dead)){B.over=true;B.winner='def';B.endReason='gens';B.endT=ts;maybeSiege();}
+    else if(!B.genUnits.some(g=>g.side==='def'&&!g.dead)){B.over=true;B.winner='atk';B.endReason='gens';B.endT=ts;maybeSiege();}
+    else if(B.t>10800){B.over=true;B.winner=at>=df?'atk':'def';B.endReason='wipe';B.endT=ts;maybeSiege();}
   }
   B.raf=requestAnimationFrame(battleLoop);
 }
@@ -2910,19 +2914,177 @@ $('sndBtn').onclick=()=>{if(!B)return;const order=['nomusic','all','mute'];const
   if(nx!=='all'&&B.drumSrc){try{B.drumSrc.src.stop();B.drumSrc.g.disconnect();}catch(e){}B.drumSrc=null;}
   if(nx==='all'){sfxInit();startDrumLoop();}
   toast(nx==='mute'?'🔇 Tắt hết tiếng':(nx==='all'?'🔊🎵 Bật cả nhạc nền':'🔊 Chỉ tiếng đánh trận, tắt nhạc nền'));};
+function siegeArcherShare(){
+  const gs=B.genUnits.filter(g=>g.side==='def'&&!g.dead);
+  if(!gs.length)return 0.3;
+  let bow=0;for(const g of gs){const tr=effTroop(g.name);if(tr&&tr.name&&tr.name.includes('Cung'))bow++;}
+  return Math.max(0.3,bow/gs.length);
+}
+function siegeCastCheck(g){
+  if(!g||g.dead||g.silenceT>0)return;
+  g.hitCount=(g.hitCount||0)+1;
+  if(g.hitCount>=(g.castEvery||4)){
+    if(B.t-(B.lastCastT==null?-9999:B.lastCastT)<42)return;
+    g.hitCount=0;B.lastCastT=B.t;try{useSkill(g.side,g);}catch(e){}
+  }
+}
+function maybeSiege(){
+  if(!B||B.siege||B.retreat){setTimeout(finishBattle,900);return;}
+  const at=aliveTroops('atk'),df=aliveTroops('def');
+  const fAtk=B.atkMax?at/B.atkMax:1,fDef=B.defMax?df/B.defMax:1;
+  let atkWin;
+  if(fAtk<=0.20||fDef<=0.20)atkWin=(fAtk<=0.20&&fDef<=0.20)?fAtk>=fDef:(fDef<=0.20);
+  else atkWin=B.winner==='atk';
+  const defGensAlive=B.genUnits.some(g=>g.side==='def'&&!g.dead);
+  const alreadyFallen=df<=0&&!defGensAlive;
+  if(atkWin&&at>0&&!alreadyFallen&&(df>0||defGensAlive))startSiege(at,df);
+  else setTimeout(finishBattle,900);
+}
+function startSiege(at,df){
+  if(B.comboCast&&!B.comboCast.fired){B.comboCast.fired=true;B._comboAnim=true;try{useSkill(B.comboCast.g1.side,B.comboCast.g1,1.25);}catch(e){}try{useSkill(B.comboCast.g2.side,B.comboCast.g2,1.25);}catch(e){}B._comboAnim=false;B.comboCast.g1.cineHide=false;B.comboCast.g2.cineHide=false;B.comboCast=null;}
+  const cv=$('cv'),W=cv.width,H=cv.height,wallX=Math.round(W*0.80);
+  const share=siegeArcherShare();
+  let wallTarget=Math.round(df*share),wallSum=0,inside=0;
+  const defUnits=B.units.filter(u=>u.side==='def'&&!u.dead).sort((a,b)=>b.hp-a.hp);
+  const wallUnits=[];
+  for(const u of defUnits){const val=u.per*Math.max(0,u.hp/u.maxHp);if(wallSum<wallTarget){u.onWall=true;wallUnits.push(u);wallSum+=val;}else inside+=val;}
+  const wallSet=new Set(wallUnits);
+  B.units=B.units.filter(u=>u.side!=='def'||u.dead||wallSet.has(u));
+  wallUnits.forEach((u,i)=>{u.x=wallX+22;u.y=Math.max(20,Math.min(H-16,H*(0.14+0.72*((i+0.5)/Math.max(1,wallUnits.length)))));u.arrived=true;u.rally=false;u.fleeing=false;u.cd=Math.random()*20;});
+  const dGens=B.genUnits.filter(g=>g.side==='def'&&!g.dead);
+  dGens.forEach((g,i)=>{g.onWall=true;g.x=wallX+24;g.y=Math.max(50,Math.min(H-40,H*(0.5+(i-(dGens.length-1)/2)*0.11)));g.cd=10+Math.random()*15;g.fleeing=false;});
+  for(const u of B.units){if(u.side!=='atk'||u.dead)continue;u.arrived=false;u.rally=false;u.fleeing=false;u.x=wallX-70-Math.random()*180;u.y=Math.max(24,Math.min(H-18,u.y));u.siegeRange=95+Math.random()*30;u.cd=Math.random()*24;}
+  B.genUnits.filter(g=>g.side==='atk'&&!g.dead).forEach((g,i)=>{g.x=wallX-185-i*30;g.y=Math.max(50,Math.min(H-40,H*(0.5+(i-1)*0.10)));g.fleeing=false;});
+  B.siege={t:0,dur:900,wallX:wallX,insideDef:Math.round(inside),atkStart:at,wallStart:Math.round(wallSum),result:null,done:false};
+  B.over=false;B.sprojs=B.sprojs||[];
+  B.banner={txt:'🏰 CÔNG THÀNH! Quân thủ lên tường bắn xuống — hạ hết người trên tường để chiếm thành!',t:210};
+  playSmp('warcry',0.3,1);playSmp('crowd',0.28,1);
+}
+function drawSiegeWall(ctx,W,H){
+  const wx=B.siege.wallX;
+  ctx.save();
+  ctx.fillStyle='rgba(38,30,22,.5)';
+  for(let i=0;i<5;i++){const ry=H*(0.08+i*0.19);ctx.beginPath();ctx.moveTo(wx+64,ry+16);ctx.lineTo(wx+86,ry-9);ctx.lineTo(wx+108,ry+16);ctx.closePath();ctx.fill();}
+  const gr=ctx.createLinearGradient(wx,0,wx+56,0);gr.addColorStop(0,'#7d7468');gr.addColorStop(0.7,'#5d564d');gr.addColorStop(1,'#494239');
+  ctx.fillStyle=gr;ctx.fillRect(wx,0,56,H);
+  ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=1.4;
+  for(let y=13;y<H;y+=26){ctx.beginPath();ctx.moveTo(wx,y);ctx.lineTo(wx+56,y);ctx.stroke();}
+  for(let y=0;y<H;y+=26){const xo=(y/26)%2?14:34;ctx.beginPath();ctx.moveTo(wx+xo,y);ctx.lineTo(wx+xo,y+26);ctx.stroke();}
+  ctx.fillStyle='rgba(146,124,90,.85)';ctx.fillRect(wx+13,0,20,H);
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(wx+13,0,3,H);ctx.fillRect(wx+30,0,3,H);
+  ctx.fillStyle='#6e665c';for(let y=6;y<H-10;y+=36)ctx.fillRect(wx-7,y,9,20);
+  for(const ty of [H*0.24,H*0.76]){ctx.beginPath();ctx.arc(wx+28,ty,31,0,6.29);ctx.fillStyle='#84796b';ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(wx+28,ty,19,0,6.29);ctx.fillStyle='#6b6156';ctx.fill();}
+  const gy=H*0.5;ctx.fillStyle='#3a2c1c';ctx.fillRect(wx-3,gy-34,16,68);ctx.strokeStyle='#221809';ctx.lineWidth=3;ctx.strokeRect(wx-3,gy-34,16,68);ctx.fillStyle='rgba(220,220,230,.5)';ctx.fillRect(wx-3,gy-3,16,4);
+  const fc=(FACTIONS[B.defFac]||{}).color||'#c0453e';ctx.fillStyle=fc;ctx.fillRect(wx+16,gy-48,30,20);ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText((FACTIONS[B.defFac]||{}).icon||'⚑',wx+31,gy-33);
+  ctx.restore();
+}
+function updateSiege(dt,W,H){
+  const sg=B.siege;if(!sg||sg.done||B.over)return;
+  sg.t+=dt;
+  const wallX=sg.wallX;
+  const atkPow=B.atkGens.length?B.atkGens.reduce((a,n)=>a+HMAP[n].vo,0)/B.atkGens.length:45;
+  const defPow=(B.defGens.length?B.defGens.reduce((a,n)=>a+HMAP[n].vo,0)/B.defGens.length:45)*wallMult(B.toId)*((S.defPenalty&&S.defPenalty[B.toId])?S.defPenalty[B.toId].mult:1);
+  for(const g of B.genUnits){
+    if(g.dead)continue;
+    g.flash=Math.max(0,(g.flash||0)-dt);g.atkAnim=Math.max(0,(g.atkAnim||0)-dt);g.silenceT=Math.max(0,(g.silenceT||0)-dt);g.slowT=Math.max(0,(g.slowT||0)-dt);g.shieldT=Math.max(0,(g.shieldT||0)-dt);g.casting=Math.max(0,(g.casting||0)-dt);g.skillCd=Math.max(0,(g.skillCd||0)-dt);g.moving=false;
+    let foe=null,fd=1e9;
+    for(const u of B.units){if(u.dead||u.side===g.side)continue;const d=Math.hypot(u.x-g.x,u.y-g.y);if(d<fd){fd=d;foe=u;}}
+    for(const og of B.genUnits){if(og.dead||og.side===g.side)continue;const d=Math.hypot(og.x-g.x,og.y-g.y);if(d<fd){fd=d;foe=og;}}
+    if(!foe)continue;
+    const onWall=!!g.onWall,range=onWall?245:(g.projType?g.range:125),bonus=onWall?1.25:1;
+    if(!onWall&&fd>range){const step=Math.min(1.32*dt*(g.slowT>0?0.4:1),fd-range*0.85);g.x+=(foe.x-g.x)/(fd||1)*step;g.y+=(foe.y-g.y)/(fd||1)*step*0.8;g.moving=true;}
+    else if(dt>0&&(g.cd-=dt)<=0){
+      g.cd=27+Math.random()*8;g.atkAnim=16;
+      const dirG=g.side==='atk'?1:-1;
+      if(g.projType){if(g.projType==='bow')playSmp('bow',0.08,1);B.projs.push({x:g.x+dirG*22,y:g.y-40,foe:foe,side:g.side,from:g,type:g.projType,t:0,trail:[],bonus:bonus});}
+      else{
+        let dmg;
+        if(foe.name)dmg=foe.maxHp*0.026*(0.65+g.vo/70)*dmgCap(stanceMult(g.side).dealt*genDmgM(g))*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1)*bonus;
+        else dmg=foe.per*(1.9+g.vo/45)*dmgCap(stanceMult(g.side).dealt*genDmgM(g))*bonus;
+        B.sprojs.push({x:g.x,y:g.y-44,foe:foe,side:g.side,from:g,dmg:dmg,rock:true,t:0});
+      }
+      siegeCastCheck(g);
+    }
+    g.x=Math.max(14,Math.min(W-14,g.x));g.y=Math.max(30,Math.min(H-10,g.y));
+  }
+  for(const u of B.units){
+    if(u.dead)continue;
+    u.atkAnim=Math.max(0,(u.atkAnim||0)-dt);u.cd=(u.cd||0)-dt;u.moving=false;
+    if(u.onWall){
+      if(u.cd>0)continue;
+      let foe=null,fd=1e9;
+      for(const v of B.units){if(v.dead||v.side!=='atk')continue;const d=Math.hypot(v.x-u.x,v.y-u.y);if(d<fd){fd=d;foe=v;}}
+      for(const og of B.genUnits){if(og.dead||og.side!=='atk')continue;const d=Math.hypot(og.x-u.x,og.y-u.y);if(d<fd){fd=d;foe=og;}}
+      if(!foe||fd>235)continue;
+      u.cd=40+Math.random()*22;u.atkAnim=6;
+      let dmg;
+      if(foe.name)dmg=u.per*0.109*u.dmgF*(0.6+defPow/90)*dmgCap(stanceMult('def').dealt*B.rpsMult.def)*1.25*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1);
+      else dmg=foe.per*0.225*(0.6+defPow/90)*u.dmgF*dmgCap(stanceMult('def').dealt*B.rpsMult.def)*1.25;
+      B.sprojs.push({x:u.x-14,y:u.y-16,foe:foe,side:'def',from:u,dmg:dmg,arrow:true,t:0});
+    }else if(u.side==='atk'){
+      let foe=null,fd=1e9;
+      for(const v of B.units){if(v.dead||v.side!=='def')continue;const d=Math.hypot(v.x-u.x,v.y-u.y);if(d<fd){fd=d;foe=v;}}
+      for(const og of B.genUnits){if(og.dead||og.side!=='def')continue;const d=Math.hypot(og.x-u.x,og.y-u.y);if(d<fd){fd=d;foe=og;}}
+      if(!foe)continue;
+      const rng=u.siegeRange||110;
+      if(fd>rng){const step=Math.min((u.cls==='ky'?3.4:2.7)*(u.spdF||1)*dt,fd-rng*0.9);u.x+=(foe.x-u.x)/(fd||1)*step;u.y+=(foe.y-u.y)/(fd||1)*step*0.75;u.moving=true;if(u.x>wallX-26)u.x=wallX-26;}
+      else if(u.cd<=0){
+        u.cd=44+Math.random()*24;u.atkAnim=6;
+        let dmg;
+        if(foe.name)dmg=u.per*0.109*u.dmgF*(0.6+atkPow/90)*dmgCap(stanceMult('atk').dealt*B.rpsMult.atk*(B.order.atk==='san'?1.6:1))*0.8*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1);
+        else dmg=foe.per*0.225*(0.6+atkPow/90)*u.dmgF*dmgCap(stanceMult('atk').dealt*B.rpsMult.atk)*0.8;
+        B.sprojs.push({x:u.x+12,y:u.y-14,foe:foe,side:'atk',from:u,dmg:dmg,rock:true,t:0});
+      }
+    }else{
+      if(u.cd>0)continue;
+      let foe=null,fd=1e9;
+      for(const v of B.units){if(v.dead||v.side!=='atk')continue;const d=Math.hypot(v.x-u.x,v.y-u.y);if(d<fd){fd=d;foe=v;}}
+      if(!foe||fd>210)continue;
+      u.cd=42+Math.random()*22;u.atkAnim=6;
+      let dmg;
+      if(foe.name)dmg=u.per*0.109*u.dmgF*(0.6+defPow/90)*dmgCap(stanceMult('def').dealt*B.rpsMult.def)*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1);
+      else dmg=foe.per*0.225*(0.6+defPow/90)*u.dmgF*dmgCap(stanceMult('def').dealt*B.rpsMult.def);
+      B.sprojs.push({x:u.x-12,y:u.y-16,foe:foe,side:'def',from:u,dmg:dmg,arrow:true,t:0});
+    }
+  }
+  if(B.sprojs&&B.sprojs.length){
+    B.sprojs=B.sprojs.filter(p=>{
+      const foe=p.foe;if(!foe||foe.dead)return false;
+      const tx=foe.x,ty=foe.y-(foe.name?50:6);
+      const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy)||1,sp=8.2*dt;
+      if(d<14){
+        foe.hp-=p.dmg;
+        if(p.from){if(p.from.name)p.from.dmgDealt=(p.from.dmgDealt||0)+p.dmg;else B.solDmg[p.side]+=p.dmg;}
+        if(foe.name){foe.flash=7;if(Math.random()<0.5)B.texts.push({x:foe.x,y:foe.y-76,life:40,txt:'-'+Math.max(1,Math.round(p.dmg)),color:'#ffe9a8'});if(foe.hp<=0)killGeneral(foe);}
+        else if(foe.hp<=0&&!foe.dead){foe.dead=1;foe.vx=(p.side==='atk'?1:-1)*1.6;B.sp[p.side]=Math.min(100,B.sp[p.side]+0.6);if(p.from&&p.from.name)p.from.kills=(p.from.kills||0)+Math.max(1,Math.round(foe.per));}
+        B.effects.push({x:tx,y:ty,life:8,type:'spark'});
+        if(p.rock){if(Math.random()<0.3)playSmp('thud2',0.04,1.1);}else if(Math.random()<0.3)playSmp('arrow',0.04,1);
+        return false;
+      }
+      p.x+=dx/d*sp;p.y+=dy/d*sp;p.t+=dt;
+      return true;
+    });
+  }
+  const wallAlive=B.units.some(u=>u.onWall&&!u.dead)||B.genUnits.some(g=>g.side==='def'&&!g.dead);
+  if(!wallAlive)sg.result='win';
+  else{const atNow=aliveTroops('atk');if(atNow<=0||atNow<=sg.atkStart*0.20||sg.t>=sg.dur)sg.result='fail';}
+  if(sg.result){sg.done=true;B.over=true;B.banner={txt:sg.result==='win'?'🏰 TƯỜNG THÀNH THẤT THỦ!':'🛡️ CÔNG THÀNH THẤT BẠI — quân thủ giữ được thành!',t:170};playSmp(sg.result==='win'?'boom':'thud2',0.3,0.8);setTimeout(finishBattle,900);}
+}
 function finishBattle(){
   if(!B)return; // chống gọi trùng (hết giờ + rút quân cùng khung hình)
   if(B.comboCast&&!B.comboCast.fired){B.comboCast.fired=true;B._comboAnim=true;try{useSkill(B.comboCast.g1.side,B.comboCast.g1,1.25);}catch(e){}try{useSkill(B.comboCast.g2.side,B.comboCast.g2,1.25);}catch(e){}B._comboAnim=false;B.comboCast.g1.cineHide=false;B.comboCast.g2.cineHide=false;}
   cancelAnimationFrame(B.raf);stopDrums();
   $('turnPrep').classList.add('hidden');
-  const at=aliveTroops('atk'),df=aliveTroops('def');
+  const at=aliveTroops('atk');let df=aliveTroops('def');
+  let siegeWin=false;
+  if(B.siege){siegeWin=B.retreat?(B.winner==='atk'):(B.siege.result==='win');df+=B.siege.insideDef||0;}
   const fAtk=B.atkMax?at/B.atkMax:1,fDef=B.defMax?df/B.defMax:1;
   let twentyLoser=null;
-  if(!B.retreat){const a20=fAtk<=0.20,d20=fDef<=0.20;
+  if(!B.retreat&&!B.siege){const a20=fAtk<=0.20,d20=fDef<=0.20;
     if(a20&&d20)twentyLoser=fAtk<fDef?'atk':(fDef<fAtk?'def':null);
     else if(a20)twentyLoser='atk';else if(d20)twentyLoser='def';}
-  const atkWin=twentyLoser?(twentyLoser==='def'):(B.winner==='atk');
-  const cityTaken=twentyLoser==='def'?true:(twentyLoser==='atk'?false:atkWin&&(df<=0||!B.genUnits.some(g=>g.side==='def'&&!g.dead)));
+  const atkWin=B.siege?siegeWin:(twentyLoser?(twentyLoser==='def'):(B.winner==='atk'));
+  const cityTaken=B.siege?siegeWin:(twentyLoser==='def'?true:(twentyLoser==='atk'?false:atkWin&&(df<=0||!B.genUnits.some(g=>g.side==='def'&&!g.dead))));
   let ruleNote='';
   const playerWon=B.playerSide?(cityTaken?B.playerSide==='atk':B.playerSide==='def'):atkWin;
   if(playerWon){playSmp('boom',0.22,0.9);setTimeout(()=>{playSmp('clang',0.2,1.05);playSmp('buffs',0.22,1);},210);}else{playSmp('boom',0.3,0.7);setTimeout(()=>playSmp('fall',0.16,0.8),240);}
@@ -2938,6 +3100,9 @@ function finishBattle(){
   if(cityTaken){
     S.retake=S.retake||{};S.retake[B.defFac]={city:B.toId,turns:2};if(S.retake[B.atkFac]&&S.retake[B.atkFac].city===B.toId)delete S.retake[B.atkFac];
     let surv=Math.max(60,at);
+    if(B.siege&&siegeWin&&(B.siege.insideDef||0)>0){const inD=B.siege.insideDef;const adjD=RMAP[B.toId].nb.filter(id=>S.regions[id].owner===B.defFac).sort((a,b)=>S.regions[b].troops-S.regions[a].troops);
+      if(adjD.length){S.regions[adjD[0]].troops+=inD;ruleNote+='<br>🏰 Quân thủ trong thành ('+inD+') rút về '+RMAP[adjD[0]].name+'.';}
+      else{surv+=inD;ruleNote+='<br>🏰 Quân thủ trong thành ('+inD+') không còn đường rút — bị bắt, quy về phe thắng.';}}
     const defSurvGens=B.defGens.filter(n=>!gone.has(n));
     if(twentyLoser==='def'&&df>0){
       const adjDef=RMAP[B.toId].nb.filter(id=>S.regions[id].owner===B.defFac).sort((a,b)=>S.regions[b].troops-S.regions[a].troops);
@@ -2972,6 +3137,7 @@ function finishBattle(){
     log(FACTIONS[B.defFac].name+' giữ được '+RMAP[B.toId].name+' trước quân '+FACTIONS[B.atkFac].name+'.');
   }
   if(twentyLoser==='atk')ruleNote='<br>⚖️ Quân công chỉ còn '+Math.round(fAtk*100)+'% — tự động thua, toàn quân rút về '+(from?RMAP[B.fromId].name:'thành nhà')+'.';
+  if(B.siege){body+='<br>🏰 '+(siegeWin?'Công thành: quân công phá được tường thành sau '+Math.max(1,Math.ceil(B.siege.t/60))+' giây vây đánh — thành thất thủ!':'Công thành thất bại: quân thủ giữ được tường thành.');log(siegeWin?'🏰 '+FACTIONS[B.atkFac].name+' phá được tường '+RMAP[B.toId].name+' — thành thất thủ!':'🏰 '+FACTIONS[B.atkFac].name+' công thành '+RMAP[B.toId].name+' thất bại — thành vẫn đứng vững.');}
   if(ruleNote)body+=ruleNote;
   if(B.playerSide){title=(B.retreat&&B.retreatSide===B.playerSide)?'🏳️ ĐÃ RÚT QUÂN':(playerWon?'🎉 THẮNG TRẬN!':'💀 THUA TRẬN');}
   {const fmtN=x=>Math.round(x).toLocaleString('vi-VN');
@@ -3246,7 +3412,7 @@ function momentumMult(f){const n=REGIONS.filter(r=>S.regions[r.id].owner===f).le
 const GEN_CAP={N:300,R:550,S:850,SR:1300};
 function genCapSum(names){return (names||[]).reduce((a,n)=>a+(GEN_CAP[(HMAP[n]||{}).tier]||300),0);}
 function instantBattle(atkFac,fromId,toId,offMonth){
-  const from=S.regions[fromId],to=S.regions[toId];S.noRecruit=S.noRecruit||{};S.noRecruit[toId]=1; // thành vừa bị đánh: tháng sau chưa tuyển quân lại được
+  const from=S.regions[fromId],to=S.regions[toId];const defBefore=to.troops;S.noRecruit=S.noRecruit||{};S.noRecruit[toId]=1; // thành vừa bị đánh: tháng sau chưa tuyển quân lại được
   const gens=from.garrison.filter(n=>!(S.blocked&&S.blocked[n])).slice(0,3);
   // GĐ2: quân viễn chinh rút thêm 20% quân từ mỗi thành nhà kề bên (thành phải có >300 quân) —
   // vùng đất liền mạch càng rộng, đòn đánh càng nặng: đây là cơ chế tạo đà thống nhất cho cả bản đồ
@@ -3254,7 +3420,9 @@ function instantBattle(atkFac,fromId,toId,offMonth){
   const ownCommit=Math.min(Math.floor(from.troops*0.9),genCapSum(gens));const atkTroops=ownCommit+support;
   const pa=sidePower(gens,atkTroops,to.garrison,atkFac,to.owner)*momentumMult(atkFac)*(offMonth?TUNING.offMonthAtkPower:1)*(0.75+Math.random()*0.5),pd=sidePower(to.garrison,Math.max(1,to.troops),gens,to.owner,atkFac)*((S.defBonus&&S.defBonus[toId])?S.defBonus[toId].mult:1)*wallMult(toId)*((S.defPenalty&&S.defPenalty[toId])?S.defPenalty[toId].mult:1)*(0.75+Math.random()*0.5);
   from.troops-=ownCommit;
-  if(pa>pd){const surv=Math.max(60,Math.round(atkTroops*(1-pd/pa*0.55)));const oldG=to.garrison.slice(),oldOwner=to.owner;to.owner=atkFac;S.retake=S.retake||{};S.retake[oldOwner]={city:toId,turns:2};if(S.retake[atkFac]&&S.retake[atkFac].city===toId)delete S.retake[atkFac];handleCityPrisoners(toId,atkFac);to.troops=surv;to.garrison=gens.slice();from.garrison=from.garrison.filter(n=>!gens.includes(n));retreatGenerals(oldG.filter(n=>!gens.includes(n)),oldOwner,toId);log(FACTIONS[atkFac].name+' chiếm '+RMAP[toId].name+'.');return 'win';}
+  if(pa>pd){const sgP=Math.max(0.05,Math.min(0.9,0.25+(pa/pd-1)*0.75));
+    if(Math.random()>=sgP){const survA=Math.max(60,Math.round(atkTroops*(1-pd/pa*0.55)));to.troops=Math.max(80,Math.round(defBefore*0.5));from.troops+=Math.floor(survA*0.5);log(FACTIONS[atkFac].name+' thắng trận ngoài thành '+RMAP[toId].name+' nhưng công thành thất bại — thành vẫn đứng vững.');return 'siegefail';}
+    const surv=Math.max(60,Math.round(atkTroops*(1-pd/pa*0.55)));const oldG=to.garrison.slice(),oldOwner=to.owner;to.owner=atkFac;S.retake=S.retake||{};S.retake[oldOwner]={city:toId,turns:2};if(S.retake[atkFac]&&S.retake[atkFac].city===toId)delete S.retake[atkFac];handleCityPrisoners(toId,atkFac);to.troops=surv;to.garrison=gens.slice();from.garrison=from.garrison.filter(n=>!gens.includes(n));retreatGenerals(oldG.filter(n=>!gens.includes(n)),oldOwner,toId);log(FACTIONS[atkFac].name+' chiếm '+RMAP[toId].name+'.');return 'win';}
   to.troops=Math.max(80,Math.round(to.troops*(1-pa/pd*0.75)));from.troops+=Math.floor(atkTroops*0.5);log(FACTIONS[atkFac].name+' đánh '+RMAP[toId].name+' thất bại, tàn quân rút về.');return 'lose';
 }
 function aiTransferGenerals(f){
