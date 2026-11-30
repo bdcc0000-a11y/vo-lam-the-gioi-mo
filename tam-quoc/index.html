@@ -1693,7 +1693,7 @@ function openBattle(cfg){
     if(g){B.selGen=g;renderGenChips();}};
   B.raf=requestAnimationFrame(battleLoop);
 }
-function resizeCanvas(){const cv=$('cv');const r=$('cvWrap').getBoundingClientRect();const Z=(r.width>r.height&&r.height<=560)?1.55:(r.width<=r.height?2:1);cv.width=Math.max(320,Math.round(r.width*Z));cv.height=Math.max(240,Math.round(r.height*Z));cv.style.width=r.width+'px';cv.style.height=r.height+'px';}
+function resizeCanvas(){const cv=$('cv');const r=$('cvWrap').getBoundingClientRect();const Z=(r.width>r.height&&r.height<=560)?1.55:(r.width<=r.height?3:1);cv.width=Math.max(320,Math.round(r.width*Z));cv.height=Math.max(240,Math.round(r.height*Z));cv.style.width=r.width+'px';cv.style.height=r.height+'px';}
 window.addEventListener('resize',()=>{if(B){resizeCanvas();try{buildBattlefield();}catch(e){}}});
 function spawnUnits(){
   const cv=$('cv'),W=cv.width,H=cv.height;B.units=[];
