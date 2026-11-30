@@ -1667,7 +1667,7 @@ function showPrep(cfg){
   PREP={cfg,form:cfg.playerSide==='atk'?'truongxa':'huyenvu',swapSel:null,formSel:null,swapArm:null,genForms:{}};
   (cfg.playerSide==='atk'?cfg.atkGens:cfg.defGens).forEach(n=>{PREP.genForms[n]=cfg.genForms[n];});
   if(cfg.playerSide==='atk')cfg.atkForm=PREP.form;else cfg.defForm=PREP.form;
-  if(cfg.playerSide==='atk'&&cfg._noDeduct){PREP.availTroops=cfg.atkTroops;PREP.atkAmt=Math.max(Math.min(200,cfg.atkTroops),Math.floor(cfg.atkTroops*0.85));cfg.atkTroops=PREP.atkAmt;}
+  if(cfg.playerSide==='atk'&&cfg._noDeduct){PREP.cityTroops=cfg.atkTroops;PREP.capTroops=genCapSum(cfg.atkGens);PREP.availTroops=Math.min(cfg.atkTroops,PREP.capTroops);PREP.atkAmt=Math.max(Math.min(200,PREP.availTroops),Math.floor(PREP.availTroops*0.85));cfg.atkTroops=PREP.atkAmt;}
   const foeForm=cfg.playerSide==='atk'?cfg.defForm:cfg.atkForm;
   const rpsLine=()=>{const myF=cfg.playerSide==='atk'?cfg.atkForm:cfg.defForm,foF=cfg.playerSide==='atk'?cfg.defForm:cfg.atkForm;const e=formEdge(myF,foF);
     return ' · Khắc đội hình (Khối>Tách>Nêm>Khối): ta <b>'+RPS_NAME[RPS[myF]]+'</b> vs địch <b>'+RPS_NAME[RPS[foF]]+'</b> → '+(e>0?'<b style="color:#8fe38f">ta KHẮC địch (+12% công)</b>':e<0?'<b style="color:#ff9a8a">ta BỊ KHẮC (địch +12% công)</b>':'<b>hòa</b>');};
@@ -1692,10 +1692,10 @@ function renderPrepTroops(){
   if(cfg.playerSide!=='atk'||!cfg._noDeduct){box.innerHTML='';return;}
   const avail=PREP.availTroops||cfg.atkTroops,min=Math.min(200,avail);
   const amt=PREP.atkAmt||cfg.atkTroops;
-  box.innerHTML='<div style="margin:8px 0;background:#241a0c;border:1px solid #5a4a2a;border-radius:10px;padding:8px 10px"><div style="font-size:13.5px">🪖 Quân mang theo: <b id="ptAmt">'+amt+'</b> / '+avail+' ('+Math.round(amt/avail*100)+'%) · ở lại giữ thành: <b id="ptStay">'+(avail-amt)+'</b></div>'
+  box.innerHTML='<div style="margin:8px 0;background:#241a0c;border:1px solid #5a4a2a;border-radius:10px;padding:8px 10px"><div style="font-size:13.5px">🪖 Quân mang theo: <b id="ptAmt">'+amt+'</b> / '+avail+' ('+Math.round(amt/avail*100)+'%) · ở lại giữ thành: <b id="ptStay">'+((PREP.cityTroops||avail)-amt)+'</b></div>'
   +(cfg.offMonth?'<div style="font-size:12.5px;color:#ffb27a;margin-top:5px">📅 Trái tháng: −20% sức mạnh · tốn thêm <b id="ptFood">'+Math.floor(amt*TUNING.offMonthFoodCost)+'</b> 🍚 lương hành quân</div>':'')+'<input id="ptRange" type="range" min="'+min+'" max="'+avail+'" step="10" value="'+amt+'" style="width:100%;margin:7px 0">'
-  +'<div style="display:flex;gap:5px">'+[25,50,75,100].map(p=>'<button data-ptp="'+p+'" style="flex:1;padding:5px 0">'+p+'%</button>').join('')+'</div></div>';
-  const sync=v=>{PREP.atkAmt=Math.max(min,Math.min(avail,v));cfg.atkTroops=PREP.atkAmt;const a=$('ptAmt'),st=$('ptStay');if(a)a.textContent=PREP.atkAmt;if(st)st.textContent=avail-PREP.atkAmt;const pf=$('ptFood');if(pf)pf.textContent=Math.floor(PREP.atkAmt*TUNING.offMonthFoodCost);$('prepVs').innerHTML=prepRowsHTML(cfg);wirePrepSwap();};
+  +(PREP.capTroops&&PREP.cityTroops>PREP.capTroops?'<div style="font-size:12.5px;color:#ffd94a;margin-top:5px">⚖️ Sức chỉ huy của 3 tướng: tối đa <b>'+PREP.capTroops+'</b> quân — quân thừa ở lại giữ thành (tướng cấp cao dẫn được nhiều quân hơn)</div>':'')+'<div style="display:flex;gap:5px">'+[25,50,75,100].map(p=>'<button data-ptp="'+p+'" style="flex:1;padding:5px 0">'+p+'%</button>').join('')+'</div></div>';
+  const sync=v=>{PREP.atkAmt=Math.max(min,Math.min(avail,v));cfg.atkTroops=PREP.atkAmt;const a=$('ptAmt'),st=$('ptStay');if(a)a.textContent=PREP.atkAmt;if(st)st.textContent=(PREP.cityTroops||avail)-PREP.atkAmt;const pf=$('ptFood');if(pf)pf.textContent=Math.floor(PREP.atkAmt*TUNING.offMonthFoodCost);$('prepVs').innerHTML=prepRowsHTML(cfg);wirePrepSwap();};
   const rg=$('ptRange');rg.oninput=()=>sync(+rg.value);
   box.querySelectorAll('[data-ptp]').forEach(b=>b.onclick=()=>{sync(Math.floor(avail*(+b.dataset.ptp)/100));rg.value=PREP.atkAmt;});
 }
@@ -3243,13 +3243,15 @@ function checkEnd(){
 }
 /* ================= AI TURN ================= */
 function momentumMult(f){const n=REGIONS.filter(r=>S.regions[r.id].owner===f).length;return 1+Math.max(0,n-TUNING.momentumBaseCities)*TUNING.momentumPerCity;}
+const GEN_CAP={N:300,R:550,S:850,SR:1300};
+function genCapSum(names){return (names||[]).reduce((a,n)=>a+(GEN_CAP[(HMAP[n]||{}).tier]||300),0);}
 function instantBattle(atkFac,fromId,toId,offMonth){
   const from=S.regions[fromId],to=S.regions[toId];S.noRecruit=S.noRecruit||{};S.noRecruit[toId]=1; // thành vừa bị đánh: tháng sau chưa tuyển quân lại được
   const gens=from.garrison.filter(n=>!(S.blocked&&S.blocked[n])).slice(0,3);
   // GĐ2: quân viễn chinh rút thêm 20% quân từ mỗi thành nhà kề bên (thành phải có >300 quân) —
   // vùng đất liền mạch càng rộng, đòn đánh càng nặng: đây là cơ chế tạo đà thống nhất cho cả bản đồ
   let support=0;for(const n of RMAP[fromId].nb){const ns=S.regions[n];if(ns&&ns.owner===atkFac&&ns.troops>300){const take=Math.floor(ns.troops*0.2);ns.troops-=take;support+=take;}}
-  const ownCommit=Math.floor(from.troops*0.9);const atkTroops=ownCommit+support;
+  const ownCommit=Math.min(Math.floor(from.troops*0.9),genCapSum(gens));const atkTroops=ownCommit+support;
   const pa=sidePower(gens,atkTroops,to.garrison,atkFac,to.owner)*momentumMult(atkFac)*(offMonth?TUNING.offMonthAtkPower:1)*(0.75+Math.random()*0.5),pd=sidePower(to.garrison,Math.max(1,to.troops),gens,to.owner,atkFac)*((S.defBonus&&S.defBonus[toId])?S.defBonus[toId].mult:1)*wallMult(toId)*((S.defPenalty&&S.defPenalty[toId])?S.defPenalty[toId].mult:1)*(0.75+Math.random()*0.5);
   from.troops-=ownCommit;
   if(pa>pd){const surv=Math.max(60,Math.round(atkTroops*(1-pd/pa*0.55)));const oldG=to.garrison.slice(),oldOwner=to.owner;to.owner=atkFac;S.retake=S.retake||{};S.retake[oldOwner]={city:toId,turns:2};if(S.retake[atkFac]&&S.retake[atkFac].city===toId)delete S.retake[atkFac];handleCityPrisoners(toId,atkFac);to.troops=surv;to.garrison=gens.slice();from.garrison=from.garrison.filter(n=>!gens.includes(n));retreatGenerals(oldG.filter(n=>!gens.includes(n)),oldOwner,toId);log(FACTIONS[atkFac].name+' chiếm '+RMAP[toId].name+'.');return 'win';}
@@ -3302,15 +3304,15 @@ function aiFaction(f){
     const targets=r.nb.map(id=>RMAP[id]).filter(o=>S.regions[o.id].owner!==f&&!truceActive(f,S.regions[o.id].owner)&&!(S.focus&&S.focus[f]&&S.focus[f].avoid===S.regions[o.id].owner)).sort((a,b)=>S.regions[a.id].troops-S.regions[b.id].troops);
     if(!targets.length)continue;const rt=S.retake&&S.retake[f];const t=(focusId&&r.nb.includes(focusId)&&S.regions[focusId].owner!==f)?RMAP[focusId]:(rt&&targets.find(x=>x.id===rt.city))||targets[0];
     let sup=0;for(const n of r.nb){const ns=S.regions[n];if(ns&&ns.owner===f&&ns.troops>300)sup+=Math.floor(ns.troops*0.2);}
-    const myP=sidePower(S.regions[r.id].garrison,S.regions[r.id].troops*0.9+sup,S.regions[t.id].garrison,f,S.regions[t.id].owner)*momentumMult(f);
+    const myP=sidePower(S.regions[r.id].garrison,Math.min(S.regions[r.id].troops*0.9,genCapSum(S.regions[r.id].garrison.filter(n=>!(S.blocked&&S.blocked[n])).slice(0,3)))+sup,S.regions[t.id].garrison,f,S.regions[t.id].owner)*momentumMult(f);
     const foP=sidePower(S.regions[t.id].garrison,Math.max(1,S.regions[t.id].troops),S.regions[r.id].garrison,S.regions[t.id].owner,f);
     if(myP*(warM?1:TUNING.offMonthAtkPower)>foP*(warM?TUNING.aiWarAtkRatio:TUNING.aiOffMonthAtkRatio)*((rt&&t.id===rt.city)?0.9:1)*(S.difficulty==='bavuong'?0.95:1)){
       if(!warM){const _fc=Math.floor(Math.floor(S.regions[r.id].troops*0.9)*TUNING.offMonthFoodCost);S.food[f]=Math.max(0,(S.food[f]||0)-_fc);}
       if(S.regions[t.id].owner===S.player){
         // player defends visually
         let sup2=0;for(const n of r.nb){const ns=S.regions[n];if(ns&&ns.owner===f&&ns.troops>300){const take=Math.floor(ns.troops*0.2);ns.troops-=take;sup2+=take;}}
-        const atkTroops=Math.floor(S.regions[r.id].troops*0.9)+sup2;S.regions[r.id].troops-=Math.floor(S.regions[r.id].troops*0.9);
-        showPrep({atkFac:f,defFac:S.player,atkGens:S.regions[r.id].garrison.filter(n=>!(S.blocked&&S.blocked[n])).slice(0,3),defGens:S.regions[t.id].garrison.slice(0,3),atkTroops,defTroops:S.regions[t.id].troops,fromId:r.id,toId:t.id,playerSide:'def',offMonth:!warM});
+        const _ag=S.regions[r.id].garrison.filter(n=>!(S.blocked&&S.blocked[n])).slice(0,3);const atkHome=Math.min(Math.floor(S.regions[r.id].troops*0.9),genCapSum(_ag));const atkTroops=atkHome+sup2;S.regions[r.id].troops-=atkHome;
+        showPrep({atkFac:f,defFac:S.player,atkGens:_ag,defGens:S.regions[t.id].garrison.slice(0,3),atkTroops,defTroops:S.regions[t.id].troops,fromId:r.id,toId:t.id,playerSide:'def',offMonth:!warM});
         toast('⚠️ Quân '+FACTIONS[f].name+' tấn công '+t.name+'!');
         return 'visual';
       }
@@ -3497,6 +3499,7 @@ function showHeroDetail(name){questProg('viewhero',1);
     +'⚔️ Võ lực '+bar(h.vo,'#e05c4a')+'<br>🧠 Trí lực '+bar(h.tri,'#5aa7e0')+'<br>🎖️ Chỉ huy '+bar(h.chi,'#e8c766')+'<br>❤️ Sinh lực gốc: '+h.hp+'</div></div></div>'
     +'<div class="info" style="margin-top:10px;line-height:1.65">⚡ <b>Chủ động — '+h.skill+'</b> · <i>'+skillTags(h.skill).join(' · ')+'</i><br>'+skillDesc(h.skill)+'<br>'
     +'🛡️ <b>Bị động — '+h.passive.name+'</b>: '+h.passive.desc+'<br>'
+    +'🪖 <b>Sức chỉ huy:</b> dẫn tối đa '+(GEN_CAP[h.tier]||300)+' quân khi xuất chinh<br>'
     +'✦ <b>Talent ('+TALENT_DOM[h.talentDom]+') — '+(td?td.icon+' ':'')+'<span data-talent="'+h.talent+'" style="text-decoration:underline dotted;cursor:pointer">'+h.talent+'</span></b>: '+(td?td.desc:'')+' · hồi chiêu '+(td?td.cd:0)+' tháng · tỷ lệ thành công '+(td?Math.round((td.rate||0.8)*100):0)+'%<br>'
     +(lordFacOf(name)?('👑 <b>Chủ thế lực '+FACTIONS[lordFacOf(name)].name+'</b> — không thể bị chiêu mộ; nếu bị bắt hay tử trận, ngôi ưu tiên truyền cho người cùng họ; tướng mạnh khác họ bị lép vế có thể làm phản bỏ đi hoặc chiếm thành tự xưng vương.<br>'):'')
     +((typeof S!=='undefined'&&S&&S.genHp&&S.genHp[name]!=null&&S.genHp[name]<0.999)?('🩹 <b>Đang dưỡng thương — máu còn '+Math.round(S.genHp[name]*100)+'%</b>, tháng này hồi +'+[10,15,20][Math.min((S.genHpT&&S.genHpT[name])||0,2)]+'% (nhịp hồi: tháng đầu 10%, tháng tiếp 15%, từ tháng thứ ba 20%).<br>'):'')
