@@ -2175,7 +2175,7 @@ function runDuel(rawDt){
   }
 }
 const pk=a=>a[Math.floor(Math.random()*a.length)];
-const DEBATE_LINES=['Luận điệu hồ đồ!','Đạo lý không ở miệng ngươi!','Nghe đây mà học hỏi!','Lời lẽ thật thiếu căn cứ!','Học vấn nông cạn thay!','Một câu phá tan vạn lời!','Ngươi hiểu gì về đại thế thiên hạ?','Lý cùn rồi còn cố cãi!','Tâm phục khẩu phục chưa?','Chữ nghĩa thánh hiền đâu hết rồi?','Ngươi đọc sách mà đầu toàn cỏ rác!','Miệng ngươi nói ra toàn mùi sách mốc!','Ta chưa nói xong, ngươi đã toát mồ hôi rồi kìa!','Học vấn của ngươi để quên ở nhà rồi à?','Ngươi biện luận hay đang đọc thực đơn đấy?','Trí tuệ thế này mà cũng đòi ra trận!','Nghe ngươi nói, ta buồn ngủ thay cho quân sĩ.','Ngươi cãi như gà mắc tóc, càng gỡ càng rối!','Sách ngươi đọc bị mối ăn mất phần quan trọng rồi.','Mưu của ngươi, ta đoán trúng từ hôm qua!','Nói thêm câu nữa là tự ngươi tự thua đấy.','Khẩu khí thì lớn, lý lẽ bé như hạt cát.','Ta đấu khẩu với ngươi như dạy trẻ đọc chữ.','Lời ngươi vừa nói, gió thổi còn phải quay đầu!','Đầu óc ngươi trống như kho lương phe ngươi!','Ngươi thua từ lúc mở miệng rồi!','Ta chưa tung chiêu, ngươi đã rối thế này.','Về học lại đi, mười năm nữa quay lại cũng chưa muộn!','Nói nữa đi, ta ghi lại làm truyện cười cho quân nghe.','Lý lẽ của ngươi mỏng như áo giáp giấy!','Ngươi hùng biện thế này, về làng tranh chức trưởng thôn thì hợp!','Câu sau của ngươi mà hay hơn câu trước, ta thua luôn.','Biết bố mày là ai không hả nhóc?','Tao chán chết mịa mày bây giờ đấy!','Nhóc con, lại đây với bố mày!','Mày tuổi gì mà đòi cãi với tao?','Về nhà bú sữa mẹ đi con ơi!','Mở miệng ra là tao muốn ói rồi!','Giọng mày như vịt đực kêu ao!','Mày sủa nữa đi, chó nhà ai lạc đây?','Mày là cái thá gì mà lên mặt?','Cút về chuồng học lại đi con!','Nói chuyện với mày phí cả thanh xuân tao!','Mặt mày dày hơn tường thành nhà tao!','Tao thở nhẹ thôi mày cũng bay!','Hơi thở của mày làm cá chết cả sông!','Não mày để quên ở nhà rồi à nhóc?','Mày cãi nữa tao gọi mẹ mày tới đấy!','Thua tao từ trong trứng nước rồi con!','Cái miệng mày rộng như cổng thành!','Mày nói câu nào là thối câu đó!','Tao nhịn mày lâu lắm rồi đấy nhá!','Tôm tép như mày đòi đấu với rồng à?','Lại gần đây, bố bảo cái này hay nè!','Run chưa? Run thì xách dép về đi!','Nói to lên coi, ruồi kêu tao còn nghe rõ hơn!','Nhìn mày là tao biết phe mày sắp toang!'];
+const DEBATE_LINES=['Luận điệu hồ đồ!','Đạo lý không ở miệng ngươi!','Nghe đây mà học hỏi!','Lời lẽ thật thiếu căn cứ!','Học vấn nông cạn thay!','Một câu phá tan vạn lời!','Ngươi hiểu gì về đại thế thiên hạ?','Lý cùn rồi còn cố cãi!','Tâm phục khẩu phục chưa?','Chữ nghĩa thánh hiền đâu hết rồi?','Ngươi đọc sách mà đầu toàn cỏ rác!','Miệng ngươi nói ra toàn mùi sách mốc!','Ta chưa nói xong, ngươi đã toát mồ hôi rồi kìa!','Học vấn của ngươi để quên ở nhà rồi à?','Ngươi biện luận hay đang đọc thực đơn đấy?','Trí tuệ thế này mà cũng đòi ra trận!','Nghe ngươi nói, ta buồn ngủ thay cho quân sĩ.','Ngươi cãi như gà mắc tóc, càng gỡ càng rối!','Sách ngươi đọc bị mối ăn mất phần quan trọng rồi.','Mưu của ngươi, ta đoán trúng từ hôm qua!','Nói thêm câu nữa là tự ngươi tự thua đấy.','Khẩu khí thì lớn, lý lẽ bé như hạt cát.','Ta đấu khẩu với ngươi như dạy trẻ đọc chữ.','Lời ngươi vừa nói, gió thổi còn phải quay đầu!','Đầu óc ngươi trống như kho lương phe ngươi!','Ngươi thua từ lúc mở miệng rồi!','Ta chưa tung chiêu, ngươi đã rối thế này.','Về học lại đi, mười năm nữa quay lại cũng chưa muộn!','Nói nữa đi, ta ghi lại làm truyện cười cho quân nghe.','Lý lẽ của ngươi mỏng như áo giáp giấy!','Ngươi hùng biện thế này, về làng tranh chức trưởng thôn thì hợp!','Câu sau của ngươi mà hay hơn câu trước, ta thua luôn.','Biết bố mày là ai không hả nhóc?','Tao chán chết mịa mày bây giờ đấy!','Nhóc con, lại đây với bố mày!','Mày tuổi gì mà đòi cãi với tao?','Về nhà bú sữa mẹ đi con ơi!','Mở miệng ra là tao muốn ói rồi!','Giọng mày như vịt đực kêu ao!','Mày sủa nữa đi, chó nhà ai lạc đây?','Mày là cái thá gì mà lên mặt?','Cút về chuồng học lại đi con!','Nói chuyện với mày phí cả thanh xuân tao!','Mặt mày dày hơn tường thành nhà tao!','Tao thở nhẹ thôi mày cũng bay!','Hơi thở của mày làm cá chết cả sông!','Não mày để quên ở nhà rồi à nhóc?','Mày cãi nữa tao gọi mẹ mày tới đấy!','Thua tao từ trong trứng nước rồi con!','Cái miệng mày rộng như cổng thành!','Mày nói câu nào là thối câu đó!','Tao nhịn mày lâu lắm rồi đấy nhá!','Tôm tép như mày đòi đấu với rồng à?','Lại gần đây, bố bảo cái này hay nè!','Run chưa? Run thì xách dép về đi!','Nói to lên coi, ruồi kêu tao còn nghe rõ hơn!','Nhìn mày là tao biết phe mày sắp toang!','Mày nhìn lại cái bản mặt mày đi rồi hẵng nói!','Tao nói chuyện với mày mà như nói với đầu gối!','Mày cãi hay quá, về mở lớp dạy cãi thuê đi!','Đứng yên đó, để tao cười cho xong đã!','Mày mở miệng là chim bay hết về tổ!','Trí tuệ của mày tỉ lệ nghịch với cái miệng!','Mày nói nữa là trời mưa đấy, sợ quá!','Nhà mày có gương không? Soi lại đi con!','Tao thua ai chứ không thua cái miệng mày!','Mày hùng biện kiểu này, gà nghe còn gáy theo!','Cái nết mày nó lạ lắm à nghen!','Mày đừng nói nữa, tao đau bụng vì cười!','Lời mày nói bay xa như diều đứt dây!','Mày tự tin thế này chắc mẹ mày tự hào lắm!','Đầu mày rỗng mà sao miệng mày đầy thế?','Mày cãi cùn như dao cùn cắt thịt!','Thôi mày về đi, tao bận cười rồi!','Mày nói câu nào là tao muốn ghi sổ câu đó!','Khí thế thì như rồng, lý lẽ như giun đất!','Mày đứng đó làm bia cho tao chửi cũng được việc đấy!'];
 const DEBATE_DODGE=['Hừ, câu đó cũ rồi!','Ta nghe từ năm ngoái!','Lời ấy chạm được ta sao?','Nói thế mà cũng nói!','Trật lất! Thử câu khác đi.','Câu này trẻ con xóm ta cũng biết.'];
 const DEBATE_BLOCK=['Đỡ được! Ngươi còn non.','Câu này ta thuộc lòng rồi.','Hừ, cũng thường thôi.','Muốn hạ ta, phải sắc miệng hơn nữa!','Chặn đứng! Tới lượt ta phản pháo.'];
 const DEBATE_CRIT=['Câu này ngươi đỡ nổi không?!','Đòn này trúng tim đen rồi nhé!','Nghe cho rõ đây, câu này đau đấy!','Một câu chết người đây!','Câu này về nhà nghĩ ba ngày chưa ra!'];
@@ -2189,20 +2189,20 @@ const DUEL_HURT=['Đau... khá lắm!','Ngươi cũng có nghề đấy!','Hừ,
 const DUEL_WIN=['Về luyện thêm trăm năm nữa!','Kết thúc nhanh gọn!','Đó là cái giá của ngông cuồng.','Ta đã nương tay rồi đấy.','Kiếm pháp của ngươi, về dạy trẻ con thì hợp.'];
 function startDebate(a,d){B.hadDebate=true;
   const mx=(a.x+d.x)/2,my=(a.y+d.y)/2,ang=Math.atan2(d.y-a.y,d.x-a.x);
-  a.x=mx-Math.cos(ang)*40;a.y=my-Math.sin(ang)*40;d.x=mx+Math.cos(ang)*40;d.y=my+Math.sin(ang)*40;
+  a.x=mx-Math.cos(ang)*85;a.y=my-Math.sin(ang)*85;d.x=mx+Math.cos(ang)*85;d.y=my+Math.sin(ang)*85;
   const ta=HMAP[a.name].tri,tb=HMAP[d.name].tri;
   B.debate={t:0,hit:0,a,d,done:false,first:ta>=tb?a:d,second:ta>=tb?d:a,ax:a.x,ay:a.y,dx:d.x,dy:d.y,mx,my};B.debate.mode='debate';showDuelHud(a,d,'debate');
   B.banner={txt:'🗣️ ĐẤU KHẨU: '+a.name+' — '+d.name,t:150};
   say(a,pk(DEBATE_LINES),true);
   say(d,pk(DEBATE_BLOCK),true);
-  for(const u of B.units){if(u.dead)continue;const dx=u.x-mx,dy=u.y-my,dd=Math.hypot(dx,dy);if(dd<95&&dd>1){u.x=mx+dx/dd*95;u.y=my+dy/dd*95;}}
+  for(const u of B.units){if(u.dead)continue;const dx=u.x-mx,dy=u.y-my,dd=Math.hypot(dx,dy);if(dd<118&&dd>1){u.x=mx+dx/dd*118;u.y=my+dy/dd*118;}}
   playSmp('pop',0.3,1);
 }
 function runDebate(rawDt){
   const D=B.debate;if(!D)return;if(D.slowT>0){D.slowT-=rawDt;rawDt*=0.35;}D.t+=rawDt;
   for(const g of [D.a,D.d]){g.atkAnim=Math.max(0,(g.atkAnim||0)-rawDt);g.flash=Math.max(0,(g.flash||0)-rawDt);}
   choreoFrame(D,rawDt);updDuelHud(D.a,D.d);
-  const hitTimes=[46,100,154,208,262,316,370,424,478,532];
+  const hitTimes=DEBATE_HIT_TIMES;
   if(D.hit<hitTimes.length&&D.t>=hitTimes[D.hit]){
     const atk=D.hit%2===0?D.first:D.second,def=atk===D.a?D.d:D.a;D.hit++;
     const ta=HMAP[atk.name].tri,td=HMAP[def.name].tri;
@@ -2221,7 +2221,7 @@ function runDebate(rawDt){
       else if(tag!=='crit'&&Math.random()<0.6)say(def,pk(DEBATE_HURT));}
     playSmp('pop',0.24,0.9+Math.random()*0.25);
   }
-  if(!D.done&&D.t>=596){D.done=true;
+  if(!D.done&&D.t>=866){D.done=true;
     const wa=D.a.hp/D.a.maxHp>=D.d.hp/D.d.maxHp?D.a:D.d,lo=wa===D.a?D.d:D.a;
     hideDuelHudSoon();
     B.sp[wa.side]=Math.min(100,B.sp[wa.side]+30);
@@ -2241,9 +2241,10 @@ function updDuelHud(a,d){try{const A=$('dhHpA'),Bv=$('dhHpB');if(!A||!Bv)return;
 function hideDuelHud(){const h=$('duelHud');if(h)h.style.display='none';}
 function hideDuelHudSoon(){setTimeout(()=>{if(!(typeof B!=='undefined'&&B&&((B.duel&&!B.duel.done)||(B.debate&&!B.debate.done))))hideDuelHud();},1100);}
 const DUEL_HIT_TIMES=[46,100,154,208,262,316,370,424,478,532];
+const DEBATE_HIT_TIMES=[46,130,214,298,382,466,550,634,718,802];
 function choreoFrame(D,rawDt){
   if(B.wordFx&&B.wordFx.length){for(const w of B.wordFx)w.t+=rawDt;B.wordFx=B.wordFx.filter(w=>w.t<w.dur);}
-  const a=D.a,d=D.d;if(!a||!d||a.dead||d.dead)return;const ht=DUEL_HIT_TIMES;
+  const a=D.a,d=D.d;if(!a||!d||a.dead||d.dead)return;const ht=D.mode==='debate'?DEBATE_HIT_TIMES:DUEL_HIT_TIMES;
   if(!D.lunge&&D.hit<ht.length&&D.t>=ht[D.hit]-16){const atk=D.hit%2===0?D.first:D.second;D.lunge={g:atk,hitIdx:D.hit,phase:'in',t:0,fx:atk.x,fy:atk.y};if(D.mode==='debate'){const _df=atk===a?d:a;if(!B.wordFx)B.wordFx=[];B.wordFx.push({x0:atk.x+(_df.x>=atk.x?15:-15),y0:atk.y-54,x1:_df.x,y1:_df.y-56,t:0,dur:17,emo:pk(['🦐','🐟','⚡','🌪️','🦀','🐠','🌀','🍤','💨','🦑'])});}if(D.hit===9)D.slowT=Math.max(D.slowT||0,52);else if(D.mode==='duel'&&D.hit===2)D.slowT=Math.max(D.slowT||0,26);}
   if(D.lunge){const L=D.lunge,def=L.g===a?d:a;
     const dhx=L.g===a?D.dx:D.ax,dhy=L.g===a?D.dy:D.ay,dirx=dhx>=L.fx?1:-1;
@@ -2283,7 +2284,7 @@ function maybeChallenge(){
   const da=bestGenBy('atk',h=>h.role==='Võ tướng'?h.vo:-1),dd=bestGenBy('def',h=>h.role==='Võ tướng'?h.vo:-1);
   if(da&&dd){const mx=Math.max(HMAP[da.name].vo,HMAP[dd.name].vo);if(mx>=72&&Math.random()<0.30+(mx-72)*0.005)evs.push({type:'duel',a:da,d:dd});}
   const ba=bestGenBy('atk',h=>h.role!=='Võ tướng'?h.tri:-1),bd=bestGenBy('def',h=>h.role!=='Võ tướng'?h.tri:-1);
-  if(ba&&bd){const mx=Math.max(HMAP[ba.name].tri,HMAP[bd.name].tri);if(mx>=75&&Math.random()<0.28+(mx-75)*0.005)evs.push({type:'debate',a:ba,d:bd});}
+  if(ba&&bd){const mx=Math.max(HMAP[ba.name].tri,HMAP[bd.name].tri);if(mx>=75&&Math.random()<0.48+(mx-75)*0.005)evs.push({type:'debate',a:ba,d:bd});}
   if(!evs.length)return;
   const ev=evs[Math.floor(Math.random()*evs.length)];
   const stat=g=>ev.type==='duel'?HMAP[g.name].vo:HMAP[g.name].tri;
@@ -3008,7 +3009,7 @@ function startSiege(at,df){
   const dGens=B.genUnits.filter(g=>g.side==='def'&&!g.dead);
   dGens.forEach((g,i)=>{g.onWall=true;g.x=wallX+24;g.y=Math.max(50,Math.min(H-40,H*(0.5+(i-(dGens.length-1)/2)*0.11)));g.cd=10+Math.random()*15;g.fleeing=false;});
   for(const u of B.units){if(u.side!=='atk'||u.dead)continue;u.arrived=false;u.rally=false;u.fleeing=false;u.x=-26+Math.random()*115;u.y=26+Math.random()*(H-52);u.siegeRange=95+Math.random()*30;u.cd=Math.random()*24;}
-  B.genUnits.filter(g=>g.side==='atk'&&!g.dead).forEach((g,i)=>{g.x=80+i*38;g.y=Math.max(50,Math.min(H-40,H*(0.5+(i-1)*0.10)));g.fleeing=false;});
+  B.genUnits.filter(g=>g.side==='atk'&&!g.dead).forEach((g,i)=>{g.x=Math.round(wallX/2)+i*38;g.y=Math.max(50,Math.min(H-40,H*(0.5+(i-1)*0.10)));g.fleeing=false;});
   const _wst=S.regions[B.toId];const _wMax=wallMaxOf(B.toId);const _wHp=_wst&&_wst.whp!=null?_wst.whp:_wMax;
   B.siege={t:0,dur:900,wallX:wallX,insideDef:Math.round(inside),atkStart:at,wallStart:Math.round(wallSum),result:null,done:false,wallHp:_wHp,wallMax:_wMax,broken:_wHp<=0};
   B.over=false;B.sprojs=B.sprojs||[];
