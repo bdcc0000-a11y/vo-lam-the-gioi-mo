@@ -35,7 +35,7 @@ button{font-family:inherit;cursor:pointer}
 #decorSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #mapClouds i{position:absolute;left:-42%;width:38%;height:19%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(8,12,5,.20),rgba(8,12,5,0) 70%);pointer-events:none;touch-action:none;will-change:transform;animation:cloudDrift 120s linear infinite}
 @keyframes cloudDrift{from{transform:translateX(0)}to{transform:translateX(330%)}}
-.node.cap .dot{box-shadow:0 0 0 2px #ffd94a,0 0 14px rgba(255,217,74,.8)}
+.node.cap.own .dot{box-shadow:0 0 0 2px #ffd94a,0 0 14px rgba(255,217,74,.8)}
 .node.cap .nm{color:#ffe9a0}
 #startBanner{height:200px;border-radius:12px;border:2px solid #6a5636;background:linear-gradient(rgba(10,8,4,0),rgba(10,8,4,.34)),url('assets/bg/start-epic.jpg') center 58%/cover no-repeat;margin-bottom:6px;box-shadow:inset 0 0 0 1px rgba(232,199,102,.35),inset 0 -34px 44px rgba(0,0,0,.42),0 8px 26px rgba(0,0,0,.45)}
 #mapWrap svg.links{position:absolute;inset:0;width:100%;height:100%}
@@ -1378,9 +1378,9 @@ function refreshNodes(){
     const f=FACTIONS[st.owner];
     const warT=S.warFrom?(RMAP[S.warFrom].nb.includes(r.id)&&st.owner!==S.player):false;
     const warO=S.warTarget?(st.owner===S.player&&r.nb.includes(S.warTarget)):false;
-    b.className='node'+(CAPITALS[st.owner]===r.id?' cap':'')+(S.sel===r.id?' sel':'')+((S.sel&&RMAP[S.sel]&&S.regions[S.sel].owner===S.player&&r.nb.includes(S.sel)&&st.owner!==S.player)?' enemyR':'')+(warT?' warT':'')+(warO?' warO':'')+(S.warFrom===r.id?' warFrom':'');
+    b.className='node'+(st.owner===S.player?' own':'')+(CAPITALS[st.owner]===r.id?' cap':'')+(S.sel===r.id?' sel':'')+((S.sel&&RMAP[S.sel]&&S.regions[S.sel].owner===S.player&&r.nb.includes(S.sel)&&st.owner!==S.player)?' enemyR':'')+(warT?' warT':'')+(warO?' warO':'')+(S.warFrom===r.id?' warFrom':'');
     $('mapWrap').classList.toggle('warMode',!!(S.warFrom||S.warTarget));
-    b.innerHTML='<div class="dot" style="background:'+f.color+';box-shadow:'+(CAPITALS[st.owner]===r.id?'0 0 0 2px #ffd94a,0 0 16px 5px rgba(255,217,74,.55),':'')+'0 0 14px 2px '+f.color+'66,0 2px 8px rgba(0,0,0,.6)">'+f.icon+'</div><div class="nm">'+r.name+'</div><div class="tr">🪖 '+st.troops+'</div>';
+    b.innerHTML='<div class="dot" style="background:'+f.color+';box-shadow:'+(st.owner===S.player?((CAPITALS[st.owner]===r.id?'0 0 0 2px #ffd94a,0 0 16px 5px rgba(255,217,74,.55),':'')+'0 0 14px 2px '+f.color+'66,'):'')+'0 2px 8px rgba(0,0,0,.6)">'+f.icon+'</div><div class="nm">'+r.name+'</div><div class="tr">🪖 '+st.troops+'</div>';
   });
   renderTop();
 }
