@@ -456,7 +456,7 @@ const TUNING={
   aiOffMonthAtkRatio:1.35, // [1.20,1.50] AI chỉ xuất binh trái tháng khi mạnh hơn địch ít nhất mức này (đúng tháng: 1.12)
   // Giai đoạn 2.1 — trần mềm sát thương tướng
   dmgSoftCap:1.6,          // [1.40,1.80] tổng hệ số nhân dmg vượt mức này chỉ tính 50% hiệu lực
-  ghCapPct:0.12,           // [0.08,0.16] đòn săn tướng mỗi lần tung chiêu lấy tối đa chừng này × HP tối đa của tướng địch
+  ghCapPct:0.12,tierHpSR:1.5,tierHpS:1.25,skillTierSR:1.2,           // [0.08,0.16] đòn săn tướng mỗi lần tung chiêu lấy tối đa chừng này × HP tối đa của tướng địch
   duelLoseDmgCut:0.8,cityUpkeep:30 /* GĐ2: phí quản trị mỗi thành/tháng — bồn chứa vàng theo quy mô đế quốc (sink theo faucet) */,      // [0.70,0.90] thua đơn đấu: sát thương tay × hệ số này cả trận (code hiện tại đang cứng 0.7)
   // Giai đoạn 4.1 — hộp "Tháng sau đáng chờ"
   nextMonthScoreMin:3,     // [2,5] ngưỡng điểm khẩn × tác động × liên quan để một mục được hiện
@@ -1867,7 +1867,7 @@ function drawFlags(ctx,t){
 }
 /* ================= SKILLS (Spectral Force style: SP tiers, formation-depth targeting, cut-in) ================= */
 const SKILL_FX={'Võ tướng':'assets/fx/fx-thunder.png','Mưu sĩ':'assets/fx/fx-fire.png','Quân chủ':'assets/fx/fx-sun.png'};
-function castEveryFor(h){const skk=SKILL_DB[h.skill]||{mult:1,kind:'front'};let ce=h.tier==='SR'?5:h.tier==='S'?4:h.tier==='R'?4:3;if((skk.mult||1)>=1.7)ce=Math.min(5,ce+1);if(skk.kind==='buff')ce=Math.max(3,ce-1);return ce;}
+function castEveryFor(h){const skk=SKILL_DB[h.skill]||{mult:1,kind:'front'};let ce=h.tier==='SR'?4:h.tier==='S'?4:h.tier==='R'?4:3;if((skk.mult||1)>=1.7)ce=Math.min(5,ce+1);if(skk.kind==='buff')ce=Math.max(3,ce-1);return ce;}
 function spTier(side){const sp=B.sp[side];return sp>=100?3:sp>=67?2:sp>=34?1:0;}
 function playerGens(){return (B.genUnits||[]).filter(g=>g.side===B.playerSide&&!g.dead);}
 function renderGenChips(){
@@ -1928,7 +1928,7 @@ function useSkill(side,gen,multX){
   const _tier=HMAP[gen.name]?HMAP[gen.name].tier:'N';B.shake=Math.max(B.shake,_tier==='SR'?TUNING.shakeSR:_tier==='S'?TUNING.shakeS:TUNING.shakeNorm);const _hs=_tier==='SR'?TUNING.hitStopSR:_tier==='S'?TUNING.hitStopS:0;if(_hs)B.freeze=Math.max(B.freeze||0,_hs/16.7);B.slowmo=_tier==='SR'?48:_tier==='S'?22:0;sfxSkillSfx(sk.fx);
   const fxSrc=FXSRC[sk.fx];if(!B.fx)B.fx={};if(!B.fx[fxSrc])loadFx(fxSrc);
   const pattern=FX_PATTERN[sk.fx]||'Võ tướng';
-  const _hh=HMAP[gen.name]||{};const _cst=gen.role==='Mưu sĩ'?(_hh.tri||50):gen.role==='Quân chủ'?Math.max(_hh.chi||0,((gen.vo||0)+(_hh.tri||0))/2):(gen.vo||50);const dmgM=dmgCap(((gen.passive&&gen.passive.skillDmg)||1)*1.3*(0.5+(_cst||50)/100));let zoneC=null;let hitTargets=[];
+  const _hh=HMAP[gen.name]||{};const _cst=gen.role==='Mưu sĩ'?(_hh.tri||50):gen.role==='Quân chủ'?Math.max(_hh.chi||0,((gen.vo||0)+(_hh.tri||0))/2):(gen.vo||50);const dmgM=dmgCap(((gen.passive&&gen.passive.skillDmg)||1)*1.3*(0.5+(_cst||50)/100)*(_tier==='SR'?TUNING.skillTierSR:1));let zoneC=null;let hitTargets=[];
   const centroid=pool=>pool.length?{x:pool.reduce((a,u)=>a+u.x,0)/pool.length,y:pool.reduce((a,u)=>a+u.y,0)/pool.length}:{x:cv.width/2,y:cv.height/2};
   if(sk.drain)B.moraleBonus[foe]=Math.max(-30,B.moraleBonus[foe]-sk.drain*tier);
   if(sk.sp)B.moraleBonus[side]=Math.min(24,B.moraleBonus[side]+Math.round(sk.sp/3));
@@ -2004,8 +2004,8 @@ function spawnGenerals(){
     const pool=side==='atk'?B.genAtk.max:B.genDef.max;
     names.forEach((n,i)=>{
       const share=1/Math.max(1,names.length);
-      const hp=Math.round(pool*share);
       const h=HMAP[n],tr=troopOf(n);
+      const hp=Math.round(pool*share*(h.tier==='SR'?TUNING.tierHpSR:h.tier==='S'?TUNING.tierHpS:1));
       const isBow=tr&&tr.name.includes('Cung');
       const range=h.role==='Mưu sĩ'?168:(isBow?150:(tr&&tr.cls==='giao'?52:38));
       B.genUnits.push({side,name:n,img:h.img,vo:h.vo,role:h.role,lead:i===0,dead:false,fleeing:false,dmgDealt:0,skillUsed:false,castEvery:castEveryFor(h),hitCount:0,silenceT:0,
