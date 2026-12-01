@@ -2030,7 +2030,7 @@ function useSkill(side,gen,multX){
     if(F.dd){B.defDown[foe]=F.dd;B.defDownT[foe]=480;}
     if(F.heal){B.genUnits.filter(g=>g.side===side&&!g.dead).forEach(g=>{g.hp=Math.min(g.maxHp,g.hp+g.maxHp*F.heal*tier);});syncGenHp();}
     if(F.gh){const eg=B.genUnits.filter(g=>g.side===foe&&!g.dead);if(eg.length){eg.sort((a,b)=>Math.hypot(a.x-gen.x,a.y-gen.y)-Math.hypot(b.x-gen.x,b.y-gen.y));const t0=eg[0];
-      B.pending.push({at:B.t+20,fn:()=>{if(t0.dead)return;const _gh=Math.min(t0.maxHp*F.gh*tier,t0.maxHp*TUNING.ghCapPct);t0.hp-=_gh;gen.dmgDealt=(gen.dmgDealt||0)+_gh;t0.flash=10;B.texts.push({x:t0.x,y:t0.y-72,life:52,txt:'-'+Math.round(_gh/t0.maxHp*100)+'% HP tướng!',color:'#ff9a9a'});if(t0.hp<=0){gen.skillKillGen=(gen.skillKillGen||0)+1;killGeneral(t0);}}});}}
+      B.pending.push({at:B.t+20,fn:()=>{if(t0.dead)return;const _gh=Math.min(t0.maxHp*F.gh*tier,t0.maxHp*TUNING.ghCapPct)*genTakenM(t0);t0.hp-=_gh;gen.dmgDealt=(gen.dmgDealt||0)+_gh;t0.flash=10;B.texts.push({x:t0.x,y:t0.y-72,life:52,txt:'-'+Math.round(_gh/t0.maxHp*100)+'% HP tướng!',color:'#ff9a9a'});if(t0.hp<=0){gen.skillKillGen=(gen.skillKillGen||0)+1;killGeneral(t0);}}});}}
     if((F.stun||F.slow)&&hitTargets.length){const stF=F.stun?Math.round(F.stun*60*(0.6+0.4*tier)):0;const slF=F.slow?Math.round(F.slow*60):0;
       B.pending.push({at:B.t+18,fn:()=>{for(const u of hitTargets){if(u.dead)continue;if(stF){u.cd=Math.max(u.cd,stF);u.slowT=Math.max(u.slowT,stF);}else if(slF)u.slowT=Math.max(u.slowT,slF);}}});}
   }
@@ -2522,6 +2522,7 @@ function battleLoop(ts){
   let _sm=1;if(B.slowmo>0){_sm=TUNING.slowScale;B.slowmo-=rawDt;if(B.slowmo<=0)B.recover=TUNING.slowRecoverMs/16.7;}
   else if(B.recover>0){B.recover-=rawDt;_sm=TUNING.slowScale+(1-TUNING.slowScale)*(1-Math.max(0,B.recover)/(TUNING.slowRecoverMs/16.7));}
   let dt=rawDt*B.speed*_sm;
+  B.fracNow={atk:B.atkMax?aliveTroops('atk')/B.atkMax:1,def:B.defMax?aliveTroops('def')/B.defMax:1};
   if(B.freeze>0){B.freeze-=rawDt;dt=0;}
   if(B.deployT>0){B.deployT-=rawDt;if(B.deployT<=0){B.banner={txt:'⚔️ XUNG PHONG!',t:110};playSmp('thud2',0.4,0.7);playSmp('gallop',0.10,1);}dt=0;
     const _dstep=3.4*rawDt;for(const u of B.units){if(u.dead)continue;const dx=u.hx-u.x,dy=u.hy-u.y,dd=Math.hypot(dx,dy);if(dd>_dstep){u.x+=dx/dd*_dstep;u.y+=dy/dd*_dstep;}else{u.x=u.hx;u.y=u.hy;}}}
@@ -2589,7 +2590,7 @@ function battleLoop(ts){
     let gtgt=null,gtd=1e9;
     for(const og of B.genUnits){if(og.side===g.side||og.dead||og.fleeing)continue;const d=Math.hypot(og.x-g.x,og.y-g.y);if(d<gtd){gtd=d;gtgt=og;}}
     // only the two commanders hunt each other across the field; other generals duel only at close range
-    const foe = (gtgt&&gtd<(B.order[g.side]==='san'?150:130))?gtgt:tgt;
+    const foe = (gtgt&&gtd<((B.order[g.side]==='san'?150:130)+(g.projType?0:170)))?gtgt:tgt;
     if(foe){
       const fd=Math.hypot(foe.x-g.x,foe.y-g.y)||1;
       const reach=foe.name?Math.max(g.range,46):g.range;
@@ -2604,7 +2605,7 @@ function battleLoop(ts){
           if(g.projType==='bow')playSmp('bow',0.09,0.95+Math.random()*0.1);
           B.projs.push({x:g.x+dirG*22,y:g.y-40,foe,side:g.side,from:g,type:g.projType,t:0,trail:[]});
         }else if(foe.name){ // struck an enemy general
-          const dmg=foe.maxHp*(foe.lead?0.012:0.016)*(0.65+g.vo/70)*dmgCap(stanceMult(g.side).dealt*B.rpsMult[g.side]*genDmgM(g))*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1);
+          const dmg=foe.maxHp*(foe.lead?0.012:0.016)*(0.65+g.vo/70)*dmgCap(stanceMult(g.side).dealt*B.rpsMult[g.side]*genDmgM(g))*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1)*genTakenM(foe);
           g.dmgDealt=(g.dmgDealt||0)+dmg;foe.hp-=dmg;foe.flash=8;B.freeze=Math.max(B.freeze||0,2);sfxHit('kiem',(foe.x/W)*1.3-0.65);
           if(foe.hp<=0)killGeneral(foe);
         }else{ // AoE swing through nearby soldiers
@@ -2644,7 +2645,7 @@ function battleLoop(ts){
       const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy)||1;
       const sp=(p.type==='magic'?5.4:7.2)*dt;
       if(d<13){
-        if(foe.name){let dmg=foe.maxHp*0.026*(0.65+p.from.vo/70)*dmgCap(stanceMult(p.side).dealt*B.rpsMult[p.side]*genDmgM(p.from))*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1)*(p.bonus||1);dmg=siegeWallMod(foe,dmg);
+        if(foe.name){let dmg=foe.maxHp*0.026*(0.65+p.from.vo/70)*dmgCap(stanceMult(p.side).dealt*B.rpsMult[p.side]*genDmgM(p.from))*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1)*(p.bonus||1);dmg=siegeWallMod(foe,dmg)*genTakenM(foe);
           p.from.dmgDealt=(p.from.dmgDealt||0)+dmg;foe.hp-=dmg;foe.flash=8;B.texts.push({x:foe.x,y:foe.y-76,life:52,txt:'-'+Math.round(dmg*10),color:p.type==='magic'?'#d9b3ff':'#ffe9a8'});
           if(foe.hp<=0)killGeneral(foe);}
         else{let _pd=foe.per*(1.9+p.from.vo/45)*dmgCap(stanceMult(p.side).dealt*genDmgM(p.from))*(p.bonus||1);_pd=siegeWallMod(foe,_pd);foe.hp-=_pd;p.from.dmgDealt=(p.from.dmgDealt||0)+_pd;
@@ -2672,7 +2673,7 @@ function battleLoop(ts){
       for(const u of B.units){if(u.dead||u.side!==foeZ)continue;const dx=u.x-z.x,dy=u.y-z.y;if(dx*dx+dy*dy<z.r*z.r){
         if(z.kind==='fire'){u.hp-=u.maxHp*0.0007*dt;if(Math.random()<0.05)B.effects.push({x:u.x,y:u.y-6,life:14,type:'boom'});if(u.hp<=0&&!u.dead){u.dead=1;u.vx=(Math.random()*2-1)*1.5;B.sp[z.side]=Math.min(100,B.sp[z.side]+0.5);}}
         else u.inFrost=6;}}
-      for(const g of B.genUnits){if(g.dead||g.side!==foeZ)continue;if(z.kind==='fire'&&Math.hypot(g.x-z.x,g.y-z.y)<z.r){g.hp-=g.maxHp*0.00035*dt;if(g.hp<=0)killGeneral(g);}}
+      for(const g of B.genUnits){if(g.dead||g.side!==foeZ)continue;if(z.kind==='fire'&&Math.hypot(g.x-z.x,g.y-z.y)<z.r){g.hp-=g.maxHp*0.00035*genTakenM(g)*dt;if(g.hp<=0)killGeneral(g);}}
       if(Math.random()<0.3){const a2=Math.random()*6.28,rr2=Math.random()*z.r*0.8;B.effects.push({x:z.x+Math.cos(a2)*rr2,y:z.y+Math.sin(a2)*rr2*0.7,life:z.kind==='fire'?13:10,type:z.kind==='fire'?'boom':'spark'});}
     }}
   const morA=moraleOf('atk'),morD=moraleOf('def');
@@ -2729,7 +2730,7 @@ function battleLoop(ts){
         if(egu&&genDist<52){
           u.cd=30+Math.random()*14;u.atkAnim=6;
           const myPow=u.side==='atk'?atkPow:defPow;
-          const _sgd=u.per*0.109*u.dmgF*(0.6+myPow/90)*dmgCap(stanceMult(u.side).dealt*B.rpsMult[u.side]*(B.order[u.side]==='san'?1.6:1))*((egu.passive&&egu.passive.def)||1)*(egu.shieldT>0?0:1);egu.hp-=_sgd;B.solDmg[u.side]+=_sgd;
+          const _sgd=u.per*0.109*u.dmgF*(0.6+myPow/90)*dmgCap(stanceMult(u.side).dealt*B.rpsMult[u.side]*(B.order[u.side]==='san'?1.6:1))*((egu.passive&&egu.passive.def)||1)*(egu.shieldT>0?0:1);const _sg2=_sgd*genTakenM(egu);egu.hp-=_sg2;B.solDmg[u.side]+=_sg2;
           egu.flash=6;
           if(egu.hp<=0)killGeneral(egu);
         }else if(best&&bestDist<(u.cls==='giao'?30:24)){
@@ -2771,6 +2772,7 @@ function battleLoop(ts){
       const acc=Math.min(1,0.13*dt);
       u.vx+=((mdx/md)*run*go-u.vx)*acc;u.vy+=((mdy/md)*run*0.8*go-u.vy)*acc;
       u.x+=u.vx;u.y+=u.vy;u.moving=Math.abs(u.vx)>0.22||Math.abs(u.vy)>0.22;
+      if(B.zones&&B.zones.length&&!contact){for(const z of B.zones){if(z.kind!=='fire'||z.side===u.side)continue;const zdx=u.x-z.x,zdy=u.y-z.y,zd2=zdx*zdx+zdy*zdy;if(zd2<z.r*z.r&&zd2>1){const zd=Math.sqrt(zd2);u.x+=zdx/zd*1.6*dt;u.y+=zdy/zd*1.6*dt;}}}
       if(u.moving&&Math.random()<0.05+Math.min(0.14,Math.abs(u.vx||0)*0.04)&&B.effects.length<70)B.effects.push({x:u.x-u.passDir*6,y:u.y+5,life:12,type:'dust'});
       if((u.passDir>0&&u.x>=W-16)||(u.passDir<0&&u.x<=16)){
         u.arrived=true;u.rally=false;u.arrT=B.t;B.break[u.side]++;B.moraleBonus[u.side]=Math.min(24,B.moraleBonus[u.side]+0.4);
@@ -2977,6 +2979,7 @@ function siegeWallMod(foe,dmg){
     return dmg-ab;}
   return dmg*1.25;
 }
+function genTakenM(g){if(!B||!B.fracNow)return 1;const f=B.fracNow[g.side];return (f!=null&&f<0.25)?1.5:1;}
 function siegeCastCheck(g){
   if(!g||g.dead||g.silenceT>0)return;
   g.hitCount=(g.hitCount||0)+1;
@@ -3197,7 +3200,7 @@ function updateSiege(dt,W,H){
         let dmg;
         if(foe.name)dmg=foe.maxHp*0.026*(0.65+g.vo/70)*dmgCap(stanceMult(g.side).dealt*genDmgM(g))*((foe.passive&&foe.passive.def)||1)*(foe.shieldT>0?0:1)*bonus;
         else dmg=foe.per*(1.9+g.vo/45)*dmgCap(stanceMult(g.side).dealt*genDmgM(g))*bonus;
-        dmg=siegeWallMod(foe,dmg);foe.hp-=dmg;g.dmgDealt=(g.dmgDealt||0)+dmg;foe.flash=8;
+        dmg=siegeWallMod(foe,dmg)*genTakenM(foe);foe.hp-=dmg;g.dmgDealt=(g.dmgDealt||0)+dmg;foe.flash=8;
         B.effects.push({x:foe.x,y:foe.y-(foe.name?44:8),life:8,type:'spark'});
         if(Math.random()<0.4)playSmp('sw6',0.07,0.9+Math.random()*0.2);
         if(foe.name){if(Math.random()<0.6)B.texts.push({x:foe.x,y:foe.y-76,life:40,txt:'-'+Math.max(1,Math.round(dmg*10)),color:'#ffe9a8'});if(foe.hp<=0)killGeneral(foe);}
@@ -3233,7 +3236,7 @@ function updateSiege(dt,W,H){
       for(const og of B.genUnits){if(og.dead||og.side!=='def')continue;const d=Math.hypot(og.x-u.x,og.y-u.y);if(d<fd){fd=d;foe=og;}}
       if(!foe)continue;
       const rng=u.siegeRange||110;
-      if(fd>rng){const step=Math.min((u.cls==='ky'?3.4:2.7)*(u.spdF||1)*(fd>320?2.3:1)*dt,fd-rng*0.9);u.x+=(foe.x-u.x)/(fd||1)*step;u.y+=(foe.y-u.y)/(fd||1)*step*0.75;u.moving=true;if(u.x>wallX-26)u.x=wallX-26;}
+      if(fd>rng){const step=Math.min((u.cls==='ky'?3.4:2.7)*(u.spdF||1)*(fd>320?2.3:1)*dt,fd-rng*0.9);u.x+=(foe.x-u.x)/(fd||1)*step;u.y+=(foe.y-u.y)/(fd||1)*step*0.75;u.moving=true;if(u.x>wallX-26)u.x=wallX-26;if(B.zones)for(const z of B.zones){if(z.kind!=='fire'||z.side===u.side)continue;const zdx=u.x-z.x,zdy=u.y-z.y,zd2=zdx*zdx+zdy*zdy;if(zd2<z.r*z.r&&zd2>1){const zd=Math.sqrt(zd2);u.x+=zdx/zd*1.6*dt;u.y+=zdy/zd*1.6*dt;}}}
       else if(u.cd<=0){
         u.cd=44+Math.random()*24;u.atkAnim=6;
         let dmg;
@@ -3261,7 +3264,7 @@ function updateSiege(dt,W,H){
       if(p.d0==null)p.d0=Math.max(30,d);
       p.ux=dx/d;p.uy=dy/d;p.lift=Math.sin(Math.PI*Math.max(0,Math.min(1,1-d/p.d0)))*(p.rock?27:9);
       if(d<14){
-        p.dmg=siegeWallMod(foe,p.dmg);
+        p.dmg=siegeWallMod(foe,p.dmg);if(foe.name)p.dmg*=genTakenM(foe);
         foe.hp-=p.dmg;
         if(p.from){if(p.from.name)p.from.dmgDealt=(p.from.dmgDealt||0)+p.dmg;else B.solDmg[p.side]+=p.dmg;}
         if(foe.name){foe.flash=7;if(Math.random()<0.5)B.texts.push({x:foe.x,y:foe.y-76,life:40,txt:'-'+Math.max(1,Math.round(p.dmg*10)),color:'#ffe9a8'});if(foe.hp<=0)killGeneral(foe);}
