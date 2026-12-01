@@ -858,12 +858,12 @@ function applyTalent(name,target){
     case 'Tu Sửa Thủy Lợi': {S.regions[home].agri=Math.min(100,(S.regions[home].agri||50)+8);let cnt=0;RMAP[home].nb.forEach(id=>{if(S.regions[id].owner===owner){S.regions[id].agri=Math.min(100,(S.regions[id].agri||50)+4);cnt++;}});return done('Tu sửa thủy lợi — '+RMAP[home].name+' Nông nghiệp +8, '+cnt+' thành kề +4.');}
     case 'Chiêu Mộ Công Tượng': if(!S.freeBuild)S.freeBuild={};S.freeBuild[home]=true; return done('Chiêu mộ công tượng — lần xây/nâng công trình tiếp theo ở '+RMAP[home].name+' được miễn phí.');
     case 'Giả Mệnh Lệnh': {const tg=S.regions[target];const cut=Math.floor(tg.troops*0.15);tg.troops=Math.max(80,tg.troops-cut);let blocked='';if(tg.garrison.length){const weak=tg.garrison.slice().sort((a,b)=>(Math.max(HMAP[a].vo,HMAP[a].tri))-(Math.max(HMAP[b].vo,HMAP[b].tri)))[0];S.blocked[weak]=1;blocked=', '+weak+' bị phong tỏa 1 tháng';}return done('Giả mệnh lệnh — '+RMAP[target].name+' rối loạn, mất '+cut+' quân'+blocked+'.');}
-    case 'Truyền Đơn Chiêu Hàng': {const tg=S.regions[target];const cut=Math.floor(tg.troops*0.12);tg.troops=Math.max(80,tg.troops-cut);let extra='';const cand=tg.garrison.find(n=>HMAP[n].tier==='N');if(cand&&Math.random()<0.35){tg.garrison=tg.garrison.filter(n=>n!==cand);placeGeneralHome(cand,owner);extra=' '+cand+' cảm động bỏ về phe ta!';}return done('Truyền đơn chiêu hàng — '+RMAP[target].name+' đào ngũ '+cut+' quân.'+extra);}
+    case 'Truyền Đơn Chiêu Hàng': {const tg=S.regions[target];const cut=Math.floor(tg.troops*0.12);tg.troops=Math.max(80,tg.troops-cut);let extra='';const cand=tg.garrison.find(n=>HMAP[n].tier==='N'&&!isLord(n));if(cand&&Math.random()<0.35){tg.garrison=tg.garrison.filter(n=>n!==cand);placeGeneralHome(cand,owner);extra=' '+cand+' cảm động bỏ về phe ta!';}return done('Truyền đơn chiêu hàng — '+RMAP[target].name+' đào ngũ '+cut+' quân.'+extra);}
     case 'Cống Nạp Xưng Thần': S.gold[owner]-=200;S.truce[truceKey(owner,target)]=3;S.tribute={from:target,to:owner,amt:50,turns:3}; return done('Cống nạp — tốn 200 vàng, đình chiến với '+FACTIONS[target].name+' 3 tháng; họ phải cống 50 vàng/tháng trong 3 tháng.');
     case 'Đổi Chác Quân Nhu': if(S.food[owner]>=200){S.food[owner]-=200;S.gold[owner]+=170;return done('Đổi chác quân nhu — bán 200 lương cho '+FACTIONS[target].name+', thu 170 vàng.');} S.gold[owner]-=150;S.food[owner]+=220; return done('Đổi chác quân nhu — mua 220 lương từ '+FACTIONS[target].name+' với 150 vàng.');
     case 'Hỏa Công Doanh Trại': {const tg=S.regions[target];tg.troops=Math.max(60,tg.troops-200);let extra='';const bk=Object.keys(tg.bld||{}).filter(k=>tg.bld[k]>0);if(bk.length){const k=bk[Math.floor(Math.random()*bk.length)];tg.bld[k]--;if(!tg.bld[k])delete tg.bld[k];extra=' Phá hỏng 1 cấp '+BUILDINGS[k].name+'.';}return done('Hỏa công doanh trại — '+RMAP[target].name+' cháy trại, −200 quân.'+extra);}
     case 'Nghi Binh': if(!S.defPenalty)S.defPenalty={};S.defPenalty[target]={mult:0.7,turns:1}; return done('Nghi binh — quân thủ '+RMAP[target].name+' lơi lỏng, phòng thủ thành đó −30% trong tháng này.');
-    case 'Thuyết Khách': {const pn=Object.keys(S.prisoners||{}).find(n=>S.prisoners[n].holder===owner);const rate=Math.min(90,prisonerRate(pn,S.prisoners[pn])+20);if(Math.random()*100<rate){delete S.prisoners[pn];placeGeneralHome(pn,owner);return done('Thuyết khách — '+pn+' cảm phục, quy hàng về phe ta (tỷ lệ '+rate+'%)!');}return done('Thuyết khách — '+pn+' vẫn chưa chịu quy hàng (tỷ lệ '+rate+'%).');}
+    case 'Thuyết Khách': {const pn=Object.keys(S.prisoners||{}).find(n=>S.prisoners[n].holder===owner&&!isLord(n));if(!pn)return done('Thuyết khách — không có tù binh nào có thể thuyết phục (quân chủ thì không chiêu hàng được).');const rate=Math.min(90,prisonerRate(pn,S.prisoners[pn])+20);if(Math.random()*100<rate){delete S.prisoners[pn];placeGeneralHome(pn,owner);return done('Thuyết khách — '+pn+' cảm phục, quy hàng về phe ta (tỷ lệ '+rate+'%)!');}return done('Thuyết khách — '+pn+' vẫn chưa chịu quy hàng (tỷ lệ '+rate+'%).');}
     case 'Chiêu An': {const tg=S.regions[target];const cand=tg.garrison.filter(n=>HMAP[n].tier==='N'||HMAP[n].tier==='R');if(!cand.length){if(owner===P)toast('Thành đó không có tướng hạng N/R để chiêu an');return false;}const g0=cand[Math.floor(Math.random()*cand.length)];tg.garrison=tg.garrison.filter(n=>n!==g0);S.regions[home].garrison.push(g0);return done('Chiêu an — '+g0+' quy hàng, về đóng ở '+RMAP[home].name+'!');}
     case 'Mở Đường Vận Lương': S.food[owner]=(S.food[owner]||0)+180;S.regions[home].troops+=60; return done('Mở đường vận lương — quốc khố +180 lương, '+RMAP[home].name+' +60 quân.');
     case 'Đúc Binh Khí': if(!S.cmd)S.cmd={};S.cmd[home]=(S.cmd[home]||0)+30;S.regions[home].troops+=160; return done('Đúc binh khí — '+RMAP[home].name+' +160 quân, +30 điểm Chỉ Huy.');
@@ -909,7 +909,7 @@ function rollFreeVisits(){
   if(monthType()!=='noi'||!S.freePool||!S.freePool.length)return;
   S.freeVisits={};
   const taken=new Set();
-  for(const r of REGIONS){if(Math.random()>=0.4)continue;const pool=S.freePool.filter(n=>!taken.has(n));if(!pool.length)break;const nm=pool[Math.floor(Math.random()*pool.length)];taken.add(nm);(S.freeVisits[r.id]=S.freeVisits[r.id]||[]).push(nm);}
+  for(const r of REGIONS){if(Math.random()>=0.4)continue;const pool=S.freePool.filter(n=>!taken.has(n)&&!isLord(n));if(!pool.length)break;const nm=pool[Math.floor(Math.random()*pool.length)];taken.add(nm);(S.freeVisits[r.id]=S.freeVisits[r.id]||[]).push(nm);}
   const mine=Object.keys(S.freeVisits).filter(c=>S.regions[c]&&S.regions[c].owner===S.player);
   if(mine.length)toast('🎲 Có tướng tự do ghé '+mine.length+' thành của ba — mở popup của thành là thấy thẻ chiêu mộ ngay ở đầu!');
   // GĐ4.2 pity: đủ TUNING.pityFreeMonths tháng Nội chính không có khách S/SR ghé thành của ba
@@ -925,7 +925,7 @@ function rollFreeVisits(){
 }
 function recruitFree(name,cityId,envoyName){
   const st=S.regions[cityId];if(!st||st.owner!==S.player)return;
-  const h=HMAP[name];if(!h)return;const cost=FREE_TRY_COST[h.tier]||75;
+  const h=HMAP[name];if(!h)return;if(isLord(name)){toast('👑 '+name+' là chủ thế lực — không thể chiêu mộ!');return;}const cost=FREE_TRY_COST[h.tier]||75;
   if(!((S.freeVisits||{})[cityId]||[]).includes(name))return;
   if(monthType()!=='noi'){toast('⏳ Chỉ chiêu mộ được tướng tự do vào tháng 🏯 Nội chính — họ vẫn ở lại thành này chờ ba.');return;}
   if(!st.garrison.length){toast('Thành này không có tướng nào — điều 1 tướng tới đây làm thuyết khách đã ba!');return;}
@@ -1303,9 +1303,9 @@ function processPrisoners(){
   if(!S.prisoners)return;
   Object.keys(S.prisoners).forEach(n=>{const pr=S.prisoners[n];if(!pr)return;
     pr.turns=(pr.turns||0)+1;pr.tried=false;
-    if(!REGIONS.some(r=>S.regions[r.id].owner===pr.holder)){delete S.prisoners[n];if(placeGeneralHome(n,pr.from))log('🕊️ '+FACTIONS[pr.holder].name+' sụp đổ — '+n+' được tự do, trở về '+FACTIONS[pr.from].name+'.');return;}
+    if(!REGIONS.some(r=>S.regions[r.id].owner===pr.holder)){delete S.prisoners[n];if(placeGeneralHome(n,pr.from))log('🕊️ '+FACTIONS[pr.holder].name+' sụp đổ — '+n+' được tự do, trở về '+FACTIONS[pr.from].name+'.');else{if(!S.freePool)S.freePool=[];if(!S.freePool.includes(n))S.freePool.push(n);log('🕊️ '+FACTIONS[pr.holder].name+' sụp đổ — phe cũ của '+n+' cũng không còn, '+n+' quy ẩn giang hồ (có thể chiêu mộ lại như tướng tự do).');}return;}
     const _esc={N:0.10,R:0.13,S:0.16,SR:0.20}[HMAP[n].tier]||0.10;
-    if(pr.turns>=3&&Math.random()<_esc){delete S.prisoners[n];if(placeGeneralHome(n,pr.from)){log('🏃 '+n+' đã vượt ngục trốn về '+FACTIONS[pr.from].name+'!');if(pr.holder===S.player)toast('🏃 Tù binh '+n+' vượt ngục trốn thoát!');}return;}
+    if(pr.turns>=3&&Math.random()<_esc){delete S.prisoners[n];if(placeGeneralHome(n,pr.from)){log('🏃 '+n+' đã vượt ngục trốn về '+FACTIONS[pr.from].name+'!');if(pr.holder===S.player)toast('🏃 Tù binh '+n+' vượt ngục trốn thoát!');}else{if(!S.freePool)S.freePool=[];if(!S.freePool.includes(n))S.freePool.push(n);log('🏃 '+n+' vượt ngục — phe cũ đã diệt vong, '+n+' quy ẩn giang hồ (có thể chiêu mộ lại như tướng tự do).');if(pr.holder===S.player)toast('🏃 Tù binh '+n+' vượt ngục trốn thoát!');}return;}
     if(pr.holder!==S.player&&!isLord(n)&&Math.random()*100<prisonerRate(n,pr)){const hf=pr.holder;delete S.prisoners[n];placeGeneralHome(n,hf);log('😱 '+n+' đã bị '+FACTIONS[hf].name+' chiêu hàng và theo địch!');if(pr.from===S.player)toast('😱 '+n+' đã đầu hàng '+FACTIONS[hf].name+'!');}
   });
 }
