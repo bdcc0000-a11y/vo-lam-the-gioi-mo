@@ -389,13 +389,13 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  const px=u.x*CW, py=u.y*CH, cx=px+CW/2, cy=py+CH/2;
  let ox=u._ox||0, oy=u._oy||0; const face=u.face==='E'?1:u.face==='W'?-1:(u.side==='p'?1:-1);
  if(hitUnit===u&&hitUnit!==lungeUnit&&!ox){ ox=(hash2(u.x*7+turn,u.y)>0.5?5:-5); }
- // FACING WEDGE: a wedge of light on the ground pointing where the unit looks — facing is readable at a glance
+ // FACING EDGE STRIP: a glowing gold bar along the very edge the unit faces — unmissable at any zoom
  const fvw=FACE_VEC[u.face]||[face,0];
- ctx.fillStyle='rgba(255,210,63,.30)'; ctx.strokeStyle='rgba(255,210,63,.65)'; ctx.lineWidth=1.6;
- ctx.beginPath(); ctx.moveTo(cx+ox,cy+oy);
- ctx.lineTo(cx+ox+fvw[0]*(CW/2-2)-fvw[1]*36, cy+oy+fvw[1]*(CH/2-2)+fvw[0]*36);
- ctx.lineTo(cx+ox+fvw[0]*(CW/2-2)+fvw[1]*36, cy+oy+fvw[1]*(CH/2-2)-fvw[0]*36);
- ctx.closePath(); ctx.fill(); ctx.stroke();
+ ctx.fillStyle='rgba(255,210,63,.55)';
+ if(fvw[0]===1) ctx.fillRect(px+CW-9,py+10,9,CH-20);
+ else if(fvw[0]===-1) ctx.fillRect(px,py+10,9,CH-20);
+ else if(fvw[1]===1) ctx.fillRect(px+10,py+CH-9,CW-20,9);
+ else ctx.fillRect(px+10,py,CW-20,9);
  // ground shadow so the squad stands ON the earth, not floating
  ctx.fillStyle='rgba(0,0,0,.30)'; ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+44,46,12,0,0,7); ctx.fill();
  if(selected===u){ ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(cx,cy+44,48,13,0,0,7); ctx.stroke();
@@ -405,20 +405,20 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  // squad v8: ONE big hero (nearly fills the cell) + 4 troop sprites behind — no more cramming 8 tiny figures
  const flip=face<0;
  const troopIm=spriteImg(troopImgFor(u));
- const offs=[[-0.32,-0.28],[0.32,-0.28],[-0.34,0.12],[0.34,0.12]];
+ const offs=[[-0.30,-0.26],[0.30,-0.26],[-0.31,0.10],[0.31,0.10]];
  const hitNow=u._hitUntil&&Date.now()<u._hitUntil;
  offs.forEach(([fx,fy],i)=>{
    const tx=cx+fx*CW+ox, ty=cy+fy*CH+oy-6;
    if(hitNow&&(i===1||i===3)){ // a couple of troops knocked down by the impact
      ctx.save(); ctx.globalAlpha*=0.4; ctx.translate(tx,ty+10); ctx.rotate(flip?1.35:-1.35);
-     if(!drawSprite(ctx,troopIm,0,0,54,flip)) drawSoldier(ctx,0,0,13,u,face);
+     if(!drawSprite(ctx,troopIm,0,0,46,flip)) drawSoldier(ctx,0,0,13,u,face);
      ctx.restore(); return;
    }
-   if(!drawSprite(ctx,troopIm,tx,ty,54,flip)) drawSoldier(ctx,tx,ty,u.type==='Kỵ'?16.5:12.5,u,face);
+   if(!drawSprite(ctx,troopIm,tx,ty,46,flip)) drawSoldier(ctx,tx,ty,u.type==='Kỵ'?16.5:12.5,u,face);
  });
  const sc=u._scale||1;
  const heroIm=spriteImg(HERO_IMG[u.name]);
- if(!drawSprite(ctx,heroIm,cx+ox,cy+oy-10,96*sc,flip)) drawGeneral(ctx,cx+ox,cy+oy,u,face);
+ if(!drawSprite(ctx,heroIm,cx+ox,cy+oy-12,88*sc,flip)) drawGeneral(ctx,cx+ox,cy+oy,u,face);
  ctx.restore();
  // BIG facing arrow at the cell edge the unit looks toward
  const fv=FACE_VEC[u.face]||[face,0];
@@ -434,20 +434,17 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
 }
 function drawPlaque(ctx,u){
  const F=FAC[u.side];
- ctx.font='bold 15px Georgia,serif';
- const wName=ctx.measureText(u.name).width;
  ctx.font='bold 13px Georgia,serif';
- const wTp=ctx.measureText(u.troops.toLocaleString('vi-VN')).width;
- const w=Math.min(CW-4,Math.max(wName,wTp)+14), h=30;
+ const label=`${u.name} · ${u.troops.toLocaleString('vi-VN')}`;
+ const w=Math.min(CW-2,ctx.measureText(label).width+12), h=19;
  let cx=u.x*CW+CW/2; cx=Math.max(w/2+2,Math.min(1200-w/2-2,cx));
- let y=(u.y+1)*CH-h-3-(u.x%2===1?22:0); // stagger odd columns so same-row neighbours never overlap
+ let y=(u.y+1)*CH-h-2-(u.x%2===1?8:0); // slim ONE-LINE plaque: name · troops — covers only the feet now
  ctx.save();
  if(u.acted&&phase==='player'&&u.side==='p') ctx.globalAlpha=0.55;
  ctx.fillStyle='rgba(8,10,5,.78)'; ctx.fillRect(cx-w/2,y,w,h);
  ctx.strokeStyle=F.trim; ctx.lineWidth=1.2; ctx.strokeRect(cx-w/2,y,w,h);
  ctx.textAlign='center';
- ctx.fillStyle='#fff'; ctx.font='bold 15px Georgia,serif'; ctx.fillText(u.name,cx,y+16);
- ctx.fillStyle='#ffd76a'; ctx.font='bold 13px Georgia,serif'; ctx.fillText(u.troops.toLocaleString('vi-VN'),cx,y+31);
+ ctx.fillStyle='#fff'; ctx.font='bold 13px Georgia,serif'; ctx.fillText(label,cx,y+14);
  ctx.restore();
 }
 let highlightMove=[], highlightAtk=[];
