@@ -560,9 +560,9 @@ function drawTerrain(ctx){
      const dh=hash2(x*7+31,y*13+7), corn=[[0.24,0.86],[0.78,0.84],[0.22,0.30],[0.80,0.28]][Math.floor(h*4)%4];
      const dx=px+corn[0]*CW, dy=py+corn[1]*CH;
      if(y!==4){
-       if(dh<0.15) decor(bushIm,dx,dy,58,48);
-       else if(dh<0.40) decor(tuftIm,dx,dy,54,42);
-       else if(dh<0.46) decor(deadIm,dx,dy+4,56,64);
+       if(dh<0.22) decor(bushIm,dx,dy,72,60);
+       else if(dh<0.44) decor(tuftIm,dx,dy,54,42);
+       else if(dh<0.50) decor(deadIm,dx,dy+4,56,64);
      } else if(dh>=0.15&&dh<0.38) decor(tuftIm,dx,dy,50,38);
      if(!grassIm){ for(let i=0;i<26;i++){ const gx=px+r()*CW, gy=py+r()*CH; ctx.strokeStyle=r()>0.5?'rgba(52,74,30,.5)':'rgba(168,186,110,.45)'; ctx.lineWidth=1.4;
        ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx-2,gy-4-r()*3); ctx.moveTo(gx+2,gy); ctx.lineTo(gx+3,gy-3-r()*3); ctx.stroke(); } }
