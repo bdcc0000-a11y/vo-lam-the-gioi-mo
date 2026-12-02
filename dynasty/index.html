@@ -435,10 +435,7 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  ctx.fillStyle=u.side==='p'?'rgba(64,140,255,.45)':'rgba(255,64,52,.45)';
  ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+42,53,17,0,0,7); ctx.fill();
  ctx.strokeStyle=FAC[u.side].flag; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+42,53,17,0,0,7); ctx.stroke();
- // FACTION BANNER at the cell's top-left corner: solid 蜀 blue / 魏 red block, big readable character
- ctx.fillStyle=FAC[u.side].flag; ctx.fillRect(px+3,py+3,40,25);
- ctx.strokeStyle='rgba(0,0,0,.65)'; ctx.lineWidth=1.6; ctx.strokeRect(px+3,py+3,40,25);
- ctx.fillStyle='#fff'; ctx.font='bold 21px Georgia,serif'; ctx.textAlign='center'; ctx.fillText(FAC[u.side].char,px+23,py+23);
+ // (faction banner is drawn in render() AFTER all units, so no sprite can cover it)
  // ground shadow so the squad stands ON the earth, not floating
  ctx.fillStyle='rgba(0,0,0,.30)'; ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+44,44,11,0,0,7); ctx.fill();
  if(selected===u){ ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(cx,cy+44,48,13,0,0,7); ctx.stroke();
@@ -503,6 +500,15 @@ function render(lungeUnit,hitUnit){
  for(const u of [...units].filter(u=>u.alive).sort((a,b)=>a.y-b.y)) drawUnit(ctx,u,lungeUnit,hitUnit);
  // name plaques drawn INSIDE the canvas (v3): clamped into the board + staggered, cannot be clipped or covered
  for(const u of units){ if(!u.alive)continue; drawPlaque(ctx,u); }
+ // FACTION BANNERS on the top layer: solid block + a bold white SHAPE (● Shu / ▲ Wei) — shapes stay readable at phone size, unlike fine kanji strokes
+ for(const u of units){ if(!u.alive)continue;
+   const bx=u.x*CW+3, by=u.y*CH+3;
+   ctx.fillStyle=FAC[u.side].flag; ctx.fillRect(bx,by,36,23);
+   ctx.strokeStyle='rgba(0,0,0,.7)'; ctx.lineWidth=1.6; ctx.strokeRect(bx,by,36,23);
+   ctx.fillStyle='#fff';
+   if(u.side==='p'){ ctx.beginPath(); ctx.arc(bx+18,by+11.5,7,0,7); ctx.fill(); }
+   else { ctx.beginPath(); ctx.moveTo(bx+18,by+4); ctx.lineTo(bx+26,by+19); ctx.lineTo(bx+10,by+19); ctx.closePath(); ctx.fill(); }
+ }
  // FACING PICKER: 4 big gold arrows in the cells around the unit — tap one side to face that way
  if(typeof facingFor!=='undefined'&&facingFor&&facingFor.alive){
    for(const d of ['N','S','W','E']){ const fv=FACE_VEC[d]; const nx=facingFor.x+fv[0], ny=facingFor.y+fv[1];
