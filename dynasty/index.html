@@ -48,15 +48,48 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 #overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:50}
 #overlay .card{background:#1c2417;border:2px solid #c9a94e;border-radius:12px;padding:26px;text-align:center;max-width:86vw}
 #overlay h2{color:#f0c75e;margin-bottom:10px}
+/* ---------- BATTLE MOVIE (cinematic after a Tactic, like the original) ---------- */
+#movie{position:fixed;inset:0;z-index:80;display:none;overflow:hidden;background:#000;cursor:pointer}
+#movie.show{display:block}
+#mvBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5) saturate(.75) contrast(1.05)}
+.mvRain{position:absolute;inset:-40%;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.13) 0 1px,transparent 1px 13px);animation:mvrain .38s linear infinite;pointer-events:none}
+.mvRain.r2{opacity:.5;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.09) 0 1px,transparent 1px 21px);animation-duration:.6s}
+@keyframes mvrain{to{transform:translate(-3%,14%)}}
+#mvTitle{position:absolute;top:7%;left:0;right:0;text-align:center;z-index:6;opacity:0;transition:opacity .3s}
+#mvTitle.on{opacity:1}
+#mvTacName{font-size:clamp(30px,7vw,58px);font-weight:bold;color:#ffe9a8;text-shadow:0 0 18px rgba(255,150,40,.85),0 3px 4px #000;letter-spacing:2px;font-style:italic}
+#mvAttName{font-size:clamp(14px,3vw,20px);color:#fff;text-shadow:0 2px 3px #000;margin-top:2px}
+#mvCloseup{position:absolute;left:4%;bottom:6%;height:62%;z-index:5;filter:drop-shadow(0 10px 22px rgba(0,0,0,.8));opacity:0;transform:translateX(-30px) scale(.94);transition:all .45s ease}
+#mvCloseup.on{opacity:1;transform:translateX(0) scale(1)}
+.mvSquad{position:absolute;bottom:7%;width:46%;height:52%;z-index:4;opacity:0;transition:transform .55s ease,opacity .3s}
+.mvSquad.on{opacity:1}
+.mvSquad .gen{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);height:88%;z-index:3;filter:drop-shadow(0 8px 14px rgba(0,0,0,.75))}
+.mvSquad .trp{position:absolute;height:52%;z-index:2;filter:drop-shadow(0 5px 8px rgba(0,0,0,.7));transition:transform .5s ease,opacity .5s ease}
+.mvSquad.flip .gen,.mvSquad.flip .trp{scale:-1 1}
+.mvSquad .gen.hitshake{animation:mvhit .45s ease}
+@keyframes mvhit{20%,60%{margin-left:-9px}40%,80%{margin-left:9px}}
+.trp.fallen{transform:rotate(-72deg) translateY(16px)!important;opacity:0!important}
+#mvFx{position:absolute;width:34vmin;height:34vmin;z-index:7;mix-blend-mode:screen;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.5)}
+#mvFx.boom{animation:mvfx .55s ease forwards}
+@keyframes mvfx{25%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+#mvFlash{position:absolute;inset:0;background:#fff;opacity:0;z-index:8;pointer-events:none}
+#mvFlash.on{animation:mvflash .3s ease}
+@keyframes mvflash{20%{opacity:.75}}
+#mvNums{position:absolute;inset:0;z-index:9;pointer-events:none}
+.mvNum{position:absolute;font-weight:bold;color:#ffd23f;text-shadow:0 2px 3px #000;animation:floatup 1.1s ease forwards;font-size:clamp(15px,3.4vw,24px)}
+.mvNum.total{color:#ff9f2e;font-size:clamp(26px,6vw,44px)}
+#mvSkip{position:absolute;right:10px;bottom:8px;z-index:10;color:rgba(255,255,255,.75);font-size:12px;text-shadow:0 1px 2px #000}
 </style>
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản đồ họa v3</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v4 — có Movie giao tranh</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
   <button id="endTurnBtn">Kết thúc lượt ⏭</button>
+  <button id="movieBtn">🎬 Movie: Bật</button>
+  <button id="demoBtn">▶️ Xem thử Movie</button>
   <button id="restartBtn" class="danger">Chơi lại</button>
 </div>
 <div id="wrap">
@@ -73,6 +106,18 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 </div>
 <p class="help">📌 <b>Charge / Repel</b> đẩy địch lùi — nếu địch văng tới sát đồng minh chưa ra đòn trong dây chuyền, đồng minh <b style="color:#ff9f2e">tự kích hoạt chiêu nối tiếp</b>, mỗi mắt xích +25% dame. <b>Raid</b> đánh hông/sau lưng mạnh hơn. <b>Hỏa Công</b> của quân sư tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được — giữ cửa sông là giữ mạng.</p>
 <div id="overlay"><div class="card"><h2 id="ovTitle"></h2><p id="ovText"></p><br><button onclick="location.reload()">Chơi ván mới</button></div></div>
+<div id="movie">
+  <img id="mvBg" src="../tam-quoc/assets/bg/battle-bg.jpg" alt="">
+  <div class="mvRain"></div><div class="mvRain r2"></div>
+  <div id="mvTitle"><div id="mvTacName"></div><div id="mvAttName"></div></div>
+  <img id="mvCloseup" alt="">
+  <div id="mvSquadA" class="mvSquad"></div>
+  <div id="mvSquadD" class="mvSquad"></div>
+  <img id="mvFx" alt="">
+  <div id="mvFlash"></div>
+  <div id="mvNums"></div>
+  <div id="mvSkip">chạm để bỏ qua ⏩</div>
+</div>
 
 <script>
 'use strict';
@@ -99,8 +144,12 @@ const TACTICS={
  'Fire':     {name:'🔥 Fire — Hỏa Công', mult:1.4, push:0, range:[2,2], splash:0.5, intBased:true},
  'Confuse':  {name:'🌀 Confuse — Loạn Tâm', mult:0.5, push:0, range:[1,2], moraleHit:22},
 };
+const ASSET='../tam-quoc/assets/';
+const HERO_IMG={'Lưu Bị':'heroes/thuc-luu-bi.png','Quan Vũ':'heroes/thuc-quan-vu.png','Trương Phi':'heroes/thuc-truong-phi.png','Triệu Vân':'heroes/thuc-trieu-van.png','Gia Cát Lượng':'heroes/thuc-gia-cat-luong.png','Tào Tháo':'heroes/nguy-tao-thao.png','Hạ Hầu Đôn':'heroes/nguy-ha-hau-don.png','Trương Liêu':'heroes/nguy-truong-lieu.png','Hứa Chử':'heroes/nguy-hua-chu.png','Từ Hoảng':'heroes/nguy-tu-hoang.png'};
+const TROOP_IMG={'Giáo':'troops/giao-truong-thuong.png','Kiếm':'troops/kiem-kiem-binh.png','Quân sư':'troops/giap-van-nhan.png'};
+function troopImgFor(u){ if(u.type==='Kỵ') return u.name==='Triệu Vân'?'troops/ky-bach-ma-ky.png':'troops/ky-thiet-giap-ky.png'; return TROOP_IMG[u.type]||TROOP_IMG['Kiếm']; }
 function mkUnit(name,icon,side,x,y,type,war,inte,troops,morale,move,tactics){
- return {name,icon,side,x,y,type,war,inte,troops,maxTroops:troops,morale,move,tactics,acted:false,alive:true,lord:(name==='Lưu Bị'||name==='Tào Tháo')};
+ return {name,icon,side,x,y,type,war,inte,troops,maxTroops:troops,morale,move,tactics,acted:false,alive:true,img:HERO_IMG[name],lord:(name==='Lưu Bị'||name==='Tào Tháo')};
 }
 let units, turn, phase, selected, movedFrom, busy, gameOver;
 function newGame(){
@@ -198,11 +247,69 @@ function pushUnit(att,def,cells){
  return moved;
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// ---------- BATTLE MOVIE ----------
+let movieOn=true, mvSkip=false;
+async function mvWait(ms){ const t0=Date.now(); while(Date.now()-t0<ms){ if(mvSkip)return; await sleep(50); } }
+function buildSquad(el,u,faceLeft){
+ el.innerHTML=''; el.className='mvSquad'+(faceLeft?' flip':'');
+ const gen=document.createElement('img'); gen.className='gen'; gen.src=ASSET+u.img; el.appendChild(gen);
+ const pos=[[8,26],[24,4],[42,30],[58,6],[74,28],[16,44],[64,46],[38,50]];
+ for(const [l,b] of pos){ const im=document.createElement('img'); im.className='trp'; im.src=ASSET+troopImgFor(u); im.style.left=l+'%'; im.style.bottom=b+'%'; el.appendChild(im); }
+ return gen;
+}
+const FX_FOR=t=>t==='Fire'?'fx/fx-fire.png':t==='Confuse'?'fx/fx-purple.png':'fx/fx-slash.png';
+async function playMovie(att,def,tacKey,dmg,chainLv){
+ const mv=$('movie'); if(!mv)return; mvSkip=false;
+ const attRight = att.side==='p'; // player squads attack left->right, enemy right->left
+ const sqA=$('mvSquadA'), sqD=$('mvSquadD');
+ sqA.style.left=attRight?'2%':'auto'; sqA.style.right=attRight?'auto':'2%';
+ sqD.style.left=attRight?'auto':'2%'; sqD.style.right=attRight?'2%':'auto';
+ const genA=buildSquad(sqA,att,!attRight), genD=buildSquad(sqD,def,attRight);
+ sqA.style.transform=''; sqD.style.transform='';
+ $('mvNums').innerHTML='';
+ const tac=TACTICS[tacKey];
+ $('mvTacName').textContent=(chainLv>0?`⛓️ CHAIN ×${chainLv+1} — `:'')+tac.name.replace(/^[^ ]+ /,'');
+ $('mvAttName').textContent=`${att.name} ⚔️ ${def.name}`;
+ const cu=$('mvCloseup'); cu.src=ASSET+att.img; if(!attRight){ cu.style.left='auto'; cu.style.right='4%'; } else { cu.style.right='auto'; cu.style.left='4%'; }
+ mv.classList.add('show');
+ // Phase A: general close-up + tactic name, like the original's zoom-in
+ $('mvTitle').classList.add('on'); cu.classList.add('on');
+ await mvWait(chainLv>0?500:950);
+ cu.classList.remove('on'); sqA.classList.add('on'); sqD.classList.add('on');
+ await mvWait(420);
+ // Phase B: attacker squad charges in
+ const dir=attRight?1:-1;
+ sqA.style.transform=`translateX(${dir*52}%)`;
+ await mvWait(560);
+ // Phase C: impact — flash, FX art from Huyết Ma, damage numbers, defender troops fall
+ const fl=$('mvFlash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+ const fx=$('mvFx'); fx.src=ASSET+FX_FOR(tacKey);
+ fx.style.left=(attRight?68:32)+'%'; fx.style.top='52%';
+ fx.classList.remove('boom'); void fx.offsetWidth; fx.classList.add('boom');
+ genD.classList.add('hitshake');
+ const trps=sqD.querySelectorAll('.trp');
+ const fallN=Math.min(trps.length, 2+Math.round(dmg/def.maxTroops*8));
+ for(let i=0;i<fallN;i++) trps[Math.floor(Math.random()*trps.length)].classList.add('fallen');
+ const nums=$('mvNums');
+ const parts=4; let rest=dmg;
+ for(let i=0;i<parts;i++){ const v=i===parts-1?rest:Math.round(dmg*(0.12+Math.random()*0.2)); rest-=v;
+   const s=document.createElement('span'); s.className='mvNum'; s.textContent='-'+v.toLocaleString('vi-VN');
+   s.style.left=(attRight?58+Math.random()*22:18+Math.random()*22)+'%'; s.style.top=(30+Math.random()*30)+'%'; s.style.animationDelay=(i*0.13)+'s'; nums.appendChild(s); }
+ const tot=document.createElement('span'); tot.className='mvNum total'; tot.textContent='-'+dmg.toLocaleString('vi-VN');
+ tot.style.left=(attRight?62:22)+'%'; tot.style.top='16%'; tot.style.animationDelay='0.55s'; nums.appendChild(tot);
+ await mvWait(950);
+ // Phase D: push knockback shown in the movie itself
+ if(tac.push) sqD.style.transform=`translateX(${dir*26}%)`;
+ await mvWait(chainLv>0?350:600);
+ mv.classList.remove('show'); $('mvTitle').classList.remove('on');
+ sqA.classList.remove('on'); sqD.classList.remove('on');
+ genD.classList.remove('hitshake');
+}
 async function performAction(att,def,tacKey,chainLv,chainedSet){
  const tac=tacKey?TACTICS[tacKey]:null;
- render(att,def);
- await sleep(380);
  const dmg=calcDamage(att,def,tacKey,chainLv);
+ if(tac&&movieOn){ await playMovie(att,def,tacKey,dmg,chainLv); }
+ else { render(att,def); await sleep(380); }
  const label=tac?tac.name:'Đánh thường';
  log(`${chainLv>0?'⛓️ ':''}<b>${att.name}</b> dùng ${label} lên <b>${def.name}</b>: <b>${dmg.toLocaleString('vi-VN')}</b> dame${chainLv>0?` (Chain ×${chainLv+1}: +${chainLv*25}%)`:''}`, att.side==='p'?'good':'bad');
  const died=applyDamage(att,def,dmg,tacKey);
@@ -488,6 +595,13 @@ function checkEnd(){
 }
 $('endTurnBtn').onclick=async()=>{ if(busy||phase!=='player')return; selected=null; highlightMove=[]; highlightAtk=[]; pendingAction=null; clearMenu(); busy=true; await enemyPhase(); busy=false; };
 $('restartBtn').onclick=()=>location.reload();
+$('movie').addEventListener('click',()=>{ mvSkip=true; });
+$('movieBtn').onclick=()=>{ movieOn=!movieOn; $('movieBtn').textContent=movieOn?'🎬 Movie: Bật':'🎬 Movie: Tắt'; log(movieOn?'🎬 Đã bật Movie sau đòn chiến thuật.':'🎬 Đã tắt Movie — đánh nhanh trên bản đồ.'); };
+$('demoBtn').onclick=async()=>{ if(busy)return; busy=true;
+ const att=units.find(u=>u.name==='Trương Phi'), def=units.find(u=>u.name==='Hạ Hầu Đôn');
+ await playMovie(att,def,'Repel',2652,0); busy=false;
+ log('🎬 Ba vừa xem thử Movie mẫu: Trương Phi dùng Repel lên Hạ Hầu Đôn. Trong trận thật, movie tự chạy mỗi khi có tướng dùng Chiến thuật (kể cả Chain), chạm vào movie để bỏ qua.');
+};
 newGame();
 </script>
 </body>
