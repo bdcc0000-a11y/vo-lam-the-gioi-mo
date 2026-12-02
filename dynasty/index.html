@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tam Quốc Chiến Thuật — Dynasty Tactics Prototype</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#101410;color:#e8e4d4;font-family:Georgia,'Times New Roman',serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:6px}
+h1{font-size:17px;letter-spacing:1px;color:#f0c75e;text-align:center;margin:2px 0}
+.sub{font-size:11px;color:#9db08a;text-align:center;margin-bottom:6px}
+#topbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:6px;font-size:13px}
+.badge{background:#22301e;border:1px solid #5a7048;border-radius:6px;padding:3px 10px}
+.badge.enemy{border-color:#8a4a3a;background:#33201b}
+button{background:#2e4225;color:#f5eeda;border:1px solid #7a9a58;border-radius:6px;padding:7px 14px;font-size:14px;font-family:inherit;cursor:pointer}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.4}
+button.danger{background:#5a2a20;border-color:#a05a48}
+#wrap{display:flex;gap:8px;align-items:flex-start;justify-content:center;width:100%;max-width:1060px;flex-wrap:wrap}
+#boardWrap{position:relative}
+#board{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;background:#3a4a2e;padding:4px;border:2px solid #6a7a4e;border-radius:8px;width:min(96vw,620px)}
+.cell{position:relative;aspect-ratio:1;border-radius:3px;background:#77894f;cursor:pointer;overflow:visible}
+.cell.forest{background:#445c33}
+.cell.hill{background:#8a7a52}
+.cell.water{background:#33566e;cursor:not-allowed}
+.cell .terr{position:absolute;left:2px;top:0;font-size:11px;opacity:.85;pointer-events:none}
+.cell.movehi{outline:3px solid #ffe066;outline-offset:-3px;background:#93a75e}
+.cell.movehi.forest{background:#5c7a42}
+.cell.atkhi{outline:3px solid #ff5a4a;outline-offset:-3px}
+.cell.sel{outline:3px solid #fff;outline-offset:-3px}
+.cell.path{box-shadow:inset 0 0 0 3px #ffd23f}
+.unit{position:absolute;inset:6% 6% 22% 6%;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none;transition:all .35s ease;z-index:2}
+.unit.p{background:linear-gradient(180deg,#3d6fb8,#274a7d);border:2px solid #9fc2ff}
+.unit.e{background:linear-gradient(180deg,#b84a3d,#7d2e27);border:2px solid #ffb09f}
+.unit.acted{filter:grayscale(.85);opacity:.55}
+.unit .face{font-size:clamp(14px,3.4vw,24px);line-height:1}
+.unit .nm{font-size:clamp(7px,1.6vw,10px);font-weight:bold;white-space:nowrap}
+.unit .tp{position:absolute;left:0;right:0;bottom:-17%;font-size:clamp(7px,1.6vw,10px);text-align:center;color:#fff;text-shadow:0 1px 2px #000;font-weight:bold}
+.unit.lungeP{animation:lungeP .35s ease}
+.unit.lungeE{animation:lungeE .35s ease}
+.unit.hit{animation:hitshake .4s ease}
+@keyframes lungeP{40%{transform:translateX(38%) scale(1.12)}}
+@keyframes lungeE{40%{transform:translateX(-38%) scale(1.12)}}
+@keyframes hitshake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.dmgfloat{position:absolute;left:50%;top:8%;transform:translateX(-50%);font-size:clamp(13px,3vw,20px);font-weight:bold;color:#ffd23f;text-shadow:0 2px 3px #000;z-index:9;pointer-events:none;animation:floatup 1s ease forwards;white-space:nowrap}
+.dmgfloat.chain{color:#ff9f2e;font-size:clamp(15px,3.6vw,24px)}
+@keyframes floatup{to{transform:translate(-50%,-130%);opacity:0}}
+#side{width:min(96vw,380px);display:flex;flex-direction:column;gap:8px}
+#info{background:#1c2417;border:1px solid #5a7048;border-radius:8px;padding:10px;min-height:118px}
+#info .row{display:flex;gap:10px;align-items:center}
+.portrait{width:56px;height:56px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;flex:none;border:2px solid #c9b269;background:#3d6fb8}
+.portrait.e{background:#b84a3d}
+.bar{height:9px;background:#000;border-radius:4px;overflow:hidden;margin:3px 0}
+.bar>i{display:block;height:100%;background:#7ec850}
+.bar.mor>i{background:#f0c75e}
+#menu{display:flex;gap:6px;flex-wrap:wrap}
+#menu button{flex:1;min-width:100px}
+#menu button.tac{background:#54431c;border-color:#c9a94e}
+#log{background:#141a11;border:1px solid #43543a;border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.55;height:172px;overflow-y:auto}
+#log .chainlog{color:#ff9f2e;font-weight:bold}
+#log .good{color:#9fe08a}
+#log .bad{color:#ff9a8a}
+#chainBanner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);font-size:clamp(26px,6vw,44px);font-weight:bold;color:#ff9f2e;text-shadow:0 0 14px #f60,0 3px 4px #000;opacity:0;pointer-events:none;z-index:20;white-space:nowrap}
+#chainBanner.show{animation:chainpop 1s ease forwards}
+@keyframes chainpop{15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+.help{font-size:11.5px;color:#a9bfa0;max-width:620px;text-align:center;line-height:1.5}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:50}
+#overlay .card{background:#1c2417;border:2px solid #c9a94e;border-radius:12px;padding:26px;text-align:center;max-width:86vw}
+#overlay h2{color:#f0c75e;margin-bottom:10px}
+</style>
+</head>
+<body>
+<h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu</div>
+<div id="topbar">
+  <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
+  <span class="badge" id="armyBadge"></span>
+  <button id="endTurnBtn">Kết thúc lượt ⏭</button>
+  <button id="restartBtn" class="danger">Chơi lại</button>
+</div>
+<div id="wrap">
+  <div id="boardWrap">
+    <div id="board"></div>
+    <div id="chainBanner"></div>
+  </div>
+  <div id="side">
+    <div id="info"><i style="color:#9db08a">Chạm vào một tướng Thục (xanh) để chọn, chạm ô vàng để di chuyển, rồi chọn Đánh thường / Chiến thuật / Chờ.</i></div>
+    <div id="menu"></div>
+    <div id="log"></div>
+  </div>
+</div>
+<p class="help">📌 <b>Charge / Repel</b> đẩy địch lùi — nếu địch văng tới sát đồng minh chưa ra đòn trong dây chuyền, đồng minh <b style="color:#ff9f2e">tự kích hoạt chiêu nối tiếp</b>, mỗi mắt xích +25% dame. <b>Raid</b> đánh hông/sau lưng mạnh hơn. <b>Hỏa Công</b> của quân sư tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được — giữ cửa sông là giữ mạng.</p>
+<div id="overlay"><div class="card"><h2 id="ovTitle"></h2><p id="ovText"></p><br><button onclick="location.reload()">Chơi ván mới</button></div></div>
+
+<script>
+'use strict';
+// ---------- DATA ----------
+const COLS=10, ROWS=8;
+const TERRAIN=[
+'....F.....',
+'..F....H..',
+'.....W....',
+'.H...W..F.',
+'.....W....',
+'..F....H..',
+'....H...F.',
+'..........'];
+const TDEF={'.':1,'F':0.8,'H':0.8,'W':1};
+const TCOST={'.':1,'F':2,'H':2,'W':99};
+const TICON={'.':'','F':'🌲','H':'⛰️','W':'🌊'};
+// tactics: mult damage, push cells, range [min,max], splash
+const TACTICS={
+ 'Charge':   {name:'⚡ Charge — Xung Kích', mult:1.25, push:1, range:[1,1]},
+ 'Charge II':{name:'⚡⚡ Charge II — Mãnh Xung', mult:1.5, push:1, range:[1,1]},
+ 'Repel':    {name:'🛡️ Repel — Đánh Văng', mult:1.1, push:2, range:[1,1]},
+ 'Raid':     {name:'🐎 Raid — Tập Kích', mult:1.3, push:0, range:[1,1]},
+ 'Flank':    {name:'↪️ Flank — Đánh Hông', mult:1.35, push:0, range:[1,1]},
+ 'All Attack':{name:'💥 All Attack — Tổng Công', mult:1.15, push:0, range:[1,1], splash:0.6},
+ 'Fire':     {name:'🔥 Fire — Hỏa Công', mult:1.4, push:0, range:[2,2], splash:0.5, intBased:true},
+ 'Confuse':  {name:'🌀 Confuse — Loạn Tâm', mult:0.5, push:0, range:[1,2], moraleHit:22},
+};
+function mkUnit(name,icon,side,x,y,type,war,inte,troops,morale,move,tactics){
+ return {name,icon,side,x,y,type,war,inte,troops,maxTroops:troops,morale,move,tactics,acted:false,alive:true,lord:(name==='Lưu Bị'||name==='Tào Tháo')};
+}
+let units, turn, phase, selected, movedFrom, busy, gameOver;
+function newGame(){
+ units=[
+  mkUnit('Lưu Bị','👑','p',1,4,'Kiếm',78,82,7000,78,4,['Charge','Raid']),
+  mkUnit('Quan Vũ','🐉','p',1,3,'Giáo',97,75,9000,88,4,['Charge II','Repel','Raid']),
+  mkUnit('Trương Phi','🍶','p',1,5,'Giáo',98,30,8500,84,4,['Repel','Charge','All Attack']),
+  mkUnit('Triệu Vân','🐎','p',0,4,'Kỵ',96,70,8000,86,5,['Charge II','Flank']),
+  mkUnit('Gia Cát Lượng','🪭','p',0,3,'Quân sư',40,100,5000,80,3,['Fire','Confuse']),
+  mkUnit('Tào Tháo','👑','e',8,3,'Kiếm',72,91,8000,85,4,['Raid','Fire']),
+  mkUnit('Hạ Hầu Đôn','👁️','e',8,4,'Kiếm',90,58,8500,82,4,['Charge','Repel']),
+  mkUnit('Trương Liêu','🐺','e',9,4,'Kỵ',92,68,8800,86,5,['Charge II','Flank']),
+  mkUnit('Hứa Chử','🐅','e',8,5,'Kiếm',96,40,8200,83,4,['Repel','All Attack']),
+  mkUnit('Từ Hoảng','🪓','e',9,3,'Giáo',88,62,7500,80,4,['Charge','Repel']),
+ ];
+ turn=1; phase='player'; selected=null; busy=false; gameOver=false;
+ document.getElementById('log').innerHTML='';
+ log('⚔️ Trận Hán Tân mở màn! Thục (xanh) ở phía Tây, Ngụy (đỏ) ở phía Đông, sông chia đôi chiến trường.');
+ log('Mục tiêu: quét sạch quân Ngụy — hoặc hạ Tào Tháo. Mất Lưu Bị là thua.');
+ render();
+}
+// ---------- HELPERS ----------
+const $=id=>document.getElementById(id);
+const unitAt=(x,y)=>units.find(u=>u.alive&&u.x===x&&u.y===y);
+const inBoard=(x,y)=>x>=0&&x<COLS&&y>=0&&y<ROWS;
+const terrAt=(x,y)=>TERRAIN[y][x];
+const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+function log(msg,cls){ const el=$('log'); const d=document.createElement('div'); if(cls)d.className=cls; d.innerHTML=msg; el.prepend(d); }
+function reachable(u){
+ // BFS by move points; may pass through allies, not enemies/water; cannot stop on occupied cell
+ const seen=new Map(); seen.set(u.x+','+u.y,0);
+ const q=[[u.x,u.y,0]];
+ while(q.length){ const [x,y,c]=q.shift();
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx,ny=y+dy; if(!inBoard(nx,ny))continue;
+   const cost=TCOST[terrAt(nx,ny)]; if(cost>=99)continue;
+   const occ=unitAt(nx,ny); if(occ&&occ.side!==u.side)continue;
+   const nc=c+cost; if(nc>u.move)continue;
+   const k=nx+','+ny; if(seen.has(k)&&seen.get(k)<=nc)continue;
+   seen.set(k,nc); q.push([nx,ny,nc]);
+  }}
+ const out=[]; for(const k of seen.keys()){ const [x,y]=k.split(',').map(Number); if(!unitAt(x,y)) out.push({x,y}); }
+ return out;
+}
+function targetsFor(u,tacKey){
+ const t=TACTICS[tacKey]; const out=[];
+ for(const v of units){ if(!v.alive||v.side===u.side)continue; const d=dist(u,v); if(d>=t.range[0]&&d<=t.range[1]) out.push(v); }
+ return out;
+}
+function anyAttackTarget(u){ return units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)===1); }
+// ---------- COMBAT ----------
+function calcDamage(att,def,tac,chainLv){
+ const t=tac?TACTICS[tac]:null;
+ const stat=t&&t.intBased?att.inte:att.war;
+ let base=(320+att.troops*0.05)*(stat/82);
+ if(t)base*=t.mult;
+ base*=1+0.25*chainLv;
+ base*=TDEF[terrAt(def.x,def.y)];
+ base*=0.75+att.morale/400; // morale 80 -> x0.95
+ // Raid/Flank positional bonus: side or rear hit
+ if(tac==='Raid'||tac==='Flank'){
+   const dx=att.x-def.x, dy=att.y-def.y;
+   const rear = def.side==='e' ? dx>0 : dx<0; // enemy faces west, player faces east
+   if(rear) base*=1.4; else if(dy!==0) base*=1.2;
+ }
+ base*=0.9+Math.random()*0.2;
+ return Math.max(60,Math.round(base));
+}
+function floatDmg(u,text,cls){
+ const cell=document.querySelector(`.cell[data-x="${u.x}"][data-y="${u.y}"]`); if(!cell)return;
+ const d=document.createElement('div'); d.className='dmgfloat '+(cls||''); d.textContent=text; cell.appendChild(d);
+ setTimeout(()=>d.remove(),1050);
+}
+function showChain(n){
+ const b=$('chainBanner'); b.textContent='⛓️ CHAIN ×'+n+' LIÊN HOÀN!'; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+}
+function applyDamage(att,def,dmg,tacKey){
+ def.troops-=dmg;
+ def.morale=Math.max(5,def.morale-Math.round(dmg/def.maxTroops*55));
+ floatDmg(def,'-'+dmg.toLocaleString('vi-VN'));
+ if(tacKey&&TACTICS[tacKey].moraleHit) def.morale=Math.max(5,def.morale-TACTICS[tacKey].moraleHit);
+ if(def.troops<=0){ def.troops=0; def.alive=false;
+   log(`💀 <b>${def.name}</b> bị hạ!`, def.side==='e'?'good':'bad');
+   if(att&&att.side==='p'&&def.side==='e'&&!def.lord&&Math.random()<0.35) log(`⛓️ ${def.name} bị bắt sống!`,'good');
+   return true;
+ }
+ return false;
+}
+// push def away from att; returns true if def actually moved
+function pushUnit(att,def,cells){
+ let moved=false;
+ const dx=Math.sign(def.x-att.x), dy=Math.sign(def.y-att.y);
+ for(let i=0;i<cells;i++){
+   const nx=def.x+dx, ny=def.y+dy;
+   if(!inBoard(nx,ny)||terrAt(nx,ny)==='W'||unitAt(nx,ny)) break;
+   def.x=nx; def.y=ny; moved=true;
+ }
+ return moved;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// Perform one attack/tactic; then resolve CHAIN. Returns when fully resolved.
+async function performAction(att,def,tacKey,chainLv,chainedSet){
+ const tac=tacKey?TACTICS[tacKey]:null;
+ render(att,def);
+ await sleep(380);
+ const dmg=calcDamage(att,def,tacKey,chainLv);
+ const label=tac?tac.name:'Đánh thường';
+ log(`${chainLv>0?'⛓️'.repeat(1)+' ':''}<b>${att.name}</b> dùng ${label} lên <b>${def.name}</b>: <b>${dmg.toLocaleString('vi-VN')}</b> dame${chainLv>0?` (Chain ×${chainLv+1}: +${chainLv*25}%)`:''}`, att.side==='p'?'good':'bad');
+ const died=applyDamage(att,def,dmg,tacKey);
+ // splash
+ if(tac&&tac.splash&&!died){
+   for(const v of units){ if(v.alive&&v.side===def.side&&v!==def&&dist(v,def)===1){
+     const sd=Math.round(dmg*tac.splash); log(`↳ cháy lan / dư chấn trúng ${v.name}: ${sd.toLocaleString('vi-VN')}`); applyDamage(att,v,sd,null); } }
+ }
+ let pushed=false;
+ if(tac&&tac.push&&def.alive){ pushed=pushUnit(att,def,tac.push); if(pushed) log(`↳ ${def.name} bị đẩy văng tới ô (${def.x+1},${def.y+1})`); }
+ render(att,def);
+ await sleep(420);
+ // CHAIN: an un-acted-in-this-chain ally adjacent to def's new cell with a push tactic strikes next
+ if(pushed&&def.alive&&tac){
+   const allies=units.filter(u=>u.alive&&u.side===att.side&&u!==att&&!chainedSet.has(u.name)&&dist(u,def)===1&&u.tactics.some(k=>TACTICS[k].push>0))
+                     .sort((a,b)=>b.war-a.war);
+   if(allies.length){
+     const next=allies[0];
+     const nextTac=next.tactics.find(k=>TACTICS[k].push>0);
+     chainedSet.add(next.name);
+     showChain(chainLv+2);
+     log(`⛓️ <b>CHAIN!</b> ${def.name} văng vào tầm của ${next.name} — ${next.name} tự nối chiêu ${TACTICS[nextTac].name}!`,'chainlog');
+     await sleep(350);
+     await performAction(next,def,nextTac,chainLv+1,chainedSet);
+   }
+ }
+}
+// ---------- RENDER ----------
+let highlightMove=[], highlightAtk=[];
+function render(lungeUnit,hitUnit){
+ const board=$('board'); board.innerHTML='';
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+   const c=document.createElement('div'); const t=terrAt(x,y);
+   c.className='cell'+(t==='F'?' forest':t==='H'?' hill':t==='W'?' water':'');
+   c.dataset.x=x; c.dataset.y=y;
+   if(TICON[t]){ const s=document.createElement('span'); s.className='terr'; s.textContent=TICON[t]; c.appendChild(s); }
+   if(highlightMove.some(h=>h.x===x&&h.y===y)) c.classList.add('movehi');
+   if(highlightAtk.some(h=>h.x===x&&h.y===y)) c.classList.add('atkhi');
+   if(selected&&selected.x===x&&selected.y===y) c.classList.add('sel');
+   const u=unitAt(x,y);
+   if(u){
+     const d=document.createElement('div');
+     d.className='unit '+(u.side==='p'?'p':'e')+(u.acted&&phase==='player'&&u.side==='p'?' acted':'');
+     if(lungeUnit===u) d.classList.add(u.side==='p'?'lungeP':'lungeE');
+     if(hitUnit===u) d.classList.add('hit');
+     d.innerHTML=`<div class="face">${u.icon}</div><div class="nm">${u.name}</div><div class="tp">${u.troops.toLocaleString('vi-VN')}</div>`;
+     c.appendChild(d);
+   }
+   c.onclick=()=>onCell(x,y);
+   board.appendChild(c);
+ }
+ const pAlive=units.filter(u=>u.alive&&u.side==='p').length, eAlive=units.filter(u=>u.alive&&u.side==='e').length;
+ $('armyBadge').textContent=`Thục còn ${pAlive} tướng · Ngụy còn ${eAlive} tướng`;
+ $('turnBadge').textContent=phase==='player'?`Lượt ${turn} — Phe Thục`:`Lượt ${turn} — Phe Ngụy đang đi…`;
+ $('turnBadge').className='badge'+(phase==='enemy'?' enemy':'');
+ $('endTurnBtn').disabled=busy||phase!=='player'||gameOver;
+}
+function showInfo(u){
+ if(!u){ $('info').innerHTML='<i style="color:#9db08a">Chạm vào một tướng để xem thông tin.</i>'; return; }
+ const sideName=u.side==='p'?'THỤC':'NGỤY';
+ $('info').innerHTML=`<div class="row"><div class="portrait ${u.side==='e'?'e':''}">${u.icon}</div>
+ <div style="flex:1"><b style="font-size:16px">${u.name}</b> <span style="color:#9db08a;font-size:12px">${sideName} · ${u.type}${u.lord?' · Quân chủ':''}</span>
+ <div class="bar"><i style="width:${Math.max(0,u.troops/u.maxTroops*100)}%"></i></div>
+ <div style="font-size:12px">🪖 Quân: <b>${u.troops.toLocaleString('vi-VN')}</b> / ${u.maxTroops.toLocaleString('vi-VN')} &nbsp; Võ ${u.war} · Trí ${u.inte} · Đi ${u.move}</div>
+ <div class="bar mor"><i style="width:${u.morale}%"></i></div>
+ <div style="font-size:12px">🔥 Sĩ khí: <b>${u.morale}</b> &nbsp;·&nbsp; Chiêu: ${u.tactics.join(', ')}</div></div></div>`;
+}
+function clearMenu(){ $('menu').innerHTML=''; }
+function showActionMenu(u){
+ clearMenu(); const m=$('menu');
+ const addBtn=(txt,cls,fn)=>{ const b=document.createElement('button'); b.textContent=txt; if(cls)b.className=cls; b.onclick=fn; m.appendChild(b); };
+ if(anyAttackTarget(u)) addBtn('⚔️ Đánh thường','',()=>startTargeting(u,null));
+ for(const k of u.tactics){ if(targetsFor(u,k).length) addBtn(TACTICS[k].name,'tac',()=>startTargeting(u,k)); }
+ addBtn('⏸️ Chờ (kết thúc tướng này)','',()=>{ finishUnit(u); });
+ const back=document.createElement('button'); back.textContent='↩️ Hủy di chuyển'; back.onclick=()=>{ u.x=movedFrom.x; u.y=movedFrom.y; selected=null; highlightMove=reachable(u); highlightAtk=[]; showInfo(u); clearMenu(); log(`${u.name} quay lại vị trí cũ.`); render(); }; m.appendChild(back);
+ log(`<b>${u.name}</b> đã di chuyển — chọn hành động.`);
+}
+function startTargeting(u,tacKey){
+ const tgts=tacKey?targetsFor(u,tacKey):units.filter(v=>v.alive&&v.side!==u.side&&dist(u,v)===1);
+ highlightMove=[]; highlightAtk=tgts.map(v=>({x:v.x,y:v.y}));
+ pendingAction={unit:u,tacKey};
+ log(tacKey?`Chọn mục tiêu cho ${TACTICS[tacKey].name} (ô đỏ).`:'Chọn mục tiêu đánh thường (ô đỏ). Chạm lại tướng mình để hủy.');
+ render();
+}
+let pendingAction=null;
+function finishUnit(u){ u.acted=true; selected=null; highlightMove=[]; highlightAtk=[]; pendingAction=null; clearMenu(); showInfo(null); render(); checkEnd(); }
+// ---------- PLAYER INPUT ----------
+async function onCell(x,y){
+ if(busy||gameOver||phase!=='player')return;
+ const u=unitAt(x,y);
+ // targeting mode
+ if(pendingAction){
+   if(u&&u.side==='e'&&highlightAtk.some(h=>h.x===x&&h.y===y)){
+     busy=true; clearMenu();
+     const att=pendingAction.unit, tacKey=pendingAction.tacKey; pendingAction=null; highlightAtk=[];
+     await performAction(att,u,tacKey,0,new Set([att.name]));
+     busy=false; finishUnit(att); return;
+   }
+   if(u===pendingAction.unit){ pendingAction=null; highlightAtk=[]; showActionMenu(u); render(); return; }
+   return;
+ }
+ // unit selected, choosing move tile
+ if(selected){
+   if(highlightMove.some(h=>h.x===x&&h.y===y)){
+     movedFrom={x:selected.x,y:selected.y}; selected.x=x; selected.y=y;
+     highlightMove=[]; render(); showActionMenu(selected); return;
+   }
+   if(u&&u.side==='p'&&!u.acted){ selected=u; highlightMove=reachable(u); showInfo(u); clearMenu(); render(); return; }
+   if(u===selected){ // stay in place and act
+     movedFrom={x:u.x,y:u.y}; highlightMove=[]; render(); showActionMenu(u); return;
+   }
+   return;
+ }
+ if(u){ showInfo(u); if(u.side==='p'&&!u.acted){ selected=u; highlightMove=reachable(u); clearMenu(); } render(); }
+}
+// ---------- ENEMY AI ----------
+async function enemyPhase(){
+ if(gameOver)return; phase='enemy'; selected=null; highlightMove=[]; highlightAtk=[]; clearMenu(); render();
+ await sleep(600);
+ for(const e of units.filter(u=>u.alive&&u.side==='e')){
+   if(gameOver)break; if(!e.alive)continue;
+   // choose target: lord first if close, else nearest
+   const foes=units.filter(u=>u.alive&&u.side==='p'); if(!foes.length)break;
+   foes.sort((a,b)=>(dist(e,a)+(a.lord?-1.5:0))-(dist(e,b)+(b.lord?-1.5:0)));
+   const target=foes[0];
+   // move to best reachable cell minimising distance to target (prefer attack range)
+   const reach=reachable(e); reach.push({x:e.x,y:e.y});
+   reach.sort((a,b)=>dist(a,target)-dist(b,target));
+   const dest=reach[0]; e.x=dest.x; e.y=dest.y; render(); await sleep(420);
+   // act
+   let acted=false;
+   const tacOptions=e.tactics.filter(k=>targetsFor(e,k).some(v=>v===target)||targetsFor(e,k).length);
+   if(dist(e,target)<=2){
+     // prefer a push tactic that hits someone
+     const usable=e.tactics.map(k=>({k,tg:targetsFor(e,k)})).filter(o=>o.tg.length);
+     if(usable.length){
+       usable.sort((a,b)=>TACTICS[b.k].mult-TACTICS[a.k].mult);
+       const pick=usable[0]; const def=pick.tg.sort((a,b)=>a.troops-b.troops)[0];
+       await performAction(e,def,pick.k,0,new Set([e.name])); acted=true; checkEnd();
+     } else if(dist(e,target)===1){ await performAction(e,target,null,0,new Set([e.name])); acted=true; checkEnd(); }
+   }
+   if(gameOver)break;
+   await sleep(250);
+ }
+ if(gameOver)return;
+ turn++; phase='player';
+ for(const u of units) u.acted=false;
+ // morale recovery for waiting armies
+ for(const u of units) if(u.alive) u.morale=Math.min(95,u.morale+2);
+ log(`— Lượt ${turn}: phe Thục —`,'good'); render();
+}
+function checkEnd(){
+ if(gameOver)return;
+ const pLord=units.find(u=>u.name==='Lưu Bị'), eLord=units.find(u=>u.name==='Tào Tháo');
+ const pAlive=units.some(u=>u.alive&&u.side==='p'), eAlive=units.some(u=>u.alive&&u.side==='e');
+ let win=null, text='';
+ if(!eAlive||!eLord.alive){ win=true; text='Quân Ngụy tan vỡ, Tào Tháo bại trận. Chiến thuật liên hoàn thắng thế trận!'; }
+ else if(!pAlive||!pLord.alive){ win=false; text='Lưu Bị gục ngã giữa trận tiền… Phe Thục tan rã.'; }
+ if(win!==null){ gameOver=true; render();
+   $('ovTitle').textContent=win?'🏆 THẮNG TRẬN!':'💀 BẠI TRẬN';
+   $('ovText').textContent=text+` Kết thúc ở lượt ${turn}.`;
+   $('overlay').style.display='flex';
+   log(win?'🏆 <b>THẮNG TRẬN!</b>':'💀 <b>BẠI TRẬN.</b>', win?'good':'bad');
+ }
+}
+$('endTurnBtn').onclick=async()=>{ if(busy||phase!=='player')return; selected=null; highlightMove=[]; highlightAtk=[]; pendingAction=null; clearMenu(); busy=true; await enemyPhase(); busy=false; };
+$('restartBtn').onclick=()=>location.reload();
+newGame();
+</script>
+</body>
+</html>
