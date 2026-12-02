@@ -93,7 +93,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v19 — CHẤT DYNASTY TACTICS 2: SÂN KHẤU CHIÊU (cut-in tướng + zoom bàn cờ + lính vây đông), SA BÀN sương chiều, UI VÀNG ĐỒNG KOEI · hiệu ứng skill AI · âm thanh · chibi 30/32 tướng · CHIẾN DỊCH THIÊN HẠ v14</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v20 — BẢN ĐỒ VẼ THẬT: nền cỏ tranh vẽ + sông nước thật, cây thông/cây lá rộng/đá núi/bụi hoa là sprite thật, đồi đá có bóng đổ · SÂN KHẤU CHIÊU + UI VÀNG ĐỒNG KOEI (v19) · hiệu ứng skill AI · âm thanh · chibi 30/32 tướng · CHIẾN DỊCH THIÊN HẠ v14</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -200,7 +200,7 @@ function newGame(){
  ];
  turn=1; phase='player'; selected=null; busy=false; gameOver=false;
  // preload the sprite art (heroes/troops/fx from Huyết Ma) so the on-map squads never pop in late
- if(typeof Image!=='undefined'){ const files=[...Object.values(HERO_IMG),'troops/giao.png','troops/kiem.png','troops/ky.png','troops/ky-trang.png','troops/muu.png','fx2/charge.png','fx2/crush.png','fx2/repel.png','fx2/raid.png','fx2/flank.png','fx2/allattack.png','fx2/fire.png','fx2/confuse.png','fx2/bolt.png','fx2/hit.png']; for(const f of files) spriteImg(f); }
+ if(typeof Image!=='undefined'){ const files=[...Object.values(HERO_IMG),'troops/giao.png','troops/kiem.png','troops/ky.png','troops/ky-trang.png','troops/muu.png','fx2/charge.png','fx2/crush.png','fx2/repel.png','fx2/raid.png','fx2/flank.png','fx2/allattack.png','fx2/fire.png','fx2/confuse.png','fx2/bolt.png','fx2/hit.png','terrain/grass.jpg','terrain/water.jpg','terrain/pine.png','terrain/broad.png','terrain/rock.png','terrain/bush.png','terrain/tuft.png','terrain/dead.png']; for(const f of files) spriteImg(f); }
  document.getElementById('log').innerHTML='';
  log('⚔️ Trận Hán Tân mở màn! Thục (xanh) ở phía Tây, Ngụy (đỏ) ở phía Đông, sông chia đôi chiến trường.');
  log('Mục tiêu: quét sạch quân Ngụy — hoặc hạ Tào Tháo. Mất Lưu Bị là thua.');
@@ -539,36 +539,61 @@ function drawTree(ctx,px,py,s,r){
    ctx.fillStyle='rgba(255,255,220,.10)'; ctx.beginPath(); ctx.moveTo(px,yy); ctx.lineTo(px+w*0.5,yy+s*0.3); ctx.lineTo(px,yy+s*0.2); ctx.closePath(); ctx.fill(); }
 }
 function drawTerrain(ctx){
+ // v20: REAL PAINTED GROUND — an AI grass texture under the whole board instead of flat colour tiles
+ const grassIm=spriteImg('terrain/grass.jpg');
+ if(grassIm) ctx.drawImage(grassIm,0,0,1200,960);
+ const pineIm=spriteImg('terrain/pine.png'), broadIm=spriteImg('terrain/broad.png'), rockIm=spriteImg('terrain/rock.png'),
+       bushIm=spriteImg('terrain/bush.png'), tuftIm=spriteImg('terrain/tuft.png'), deadIm=spriteImg('terrain/dead.png'),
+       waterIm=spriteImg('terrain/water.jpg');
+ const decor=(im,cxp,feetY,w,h)=>{ if(!im) return false; ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(cxp,feetY+2,w*0.34,h*0.10,0,0,7); ctx.fill(); return drawSpriteFit(ctx,im,cxp,feetY,w,h,false); };
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
    const px=x*CW, py=y*CH, t=terrAt(x,y), h=hash2(x,y), r=rng(x*131+y*977+7);
-   // base grass with per-tile shade variation
-   const g = t==='F'? ['#5d7038','#55682f','#647839'][Math.floor(h*3)] : t==='H'? '#7d7444' : t==='W'? '#33566e' : ['#77894a','#718345','#7f9150','#6d7f42'][Math.floor(h*4)];
-   ctx.fillStyle=g; ctx.fillRect(px,py,CW,CH);
+   if(!grassIm){ // fallback: the old flat shades until the texture arrives
+     const g = t==='F'? ['#5d7038','#55682f','#647839'][Math.floor(h*3)] : t==='H'? '#7d7444' : t==='W'? '#33566e' : ['#77894a','#718345','#7f9150','#6d7f42'][Math.floor(h*4)];
+     ctx.fillStyle=g; ctx.fillRect(px,py,CW,CH);
+   }
    if(t==='.'){
-     // dirt road along the middle row + worn patches, like the original's field maps
-     if(y===4){ ctx.fillStyle='rgba(146,118,74,.55)'; ctx.fillRect(px,py+CH*0.28,CW,CH*0.44);
-       for(let i=0;i<7;i++){ ctx.fillStyle='rgba(110,88,52,.35)'; ctx.beginPath(); ctx.ellipse(px+r()*CW,py+CH*0.3+r()*CH*0.4,4+r()*9,2+r()*4,0,0,7); ctx.fill(); } }
-     if(h>0.62){ ctx.fillStyle='rgba(146,118,74,.30)'; ctx.beginPath(); ctx.ellipse(px+CW*(0.25+r()*0.5),py+CH*(0.25+r()*0.5),14+r()*20,8+r()*10,r()*3,0,7); ctx.fill(); }
-     // grass tufts + speckles
-     for(let i=0;i<26;i++){ const gx=px+r()*CW, gy=py+r()*CH; ctx.strokeStyle=r()>0.5?'rgba(52,74,30,.5)':'rgba(168,186,110,.45)'; ctx.lineWidth=1.4;
-       ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx-2,gy-4-r()*3); ctx.moveTo(gx+2,gy); ctx.lineTo(gx+3,gy-3-r()*3); ctx.stroke(); }
+     // dirt road along the middle row, softened over the painted ground
+     if(y===4){ ctx.fillStyle='rgba(146,118,74,.42)'; ctx.fillRect(px,py+CH*0.28,CW,CH*0.44);
+       for(let i=0;i<7;i++){ ctx.fillStyle='rgba(110,88,52,.30)'; ctx.beginPath(); ctx.ellipse(px+r()*CW,py+CH*0.3+r()*CH*0.4,4+r()*9,2+r()*4,0,0,7); ctx.fill(); } }
+     // v20 scattered life, tucked at tile corners so squads in the centre stay readable
+     const dh=hash2(x*7+31,y*13+7), corn=[[0.24,0.86],[0.78,0.84],[0.22,0.30],[0.80,0.28]][Math.floor(h*4)%4];
+     const dx=px+corn[0]*CW, dy=py+corn[1]*CH;
+     if(y!==4){
+       if(dh<0.15) decor(bushIm,dx,dy,58,48);
+       else if(dh<0.40) decor(tuftIm,dx,dy,54,42);
+       else if(dh<0.46) decor(deadIm,dx,dy+4,56,64);
+     } else if(dh>=0.15&&dh<0.38) decor(tuftIm,dx,dy,50,38);
+     if(!grassIm){ for(let i=0;i<26;i++){ const gx=px+r()*CW, gy=py+r()*CH; ctx.strokeStyle=r()>0.5?'rgba(52,74,30,.5)':'rgba(168,186,110,.45)'; ctx.lineWidth=1.4;
+       ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx-2,gy-4-r()*3); ctx.moveTo(gx+2,gy); ctx.lineTo(gx+3,gy-3-r()*3); ctx.stroke(); } }
    }
    if(t==='F'){
-     for(let i=0;i<20;i++){ const gx=px+r()*CW, gy=py+r()*CH; ctx.fillStyle='rgba(30,48,20,.35)'; ctx.fillRect(gx,gy,2.4,2.4); }
-     const spots=[[0.26,0.34],[0.68,0.26],[0.46,0.58],[0.8,0.62],[0.2,0.72],[0.62,0.82]];
-     for(const [fx,fy] of spots) drawTree(ctx,px+fx*CW,py+fy*CH,26+r()*14,r);
+     ctx.fillStyle='rgba(30,50,20,.34)'; ctx.fillRect(px,py,CW,CH); // forest floor shade over the texture
+     const spots=[[0.26,0.40],[0.68,0.32],[0.46,0.62],[0.80,0.66],[0.20,0.76],[0.62,0.86]];
+     spots.forEach(([fx,fy],i)=>{
+       const sx=px+fx*CW, sy=py+fy*CH, usePine=(i+Math.floor(h*7))%2===0, im=usePine?pineIm:broadIm;
+       if(im){ ctx.fillStyle='rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(sx,sy+4,usePine?30:38,9,0,0,7); ctx.fill();
+         drawSpriteFit(ctx,im,sx,sy,usePine?88:102,usePine?106:94,false); }
+       else drawTree(ctx,sx,sy-24,26+r()*14,r);
+     });
+     if(tuftIm&&h>0.5) decor(tuftIm,px+CW*0.85,py+CH*0.9,46,36);
    }
    if(t==='H'){
-     // raised rocky hill: light top face, dark skirt = fake elevation like the original
-     ctx.fillStyle='rgba(0,0,0,.28)'; ctx.fillRect(px,py+CH-13,CW,13);
-     ctx.fillStyle='#8d8154'; ctx.beginPath(); ctx.moveTo(px+8,py+CH-16); ctx.lineTo(px+CW*0.34,py+22); ctx.lineTo(px+CW*0.62,py+12); ctx.lineTo(px+CW-10,py+CH-16); ctx.closePath(); ctx.fill();
-     ctx.fillStyle='#9c9160'; ctx.beginPath(); ctx.moveTo(px+CW*0.34,py+22); ctx.lineTo(px+CW*0.62,py+12); ctx.lineTo(px+CW*0.72,py+44); ctx.lineTo(px+CW*0.4,py+52); ctx.closePath(); ctx.fill();
-     ctx.fillStyle='#6f6a58'; for(let i=0;i<4;i++){ const rx=px+18+r()*(CW-36), ry=py+34+r()*(CH-58); ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx+9,ry-7); ctx.lineTo(rx+18,ry+2); ctx.lineTo(rx+8,ry+7); ctx.closePath(); ctx.fill(); }
-     for(let i=0;i<9;i++){ const gx=px+r()*CW, gy=py+r()*CH; ctx.strokeStyle='rgba(70,84,36,.6)'; ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx-2,gy-4); ctx.stroke(); }
+     ctx.fillStyle='rgba(112,96,52,.22)'; ctx.fillRect(px,py,CW,CH);
+     ctx.fillStyle='rgba(0,0,0,.28)'; ctx.fillRect(px,py+CH-13,CW,13); // elevation skirt stays as the height cue
+     if(!decor(rockIm,px+CW/2,py+CH-14,124,98)){
+       ctx.fillStyle='#8d8154'; ctx.beginPath(); ctx.moveTo(px+8,py+CH-16); ctx.lineTo(px+CW*0.34,py+22); ctx.lineTo(px+CW*0.62,py+12); ctx.lineTo(px+CW-10,py+CH-16); ctx.closePath(); ctx.fill();
+       ctx.fillStyle='#9c9160'; ctx.beginPath(); ctx.moveTo(px+CW*0.34,py+22); ctx.lineTo(px+CW*0.62,py+12); ctx.lineTo(px+CW*0.72,py+44); ctx.lineTo(px+CW*0.4,py+52); ctx.closePath(); ctx.fill();
+     }
+     if(tuftIm&&h>0.45) decor(tuftIm,px+CW*0.16,py+CH*0.88,42,32);
    }
    if(t==='W'){
      const grad=ctx.createLinearGradient(px,py,px,py+CH); grad.addColorStop(0,'#3d6a8c'); grad.addColorStop(1,'#2b4c66');
      ctx.fillStyle=grad; ctx.fillRect(px,py,CW,CH);
+     if(waterIm){ // painted water, a different slice per tile so the river does not repeat
+       const sw=300, sx=Math.floor(h*(waterIm.naturalWidth-sw)), sy=Math.floor(hash2(x*3,y*11)*(waterIm.naturalHeight-sw));
+       ctx.globalAlpha=0.88; ctx.drawImage(waterIm,sx,sy,sw,sw,px,py,CW,CH); ctx.globalAlpha=1;
+     }
      ctx.strokeStyle='rgba(190,225,250,.5)'; ctx.lineWidth=1.6;
      for(let i=0;i<3;i++){ const wy=py+22+i*34+h*10; ctx.beginPath(); for(let wx=0;wx<=CW;wx+=12) ctx.lineTo(px+wx,wy+Math.sin((wx+i*20)/16)*2.6); ctx.stroke(); }
      ctx.fillStyle='rgba(214,192,140,.8)'; if(x>0&&terrAt(x-1,y)!=='W')ctx.fillRect(px,py,5,CH); if(x<COLS-1&&terrAt(x+1,y)!=='W')ctx.fillRect(px+CW-5,py,5,CH);
@@ -634,7 +659,7 @@ function drawGeneral(ctx,cx,cy,u,face){
 const SPRITES={};
 function spriteImg(path){
  if(typeof Image==='undefined') return null;
- if(!SPRITES[path]){ const im=new Image(); im.src=(path.indexOf('fx/')===0||path.indexOf('bg/')===0)?ASSET+path:LOCAL+path; im.onload=()=>{ if(typeof units!=='undefined') render(); }; SPRITES[path]=im; }
+ if(!SPRITES[path]){ const im=new Image(); im.src=(path.indexOf('fx/')===0||path.indexOf('bg/')===0)?ASSET+path:LOCAL+path; im.onload=()=>{ if(path.indexOf('terrain/')===0){ try{ terrCache=null; }catch(e){} } if(typeof units!=='undefined') render(); }; SPRITES[path]=im; }
  const im=SPRITES[path]; return (im.complete&&im.naturalWidth>0)?im:null;
 }
 function drawSprite(ctx,im,cxp,cyp,h,flip){
@@ -1221,6 +1246,7 @@ window.recruit=function(cityId,name){
 };
 // ---------- battle bridge ----------
 function startBattle(ctx){
+ for(const f of ['terrain/grass.jpg','terrain/water.jpg','terrain/pine.png','terrain/broad.png','terrain/rock.png','terrain/bush.png','terrain/tuft.png','terrain/dead.png']) spriteImg(f); // v20: warm the terrain art cache
  battleCtx=ctx; CAMP.battleResult=null;
  const atkSide=ctx.playerAtk?'p':'e', defSide=ctx.playerAtk?'e':'p';
  const foeFac=CAMP.cities[ctx.to]&&ctx.playerAtk?CAMP.cities[ctx.to].owner:CAMP.cities[ctx.from].owner;
