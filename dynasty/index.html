@@ -52,7 +52,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v9 — đi mượt theo ô, chain phải đối mặt, địch ta rõ ràng</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v10 — giao tranh như thật: áp sát, chém nhiều nhịp, lính ngã dần</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -190,6 +190,7 @@ async function glideMove(u,tx,ty){ // the squad WALKS the path cell by cell inst
    const px0=u.x, py0=u.y; u.x=step.x; u.y=step.y;
    await animate(115,t=>{ u._ox=(px0-step.x)*CW*(1-t); u._oy=(py0-step.y)*CH*(1-t)-Math.sin(t*Math.PI)*5; });
    u._ox=0; u._oy=0;
+   if(typeof spawnBurst==='function') spawnBurst(u.x*CW+CW/2,u.y*CH+CH-12,['#b09a72','#8a744f'],3,0.45); // dust kicked up at the squad's feet
    u.face=step.x>px0?'E':step.x<px0?'W':step.y>py0?'S':'N'; // face follows the last step taken
  }
  render();
@@ -250,21 +251,83 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let fxState=null; // {x,y,path,t0,dur} — big FX image bursting over the target's cell
 const FX_FOR={Charge:'fx/fx-slash.png','Charge II':'fx/fx-slash.png',Repel:'fx/fx-slash.png',Raid:'fx/fx-slash.png',Flank:'fx/fx-slash.png','All Attack':'fx/fx-slash.png',Fire:'fx/fx-fire.png',Confuse:'fx/fx-purple.png'};
 async function animate(ms,fn){ const t0=Date.now(); for(;;){ const t=Math.min(1,(Date.now()-t0)/ms); fn(t); render(); if(t>=1)break; await sleep(40); } }
+// ---------- FIGHT CHOREOGRAPHY: sparks, slash arcs, projectiles, screen shake ----------
+let parts=[], slashState=null, projState=null;
+function spawnBurst(cx,cy,cols,n,power){
+ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=(0.6+Math.random()*1.8)*(power||1);
+   parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-0.8,t0:Date.now(),dur:380+Math.random()*260,size:2.5+Math.random()*3.5,col:cols[i%cols.length]}); }
+ if(parts.length>240) parts.splice(0,parts.length-240);
+}
+function shakeBoard(mag){
+ const bw=$('boardWrap'); if(!bw||!bw.style) return; let n=0;
+ const iv=setInterval(()=>{ n++; bw.style.transform=`translate(${(Math.random()*2-1)*mag}px,${(Math.random()*2-1)*mag}px)`; if(n>5){ clearInterval(iv); bw.style.transform=''; } },30);
+}
+async function fightScene(att,def,tacKey,totalDmg,chainLv){
+ const tac=tacKey?TACTICS[tacKey]:null;
+ const sp=(att.side==='e'?0.8:1)*(chainLv>0?0.85:1);
+ const ldx=Math.sign(def.x-att.x), ldy=Math.sign(def.y-att.y);
+ const ranged=(tac&&tac.range[1]>=2)||att.type==='Quân sư';
+ const fxCol=tacKey==='Fire'?'#ff9a3c':tacKey==='Confuse'?'#c07bff':'#ffe9a8';
+ let died=false;
+ if(ranged){
+   // caster gathers power, then the projectile FLIES across the board and explodes on the target
+   await animate(200*sp,t=>{ att._scale=1+Math.sin(t*Math.PI)*0.3; }); att._scale=1;
+   projState={x0:att.x*CW+CW/2,y0:att.y*CH+CH/2,x1:def.x*CW+CW/2,y1:def.y*CH+CH/2,t0:Date.now(),dur:340*sp,path:tac?FX_FOR[tacKey]:'fx/fx-purple.png'};
+   await animate(340*sp,()=>{}); projState=null;
+   fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx/fx-fire.png',t0:Date.now(),dur:520};
+   def._hitUntil=Date.now()+700; def._fallenN=3; def._fallenUntil=Date.now()+1300;
+   spawnBurst(def.x*CW+CW/2,def.y*CH+CH/2,['#ffb03a','#ff6a2a','#ffe9a8'],16,1.4);
+   shakeBoard(totalDmg>=1600?7:4); render(att,def); await sleep(90); // hit-stop
+   died=applyDamage(att,def,totalDmg,tacKey);
+   await sleep(330*sp); fxState=null;
+   return died;
+ }
+ // melee: weights per binh chủng — sword slashes 3 times, spear thrusts twice, cavalry charges through once
+ const style=att.type==='Kỵ'?'charge':att.type==='Giáo'?'thrust':att.type==='Kiếm'?'slash':'heavy';
+ const weights=style==='slash'?[0.3,0.3,0.4]:style==='thrust'?[0.45,0.55]:style==='charge'?[1]:[0.5,0.5];
+ const portions=weights.map((w,i)=>i===weights.length-1?totalDmg-weights.slice(0,-1).reduce((s,ww,j)=>s+Math.round(totalDmg*ww),0):Math.round(totalDmg*w));
+ // APPROACH: dash right up to the target (cavalry keeps going THROUGH)
+ const gapX=ldx*(Math.abs(def.x-att.x)-0.32)*CW, gapY=ldy*(Math.abs(def.y-att.y)-0.32)*CH;
+ const over=style==='charge'?0.38:0;
+ await animate((style==='charge'?170:210)*sp,t=>{ const e=t*t*(3-2*t); att._ox=(gapX+ldx*over*CW)*e; att._oy=(gapY+ldy*over*CH)*e; att._scale=1+0.18*e; });
+ for(let i=0;i<portions.length;i++){
+   if(!def.alive) break;
+   const last=i===portions.length-1;
+   // SWING: slash arc sweeps across the target while the attacker lunges the last few pixels
+   slashState={x:def.x,y:def.y,ang:Math.atan2(ldy,ldx)+(i%2?0.8:-0.8),t0:Date.now(),dur:190*sp,col:fxCol,thrust:style==='thrust'};
+   const bx=att._ox, by=att._oy;
+   await animate(190*sp,t=>{ const s=Math.sin(t*Math.PI); att._ox=bx+ldx*s*9; att._oy=by+ldy*s*9; });
+   att._ox=bx; att._oy=by; slashState=null;
+   // IMPACT: damage lands, defender recoils, troops fall, sparks fly, heavy hits stop time + shake the board
+   died=applyDamage(att,def,portions[i],tacKey);
+   def._hitUntil=Date.now()+520;
+   def._fallenN=Math.min(3,(def._fallenN&&Date.now()<def._fallenUntil?def._fallenN:0)+Math.max(1,Math.round(portions[i]/def.maxTroops*7)));
+   def._fallenUntil=Date.now()+1400;
+   spawnBurst(def.x*CW+CW/2,def.y*CH+CH/2,['#ffe9a8','#ffb03a','#ffffff'],last?14:9,last?1.3:0.9);
+   if(last){ fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx/fx-slash.png',t0:Date.now(),dur:430}; }
+   if(portions[i]>=850||last){ shakeBoard(portions[i]>=1600?7:4); }
+   const rx=ldx*13, ry=ldy*13, fx0=def._ox||0, fy0=def._oy||0;
+   await animate(170*sp,t=>{ const d=Math.sin(Math.min(1,t)*Math.PI); def._ox=fx0+rx*d; def._oy=fy0+ry*d; });
+   def._ox=fx0; def._oy=fy0;
+   if(last||portions[i]>=850) await sleep(60); // hit-stop on the heavy beat
+   if(died) break;
+ }
+ fxState=null;
+ // RETURN: dash back to the home cell
+ const hx=att._ox, hy=att._oy;
+ await animate(160*sp,t=>{ att._ox=hx*(1-t); att._oy=hy*(1-t); att._scale=1+0.18*(1-t); });
+ att._ox=0; att._oy=0; att._scale=1; render();
+ return died;
+}
 async function performAction(att,def,tacKey,chainLv,chainedSet){
  const tac=tacKey?TACTICS[tacKey]:null;
  const dmg=calcDamage(att,def,tacKey,chainLv);
  if(chainLv===0){ att.face=faceToward(att,def); } // the striker turns to face their target — arrow, strip and sprite always match the blow
  if(chainLv>0){ floatDmg(att,'💥 ASSIST!','chain'); }
- // 1) the squad DASHES at the target right on the map (sprites lunge, general swells)
- const ldx=Math.sign(def.x-att.x), ldy=Math.sign(def.y-att.y);
- await animate(300,t=>{ const s=Math.sin(t*Math.PI); att._ox=ldx*s*30; att._oy=ldy*s*30; att._scale=1+s*0.35; });
- att._ox=0; att._oy=0; att._scale=1;
- // 2) IMPACT: the real FX image explodes over the target's cell, target squad reels
- fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx/fx-slash.png',t0:Date.now(),dur:480};
- def._hitUntil=Date.now()+700; render(att,def); await sleep(430); fxState=null;
+ // the whole fight plays out on the board: approach, swings, recoils, falls (damage lands strike by strike)
+ const died=await fightScene(att,def,tacKey,dmg,chainLv);
  const label=tac?tac.name:'Đánh thường';
  log(`${chainLv>0?'⛓️ ':''}<b>${att.name}</b> dùng ${label} lên <b>${def.name}</b>: <b>${dmg.toLocaleString('vi-VN')}</b> dame${posMult(att,def)>=1.3?' 🎯 <b>ĐÁNH SAU LƯNG ×1,3!</b>':posMult(att,def)>=1.15?' ↪️ đánh hông ×1,15':''}${chainLv>0?` (Chain ×${chainLv+1}: +${chainLv*25}%)`:''}`, att.side==='p'?'good':'bad');
- const died=applyDamage(att,def,dmg,tacKey);
  if(tac&&tac.splash&&!died){
    for(const v of units){ if(v.alive&&v.side===def.side&&v!==def&&dist(v,def)===1){
      const sd=Math.round(dmg*tac.splash); log(`↳ cháy lan / dư chấn trúng ${v.name}: ${sd.toLocaleString('vi-VN')}`); applyDamage(att,v,sd,null); } }
@@ -447,9 +510,10 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  const troopIm=spriteImg(troopImgFor(u));
  const offs=[[-0.30,-0.26],[0.30,-0.26],[-0.31,0.10],[0.31,0.10]];
  const hitNow=u._hitUntil&&Date.now()<u._hitUntil;
+ const fallenN=(u._fallenUntil&&Date.now()<u._fallenUntil)?Math.min(3,u._fallenN||0):(hitNow?1:0);
  offs.forEach(([fx,fy],i)=>{
    const tx=cx+fx*CW+ox, ty=cy+fy*CH+oy-6;
-   if(hitNow&&(i===1||i===3)){ // a couple of troops knocked down by the impact
+   if(i<fallenN){ // troops knocked down by the blows, more fall as the damage piles up
      ctx.save(); ctx.globalAlpha*=0.4; ctx.translate(tx,ty+10); ctx.rotate(flip?1.35:-1.35);
      if(!drawSprite(ctx,troopIm,0,0,46,flip)) drawSoldier(ctx,0,0,13,u,face);
      ctx.restore(); return;
@@ -537,6 +601,38 @@ function render(lungeUnit,hitUnit){
        ctx.translate(fxState.x*CW+CW/2,fxState.y*CH+CH/2); ctx.rotate((p-0.5)*0.35);
        ctx.drawImage(im,-size/2,-size/2,size,size); ctx.restore();
      }
+   }
+ }
+ // SLASH ARCS sweeping across the target + PROJECTILE in flight + SPARK/DUST particles
+ if(typeof slashState!=='undefined'&&slashState){
+   const age=Date.now()-slashState.t0;
+   if(age<slashState.dur){ const p=age/slashState.dur;
+     ctx.save(); ctx.translate(slashState.x*CW+CW/2,slashState.y*CH+CH/2); ctx.rotate(slashState.ang+(p-0.5)*1.7);
+     ctx.lineCap='round';
+     ctx.strokeStyle=slashState.col; ctx.globalAlpha=(1-p)*0.95; ctx.lineWidth=13*(1-p*0.35);
+     ctx.beginPath(); ctx.arc(0,0,slashState.thrust?34:48,-0.85,0.85); ctx.stroke();
+     ctx.globalAlpha=(1-p)*0.7; ctx.lineWidth=6;
+     ctx.beginPath(); ctx.arc(0,0,slashState.thrust?22:32,-0.7,0.7); ctx.stroke();
+     ctx.restore();
+   }
+ }
+ if(typeof projState!=='undefined'&&projState){
+   const age=Date.now()-projState.t0;
+   if(age<projState.dur){ const p=age/projState.dur;
+     const px2=projState.x0+(projState.x1-projState.x0)*p, py2=projState.y0+(projState.y1-projState.y0)*p-Math.sin(p*Math.PI)*34;
+     const im=spriteImg(projState.path);
+     ctx.save(); ctx.globalCompositeOperation='lighter';
+     if(im) ctx.drawImage(im,px2-30,py2-30,60,60);
+     ctx.fillStyle='rgba(255,220,150,.85)'; ctx.beginPath(); ctx.arc(px2,py2,7,0,7); ctx.fill();
+     ctx.restore();
+   }
+ }
+ if(typeof parts!=='undefined'&&parts.length){
+   const now=Date.now();
+   parts=parts.filter(pt=>now-pt.t0<pt.dur);
+   for(const pt of parts){ const p=(now-pt.t0)/pt.dur, dt=(now-pt.t0)/16.7;
+     ctx.save(); ctx.globalAlpha=1-p; ctx.fillStyle=pt.col;
+     ctx.beginPath(); ctx.arc(pt.x+pt.vx*dt,pt.y+pt.vy*dt+0.03*dt*dt*8,pt.size*(1-p*0.5),0,7); ctx.fill(); ctx.restore();
    }
  }
  const pAlive=units.filter(u=>u.alive&&u.side==='p').length, eAlive=units.filter(u=>u.alive&&u.side==='e').length;
