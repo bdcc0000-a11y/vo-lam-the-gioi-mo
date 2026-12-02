@@ -46,16 +46,16 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 @keyframes chainpop{15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
 .help{font-size:11.5px;color:#a9bfa0;max-width:620px;text-align:center;line-height:1.5}
 #strat{position:fixed;inset:0;background:#232a1c;z-index:40;overflow-y:auto;padding:10px 12px 30px;display:none}
-#stratHead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:1180px;margin:0 auto 10px}
+#stratHead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:1420px;margin:0 auto 10px}
 #stratHead h2{color:#f0c75e;font-size:21px;margin-right:auto}
-#stratMain{display:flex;gap:12px;max-width:1180px;margin:0 auto;flex-wrap:wrap}
+#stratMain{display:flex;gap:12px;max-width:1420px;margin:0 auto;flex-wrap:wrap}
 #mapCv{background:#c9b489;border:2px solid #6a7a4e;border-radius:8px;max-width:100%;height:auto;flex:0 1 auto}
 #cityPanel{flex:1 1 300px;min-width:280px;background:#171d12;border:1px solid #43543a;border-radius:10px;padding:12px;color:#e8e2cc;font-size:13.5px;line-height:1.5;max-height:720px;overflow-y:auto}
 #cityPanel h3{color:#f0c75e;margin-bottom:4px}
 #cityPanel .offrow{background:#1f2817;border:1px solid #33402a;border-radius:7px;padding:6px 9px;margin:5px 0}
 #cityPanel .offrow b{color:#fff}
 #cityPanel button{margin:3px 4px 3px 0}
-#campLog{max-width:1180px;margin:10px auto 0;background:#141a11;border:1px solid #43543a;border-radius:8px;padding:8px 12px;font-size:12.5px;line-height:1.6;height:120px;overflow-y:auto;color:#cfd6bd}
+#campLog{max-width:1420px;margin:10px auto 0;background:#141a11;border:1px solid #43543a;border-radius:8px;padding:8px 12px;font-size:12.5px;line-height:1.6;height:96px;overflow-y:auto;color:#cfd6bd}
 #storyOv{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:60}
 #storyOv .card{background:#1c2417;border:2px solid #c9a94e;border-radius:12px;padding:26px;max-width:min(620px,88vw);color:#e8e2cc;line-height:1.65}
 #storyOv h2{color:#f0c75e;margin-bottom:10px}
@@ -1003,7 +1003,9 @@ function newCampaign(){
 function saveCamp(){ try{ localStorage.setItem('dynasty_camp_v14',JSON.stringify(CAMP)); }catch(e){} }
 function loadCamp(){ try{ const s=localStorage.getItem('dynasty_camp_v14'); if(s){ CAMP=JSON.parse(s); return true; } }catch(e){} return false; }
 function campLog(msg){ const el=$('campLog'); if(!el) return; const d=document.createElement('div'); d.innerHTML=msg; el.prepend(d); }
+function setBattleUI(v){ const d=v?'':'none'; const h1=document.querySelector('h1'); if(h1)h1.style.display=d; const sub=document.querySelector('.sub'); if(sub)sub.style.display=d; const tb=$('topbar'); if(tb)tb.style.display=d; const wr=$('wrap'); if(wr)wr.style.display=d; const hp=document.querySelector('.help'); if(hp)hp.style.display=d; }
 function bootCampaign(){
+ setBattleUI(false);
  for(const o of OFFICERS) if(!HERO_IMG[o.n]) HERO_IMG[o.n]= o.t==='Kỵ'?'troops/ky.png':(TROOP_IMG[o.t]||'troops/kiem.png'); // painterly soldier stands in until the general gets his own portrait
  const fresh=!loadCamp();
  if(fresh){ newCampaign(); saveCamp(); }
@@ -1037,8 +1039,8 @@ function drawMap(){
    ctx.font='bold 13.5px Georgia,serif'; ctx.textAlign='center';
    ctx.fillStyle='rgba(240,230,200,.85)'; const tw=ctx.measureText(c.n).width+10; ctx.fillRect(c.x-tw/2,c.y+15,tw,17);
    ctx.fillStyle='#2c2110'; ctx.fillText(c.n,c.x,c.y+28);
-   if(st.garrison.length){ ctx.font='bold 11px Georgia,serif'; ctx.fillStyle=col; ctx.beginPath(); ctx.arc(c.x+17,c.y+22,9.5,0,7); ctx.fill();
-     ctx.fillStyle='#fff'; ctx.fillText(String(st.garrison.length),c.x+17,c.y+26); }
+   if(st.garrison.length){ ctx.font='bold 11px Georgia,serif'; ctx.fillStyle=col; ctx.beginPath(); ctx.arc(c.x+21,c.y-16,9.5,0,7); ctx.fill();
+     ctx.fillStyle='#fff'; ctx.fillText(String(st.garrison.length),c.x+21,c.y-12); }
  }
  $('campBadge').textContent=`📅 Tháng ${CAMP.month} · Thục giữ ${CITIES.filter(c=>CAMP.cities[c.id].owner==='p').length} thành`;
 }
@@ -1122,7 +1124,7 @@ function startBattle(ctx){
  units=[...mk(ctx.atkNames,atkSide,slotsL,'E'),...mk(ctx.defNames,defSide,slotsR,'W')];
  turn=1; phase='player'; gameOver=false; selected=null; highlightMove=[]; highlightAtk=[]; pendingAction=null; facingFor=null; busy=false;
  $('overlay').style.display='none'; const mb=$('ovMapBtn'); if(mb) mb.style.display='none';
- $('strat').style.display='none';
+ $('strat').style.display='none'; setBattleUI(true);
  log(`⚔️ <b>Trận ${CITY[ctx.to].n}</b>: ${ctx.atkNames.join(', ')} đánh ${ctx.defNames.join(', ')}.`, 'good');
  render();
 }
@@ -1160,6 +1162,7 @@ function resolveBattle(){
  }
  for(const n of [...ctx.atkNames]) CAMP.off[n].acted=CAMP.month;
  battleCtx=null;
+ setBattleUI(false);
  $('strat').style.display='block';
  saveCamp(); drawMap(); selectCity(ctx.to);
  if(CAMP.pendingMonthEnd){ CAMP.pendingMonthEnd=false; finishMonth(); }
