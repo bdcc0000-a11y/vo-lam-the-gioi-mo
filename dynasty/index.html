@@ -62,11 +62,38 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 #overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:50}
 #overlay .card{background:#1c2417;border:2px solid #c9a94e;border-radius:12px;padding:26px;text-align:center;max-width:86vw}
 #overlay h2{color:#f0c75e;margin-bottom:10px}
+/* ===== v19 KOEI THEME: bronze-gold frames, dark lacquer panels, solemn serif — colours/borders/fonts only, no size or layout changes ===== */
+body{background:radial-gradient(1200px 700px at 50% 0%,#1a1c15,#0c0e0a 75%)}
+h1{background:linear-gradient(180deg,#ffe9a8,#f0c75e 55%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:3px;text-shadow:none}
+button{background:linear-gradient(180deg,#4a3a1c,#2c2110);border:1px solid #c9a94e;color:#f5e7bd;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.65),0 1px 0 rgba(240,199,94,.22)}
+button.danger{background:linear-gradient(180deg,#54241a,#33150e);border-color:#c07a4e;color:#f3d9c8}
+button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);border-color:#f0c75e;color:#ffeeb8}
+.badge{background:#241c10;border:1px solid #a8842f;color:#efe3ba;border-radius:4px}
+.badge.enemy{background:#2c140d;border-color:#b85c38}
+#boardWrap{border:3px solid #8a6d2f;border-radius:4px;box-shadow:0 0 0 2px #241a08,0 0 0 5px rgba(201,169,78,.35),0 14px 34px rgba(0,0,0,.65);transition:transform .38s ease}
+#boardWrap.stageZoom{transform:scale(1.5);z-index:30}
+#stageVin{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 90px 42px rgba(0,0,0,.6)}
+#stageVin.on{opacity:1}
+#cutin{position:absolute;left:0;top:50%;z-index:25;display:flex;align-items:center;gap:10px;transform:translate(-110%,-50%);transition:transform .3s ease;pointer-events:none;background:linear-gradient(90deg,rgba(12,9,4,.92) 55%,rgba(12,9,4,0));border-top:2px solid #c9a94e;border-bottom:2px solid #c9a94e;padding:6px 34px 6px 8px;line-height:normal}
+#cutin.on{transform:translate(0,-50%)}
+#cutinImg{height:96px;width:auto;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.8))}
+#cutinTac{font-size:clamp(19px,4.6vw,30px);font-weight:bold;letter-spacing:2px;color:#ffe9a8;text-shadow:0 2px 0 #6b4e00,0 3px 8px #000;white-space:nowrap}
+#cutinName{font-size:13px;color:#d8c491;letter-spacing:1px;margin-top:2px}
+#info{background:#17130c;border:1px solid #8a6d2f;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7)}
+#log{background:#120f0a;border:1px solid #6e5622;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7)}
+#mapCv{border:3px solid #8a6d2f;border-radius:4px;box-shadow:0 0 0 2px #241a08,0 10px 26px rgba(0,0,0,.55)}
+#cityPanel{background:#17130c;border:1px solid #8a6d2f;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7);border-radius:6px}
+#cityPanel .offrow{background:#20180d;border:1px solid #5f4a20;border-radius:5px}
+#campLog{background:#120f0a;border:1px solid #6e5622}
+#strat{background:radial-gradient(1200px 700px at 50% 0%,#201d14,#100e09 78%)}
+#storyOv .card,#overlay .card{background:#1d1710;border:2px solid #c9a94e;box-shadow:0 0 0 3px #241a08,0 18px 40px rgba(0,0,0,.7)}
+.sub{color:#b3a06a}
+.help{color:#9a8a5f}
 </style>
 </head>
 <body>
-<h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v18 — BỘ HIỆU ỨNG SKILL MỚI vẽ bằng AI: mỗi chiêu một hiệu ứng riêng (Charge II nổ nện, Repel vòng gió, Fire cột lửa, Confuse xoáy tím, All Attack vòng vàng…) · âm thanh trận đấu · chibi 30/32 tướng · CHIẾN DỊCH THIÊN HẠ v14</span></div>
+<h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v19 — CHẤT DYNASTY TACTICS 2: SÂN KHẤU CHIÊU (cut-in tướng + zoom bàn cờ + lính vây đông), SA BÀN sương chiều, UI VÀNG ĐỒNG KOEI · hiệu ứng skill AI · âm thanh · chibi 30/32 tướng · CHIẾN DỊCH THIÊN HẠ v14</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -78,6 +105,8 @@ button.danger{background:#5a2a20;border-color:#a05a48}
     <canvas id="board" width="1200" height="960"></canvas>
     <div id="floatLayer"></div>
     <div id="chainBanner"></div>
+    <div id="stageVin"></div>
+    <div id="cutin"><img id="cutinImg" alt=""><div><div id="cutinTac"></div><div id="cutinName"></div></div></div>
   </div>
   <div id="side">
     <div id="info"><i style="color:#9db08a">Chạm vào một đội quân Thục (xanh) để chọn, chạm ô vàng để di chuyển, rồi chọn Đánh thường / Chiến thuật / Chờ.</i></div>
@@ -88,7 +117,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 <p class="help">📌 <b>⚔️ ĐÁNH NGAY TRÊN MAP:</b> không còn Movie — tướng lao tới chém trực tiếp trên bàn cờ bằng ảnh sprite của Huyết Ma, hiệu ứng nổ ngay trên ô địch, đồng minh nối chiêu là <b>ASSIST lao vào đánh phụ</b> ngay tại chỗ. <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là <b>chạm thẳng trên map</b> về phía muốn quay mặt (có vệt sáng + mũi tên vàng chỉ hướng trên mặt đất) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; và <b>quay lưng thì KHÔNG đánh được địch sau lưng</b>; riêng <b>ASSIST/chain siết chặt nhất: đồng minh phải ĐÃ ĐỐI MẶT địch</b> (địch nằm ngay trước mặt) mới nối chiêu được — quay nghiêng cũng không. Tướng đi là <b>trượt mượt theo từng ô</b> và mặt đi theo hướng bước; dưới chân mỗi đội có <b>đế tròn màu phe</b> (Thục xanh dương, Ngụy đỏ) + cờ phe ở góc ô cho khỏi nhầm địch ta. <b>Hỏa Công</b> tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</p>
 <div id="strat">
   <div id="stratHead">
-    <h2>🗺️ THIÊN HẠ — Chiến dịch Dynasty Tactics</h2><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button>
+    <h2>🗺️ THIÊN HẠ — Chiến dịch Dynasty Tactics</h2><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
     <span class="badge" id="campBadge">Tháng 1</span>
     <button id="endMonthBtn">⏭ Kết thúc tháng</button>
     <button id="newCampBtn" class="danger">Chiến dịch mới</button>
@@ -400,13 +429,47 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
  att._ox=0; att._oy=0; att._scale=1; render();
  return died;
 }
+// ===== v19 TACTIC STAGE (DT2 flavour): cut-in portrait + board zoom + crowd of troops around both squads for the main tactic strike =====
+let STAGE_ON=true; try{ STAGE_ON=localStorage.getItem('dynasty_stage')!=='0'; }catch(e){}
+function toggleStage(){ STAGE_ON=!STAGE_ON; try{ localStorage.setItem('dynasty_stage',STAGE_ON?'1':'0'); }catch(e){}
+  document.querySelectorAll('.stageBtn').forEach(b=>b.textContent=STAGE_ON?'🎬 Sân khấu chiêu':'🎬 Sân khấu: TẮT'); }
+if(!STAGE_ON) document.querySelectorAll('.stageBtn').forEach(b=>b.textContent='🎬 Sân khấu: TẮT');
+async function stageOn(att,def,tacKey){
+ if(!STAGE_ON) return;
+ try{
+   const wrap=$('boardWrap'), vin=$('stageVin'), cut=$('cutin');
+   if(!wrap||!cut) return;
+   const im=$('cutinImg'); if(im&&HERO_IMG[att.name]) im.src='assets/'+HERO_IMG[att.name];
+   const tt=$('cutinTac'); if(tt) tt.textContent=TACTICS[tacKey].name.split(' — ')[0];
+   const tn=$('cutinName'); if(tn) tn.textContent=att.name+' · '+att.type;
+   const mx=((att.x+def.x+1)/2)/COLS*100, my=((att.y+def.y+1)/2)/ROWS*100;
+   wrap.style.transformOrigin=mx+'% '+my+'%';
+   att._crowd=true; def._crowd=true;
+   if(vin) vin.classList.add('on');
+   wrap.classList.add('stageZoom'); cut.classList.add('on');
+   render();
+   await sleep(640); // the DT2 beat: portrait slides in, the board leans in, THEN the blow lands
+   cut.classList.remove('on');
+ }catch(e){}
+}
+function stageOff(att,def){
+ try{
+   const wrap=$('boardWrap'), vin=$('stageVin');
+   if(wrap) wrap.classList.remove('stageZoom');
+   if(vin) vin.classList.remove('on');
+   if(att) att._crowd=false; if(def) def._crowd=false;
+ }catch(e){}
+}
 async function performAction(att,def,tacKey,chainLv,chainedSet){
  const tac=tacKey?TACTICS[tacKey]:null;
  const dmg=calcDamage(att,def,tacKey,chainLv);
  if(chainLv===0){ att.face=faceToward(att,def); } // the striker turns to face their target — arrow, strip and sprite always match the blow
  if(chainLv>0){ floatDmg(att,'💥 ASSIST!','chain'); sfx('pop',0.3); }
  // the whole fight plays out on the board: approach, swings, recoils, falls (damage lands strike by strike)
+ const staged=tacKey&&chainLv===0;
+ if(staged) await stageOn(att,def,tacKey);
  const died=await fightScene(att,def,tacKey,dmg,chainLv);
+ if(staged){ stageOff(att,def); render(); }
  const label=tac?tac.name:'Đánh thường';
  log(`${chainLv>0?'⛓️ ':''}<b>${att.name}</b> dùng ${label} lên <b>${def.name}</b>: <b>${dmg.toLocaleString('vi-VN')}</b> dame${posMult(att,def)>=1.3?' 🎯 <b>ĐÁNH SAU LƯNG ×1,3!</b>':posMult(att,def)>=1.15?' ↪️ đánh hông ×1,15':''}${chainLv>0?` (Chain ×${chainLv+1}: +${chainLv*25}%)`:''}`, att.side==='p'?'good':'bad');
  if(tac&&tac.splash&&!died){
@@ -514,6 +577,10 @@ function drawTerrain(ctx){
    ctx.strokeStyle='rgba(20,26,12,.35)'; ctx.lineWidth=1.6; ctx.strokeRect(px+0.8,py+0.8,CW-1.6,CH-1.6);
    ctx.strokeStyle='rgba(255,255,230,.10)'; ctx.beginPath(); ctx.moveTo(px,py+1); ctx.lineTo(px+CW,py+1); ctx.stroke();
  }
+ // v19 diorama light: warm late-afternoon wash from the top-left, cool shade pooling at the bottom
+ const lw=ctx.createLinearGradient(0,0,1200,960);
+ lw.addColorStop(0,'rgba(255,214,140,.13)'); lw.addColorStop(0.45,'rgba(255,214,140,0)'); lw.addColorStop(1,'rgba(24,20,48,.14)');
+ ctx.fillStyle=lw; ctx.fillRect(0,0,1200,960);
  // soft vignette
  const vg=ctx.createRadialGradient(600,480,380,600,480,820); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.28)');
  ctx.fillStyle=vg; ctx.fillRect(0,0,1200,960);
@@ -609,6 +676,14 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  const flip=face<0;
  const troopIm=spriteImg(troopImgFor(u));
  const cav=u.type==='Kỵ';
+ if(u._crowd){ // v19 stage: a RING of extra troops crowds in — the squad reads as an army, not 5 figures
+   const coffs=[[-0.55,-0.34],[0.55,-0.34],[-0.58,0.02],[0.58,0.02],[-0.44,0.36],[0.44,0.36]];
+   coffs.forEach(([fx,fy],i)=>{
+     const bob=Math.sin(Date.now()/110+i*1.3)*2.5;
+     const tx=cx+fx*CW+ox, feetTy=cy+fy*CH+oy+34+bob;
+     if(!drawSpriteFit(ctx,troopIm,tx,feetTy,cav?84:52,cav?54:50,flip)) drawSoldier(ctx,tx,feetTy-24,11,u,face);
+   });
+ }
  const offs=[[-0.30,-0.26],[0.30,-0.26],[-0.31,0.10],[0.31,0.10]];
  const hitNow=u._hitUntil&&Date.now()<u._hitUntil;
  const fallenN=(u._fallenUntil&&Date.now()<u._fallenUntil)?Math.min(3,u._fallenN||0):(hitNow?1:0);
@@ -667,6 +742,15 @@ function render(lungeUnit,hitUnit){
  const ctx=cv.getContext('2d');
  const terr=getTerrain();
  if(terr) ctx.drawImage(terr,0,0); else drawTerrain(ctx); // terrain is painted ONCE and blitted per frame — the old per-frame repaint was the stutter
+ // v19 drifting mist: a few huge soft breaths of fog crawling over the field (cheap: 4 radial gradients)
+ { const mt=Date.now()/1000;
+   for(let i=0;i<4;i++){
+     const mxp=((mt*11*(i%2?1:-1)+i*340)%1500+1500)%1500-150, myp=170+i*210+Math.sin(mt*0.24+i*1.7)*36, mr=210+((i*67)%90);
+     const mg=ctx.createRadialGradient(mxp,myp,10,mxp,myp,mr);
+     mg.addColorStop(0,'rgba(235,240,235,0.055)'); mg.addColorStop(1,'rgba(235,240,235,0)');
+     ctx.fillStyle=mg; ctx.fillRect(mxp-mr,myp-mr,mr*2,mr*2);
+   }
+ }
  // highlights
  for(const hcell of highlightMove){ ctx.fillStyle='rgba(255,224,102,.34)'; ctx.fillRect(hcell.x*CW+2,hcell.y*CH+2,CW-4,CH-4); ctx.strokeStyle='#ffe066'; ctx.lineWidth=2.6; ctx.strokeRect(hcell.x*CW+2,hcell.y*CH+2,CW-4,CH-4); }
  for(const hcell of highlightAtk){ ctx.fillStyle='rgba(255,60,40,.30)'; ctx.fillRect(hcell.x*CW+2,hcell.y*CH+2,CW-4,CH-4); ctx.strokeStyle='#ff5a4a'; ctx.lineWidth=2.6; ctx.strokeRect(hcell.x*CW+2,hcell.y*CH+2,CW-4,CH-4); }
