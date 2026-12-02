@@ -48,49 +48,15 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 #overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:50}
 #overlay .card{background:#1c2417;border:2px solid #c9a94e;border-radius:12px;padding:26px;text-align:center;max-width:86vw}
 #overlay h2{color:#f0c75e;margin-bottom:10px}
-/* ---------- BATTLE MOVIE (cinematic after a Tactic, like the original) ---------- */
-#movie{position:fixed;inset:0;z-index:80;display:none;overflow:hidden;background:#000;cursor:pointer}
-#movie.show{display:block}
-#mvBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5) saturate(.75) contrast(1.05)}
-.mvRain{position:absolute;inset:-40%;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.13) 0 1px,transparent 1px 13px);animation:mvrain .38s linear infinite;pointer-events:none}
-.mvRain.r2{opacity:.5;background-image:repeating-linear-gradient(100deg,rgba(255,255,255,.09) 0 1px,transparent 1px 21px);animation-duration:.6s}
-@keyframes mvrain{to{transform:translate(-3%,14%)}}
-#mvTitle{position:absolute;top:7%;left:0;right:0;text-align:center;z-index:6;opacity:0;transition:opacity .3s}
-#mvTitle.on{opacity:1}
-#mvTacName{font-size:clamp(30px,7vw,58px);font-weight:bold;color:#ffe9a8;text-shadow:0 0 18px rgba(255,150,40,.85),0 3px 4px #000;letter-spacing:2px;font-style:italic}
-#mvAttName{font-size:clamp(14px,3vw,20px);color:#fff;text-shadow:0 2px 3px #000;margin-top:2px}
-#mvCloseup{position:absolute;left:4%;bottom:6%;height:62%;z-index:5;filter:drop-shadow(0 10px 22px rgba(0,0,0,.8));opacity:0;transform:translateX(-30px) scale(.94);transition:all .45s ease}
-#mvCloseup.on{opacity:1;transform:translateX(0) scale(1)}
-.mvSquad{position:absolute;bottom:7%;width:46%;height:52%;z-index:4;opacity:0;transition:transform .55s ease,opacity .3s}
-.mvSquad.on{opacity:1}
-.mvSquad .gen{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);height:88%;max-width:56%;object-fit:contain;z-index:3;filter:drop-shadow(0 8px 14px rgba(0,0,0,.75))}
-.mvSquad .trp{position:absolute;height:52%;max-width:30%;object-fit:contain;z-index:2;filter:drop-shadow(0 5px 8px rgba(0,0,0,.7));transition:transform .5s ease,opacity .5s ease}
-.mvSquad.flip .trp{scale:-1 1}
-.mvSquad.flip .gen{transform:translateX(-50%) scaleX(-1)} /* flip INSIDE transform: the separate `scale` property flipped the translateX axis and shoved the defender general half a body off-screen */
-.mvSquad .gen.hitshake{animation:mvhit .45s ease}
-@keyframes mvhit{20%,60%{margin-left:-9px}40%,80%{margin-left:9px}}
-.trp.fallen{transform:rotate(-72deg) translateY(16px)!important;opacity:0!important}
-#mvFx{position:absolute;width:34vmin;height:34vmin;z-index:7;mix-blend-mode:screen;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.5)}
-#mvFx.boom{animation:mvfx .55s ease forwards}
-@keyframes mvfx{25%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
-#mvFlash{position:absolute;inset:0;background:#fff;opacity:0;z-index:8;pointer-events:none}
-#mvFlash.on{animation:mvflash .3s ease}
-@keyframes mvflash{20%{opacity:.75}}
-#mvNums{position:absolute;inset:0;z-index:9;pointer-events:none}
-.mvNum{position:absolute;font-weight:bold;color:#ffd23f;text-shadow:0 2px 3px #000;animation:floatup 1.6s ease forwards;font-size:clamp(15px,3.4vw,24px)}
-.mvNum.total{color:#ff9f2e;font-size:clamp(26px,6vw,44px);animation-duration:2.1s}
-#mvSkip{position:absolute;right:10px;bottom:8px;z-index:10;color:rgba(255,255,255,.75);font-size:12px;text-shadow:0 1px 2px #000}
 </style>
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v6 — quay mặt bằng chạm trên map</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v7 — bỏ Movie, đánh bằng sprite ngay trên map</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
   <button id="endTurnBtn">Kết thúc lượt ⏭</button>
-  <button id="movieBtn">🎬 Movie: Bật</button>
-  <button id="demoBtn">▶️ Xem thử Movie</button>
   <button id="restartBtn" class="danger">Chơi lại</button>
 </div>
 <div id="wrap">
@@ -105,21 +71,8 @@ button.danger{background:#5a2a20;border-color:#a05a48}
     <div id="log"></div>
   </div>
 </div>
-<p class="help">📌 <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là <b>chạm thẳng trên map</b> về phía muốn quay mặt (có 4 mũi tên vàng quanh tướng) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; vòng ra sau lưng địch mà đánh. <b>Hỏa Công</b> tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</p>
+<p class="help">📌 <b>⚔️ ĐÁNH NGAY TRÊN MAP:</b> không còn Movie — tướng lao tới chém trực tiếp trên bàn cờ bằng ảnh sprite của Huyết Ma, hiệu ứng nổ ngay trên ô địch, đồng minh nối chiêu là <b>ASSIST lao vào đánh phụ</b> ngay tại chỗ. <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là <b>chạm thẳng trên map</b> về phía muốn quay mặt (có 4 mũi tên vàng quanh tướng) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; vòng ra sau lưng địch mà đánh. <b>Hỏa Công</b> tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</p>
 <div id="overlay"><div class="card"><h2 id="ovTitle"></h2><p id="ovText"></p><br><button onclick="location.reload()">Chơi ván mới</button></div></div>
-<div id="movie">
-  <img id="mvBg" src="../tam-quoc/assets/bg/battle-bg.jpg" alt="">
-  <div class="mvRain"></div><div class="mvRain r2"></div>
-  <div id="mvTitle"><div id="mvTacName"></div><div id="mvAttName"></div></div>
-  <img id="mvCloseup" alt="">
-  <div id="mvSquadA" class="mvSquad"></div>
-  <div id="mvSquadD" class="mvSquad"></div>
-  <img id="mvFx" alt="">
-  <div id="mvFlash"></div>
-  <div id="mvNums"></div>
-  <div id="mvSkip">chạm để bỏ qua ⏩</div>
-</div>
-
 <script>
 'use strict';
 // ---------- DATA ----------
@@ -177,7 +130,7 @@ function newGame(){
   mkUnit('Từ Hoảng','🪓','e',9,3,'Giáo',88,62,7500,80,4,['Charge','Repel']),
  ];
  turn=1; phase='player'; selected=null; busy=false; gameOver=false;
- // preload movie art (heroes/troops/fx/bg from Huyết Ma) so the close-up never waits on the network
+ // preload the sprite art (heroes/troops/fx from Huyết Ma) so the on-map squads never pop in late
  if(typeof Image!=='undefined'){ const files=[...Object.values(HERO_IMG),'troops/giao-truong-thuong.png','troops/kiem-kiem-binh.png','troops/giap-van-nhan.png','troops/ky-bach-ma-ky.png','troops/ky-thiet-giap-ky.png','fx/fx-slash.png','fx/fx-fire.png','fx/fx-purple.png','bg/battle-bg.jpg']; for(const f of files){ const im=new Image(); im.src=ASSET+f; } }
  document.getElementById('log').innerHTML='';
  log('⚔️ Trận Hán Tân mở màn! Thục (xanh) ở phía Tây, Ngụy (đỏ) ở phía Đông, sông chia đôi chiến trường.');
@@ -257,69 +210,21 @@ function pushUnit(att,def,cells){
  return moved;
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-// ---------- BATTLE MOVIE ----------
-let movieOn=true, mvSkip=false;
-async function mvWait(ms){ const t0=Date.now(); while(Date.now()-t0<ms){ if(mvSkip)return; await sleep(50); } }
-function buildSquad(el,u,faceLeft){
- el.innerHTML=''; el.className='mvSquad'+(faceLeft?' flip':'');
- const gen=document.createElement('img'); gen.className='gen'; gen.src=ASSET+u.img; el.appendChild(gen);
- const pos=[[8,26],[24,4],[42,30],[58,6],[74,28],[16,44],[64,46],[38,50]];
- for(const [l,b] of pos){ const im=document.createElement('img'); im.className='trp'; im.src=ASSET+troopImgFor(u); im.style.left=l+'%'; im.style.bottom=b+'%'; el.appendChild(im); }
- return gen;
-}
-const FX_FOR=t=>t==='Fire'?'fx/fx-fire.png':t==='Confuse'?'fx/fx-purple.png':'fx/fx-slash.png';
-async function playMovie(att,def,tacKey,dmg,chainLv){
- const mv=$('movie'); if(!mv)return; mvSkip=false;
- const attRight = att.side==='p'; // player squads attack left->right, enemy right->left
- const sqA=$('mvSquadA'), sqD=$('mvSquadD');
- sqA.style.left=attRight?'2%':'auto'; sqA.style.right=attRight?'auto':'2%';
- sqD.style.left=attRight?'auto':'5%'; sqD.style.right=attRight?'5%':'auto'; // 5% headroom so the push slide never carries the defender off-screen
- const genA=buildSquad(sqA,att,!attRight), genD=buildSquad(sqD,def,attRight);
- sqA.style.transform=''; sqD.style.transform='';
- $('mvNums').innerHTML='';
- const tac=TACTICS[tacKey];
- $('mvTacName').textContent=(chainLv>0?`⛓️ CHAIN ×${chainLv+1} — `:'')+tac.name.replace(/^[^ ]+ /,'');
- $('mvAttName').textContent=`${att.name} ⚔️ ${def.name}`;
- const cu=$('mvCloseup'); cu.src=ASSET+att.img; if(!attRight){ cu.style.left='auto'; cu.style.right='4%'; } else { cu.style.right='auto'; cu.style.left='4%'; }
- mv.classList.add('show');
- // Phase A: general close-up + tactic name, like the original's zoom-in
- $('mvTitle').classList.add('on'); cu.classList.add('on');
- await mvWait(chainLv>0?500:1400);
- cu.classList.remove('on'); sqA.classList.add('on'); sqD.classList.add('on');
- await mvWait(420);
- // Phase B: attacker squad charges in
- const dir=attRight?1:-1;
- sqA.style.transform=`translateX(${dir*52}%)`;
- await mvWait(560);
- // Phase C: impact — flash, FX art from Huyết Ma, damage numbers, defender troops fall
- const fl=$('mvFlash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
- const fx=$('mvFx'); fx.src=ASSET+FX_FOR(tacKey);
- fx.style.left=(attRight?68:32)+'%'; fx.style.top='52%';
- fx.classList.remove('boom'); void fx.offsetWidth; fx.classList.add('boom');
- genD.classList.add('hitshake');
- const trps=sqD.querySelectorAll('.trp');
- const fallN=Math.min(trps.length, 2+Math.round(dmg/def.maxTroops*8));
- for(let i=0;i<fallN;i++) trps[Math.floor(Math.random()*trps.length)].classList.add('fallen');
- const nums=$('mvNums');
- const parts=4; let rest=dmg;
- for(let i=0;i<parts;i++){ const v=i===parts-1?rest:Math.round(dmg*(0.12+Math.random()*0.2)); rest-=v;
-   const s=document.createElement('span'); s.className='mvNum'; s.textContent='-'+v.toLocaleString('vi-VN');
-   s.style.left=(attRight?58+Math.random()*22:18+Math.random()*22)+'%'; s.style.top=(30+Math.random()*30)+'%'; s.style.animationDelay=(i*0.13)+'s'; nums.appendChild(s); }
- const tot=document.createElement('span'); tot.className='mvNum total'; tot.textContent='-'+dmg.toLocaleString('vi-VN');
- tot.style.left=(attRight?62:22)+'%'; tot.style.top='16%'; tot.style.animationDelay='0.55s'; nums.appendChild(tot);
- await mvWait(950);
- // Phase D: push knockback shown in the movie itself
- if(tac.push) sqD.style.transform=`translateX(${dir*11}%)`; // knockback slide kept small: defender must stay fully on screen
- await mvWait(chainLv>0?350:600);
- mv.classList.remove('show'); $('mvTitle').classList.remove('on');
- sqA.classList.remove('on'); sqD.classList.remove('on');
- genD.classList.remove('hitshake');
-}
+// ---------- ON-MAP COMBAT ANIMATION (no movie: the fight happens right on the board, with real sprites) ----------
+let fxState=null; // {x,y,path,t0,dur} — big FX image bursting over the target's cell
+const FX_FOR={Charge:'fx/fx-slash.png','Charge II':'fx/fx-slash.png',Repel:'fx/fx-slash.png',Raid:'fx/fx-slash.png',Flank:'fx/fx-slash.png','All Attack':'fx/fx-slash.png',Fire:'fx/fx-fire.png',Confuse:'fx/fx-purple.png'};
+async function animate(ms,fn){ const t0=Date.now(); for(;;){ const t=Math.min(1,(Date.now()-t0)/ms); fn(t); render(); if(t>=1)break; await sleep(40); } }
 async function performAction(att,def,tacKey,chainLv,chainedSet){
  const tac=tacKey?TACTICS[tacKey]:null;
  const dmg=calcDamage(att,def,tacKey,chainLv);
- if(tac&&movieOn){ await playMovie(att,def,tacKey,dmg,chainLv); }
- else { render(att,def); await sleep(380); }
+ if(chainLv>0){ floatDmg(att,'💥 ASSIST!','chain'); }
+ // 1) the squad DASHES at the target right on the map (sprites lunge, general swells)
+ const ldx=Math.sign(def.x-att.x), ldy=Math.sign(def.y-att.y);
+ await animate(300,t=>{ const s=Math.sin(t*Math.PI); att._ox=ldx*s*30; att._oy=ldy*s*30; att._scale=1+s*0.35; });
+ att._ox=0; att._oy=0; att._scale=1;
+ // 2) IMPACT: the real FX image explodes over the target's cell, target squad reels
+ fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx/fx-slash.png',t0:Date.now(),dur:480};
+ def._hitUntil=Date.now()+700; render(att,def); await sleep(430); fxState=null;
  const label=tac?tac.name:'Đánh thường';
  log(`${chainLv>0?'⛓️ ':''}<b>${att.name}</b> dùng ${label} lên <b>${def.name}</b>: <b>${dmg.toLocaleString('vi-VN')}</b> dame${posMult(att,def)>=1.3?' 🎯 <b>ĐÁNH SAU LƯNG ×1,3!</b>':posMult(att,def)>=1.15?' ↪️ đánh hông ×1,15':''}${chainLv>0?` (Chain ×${chainLv+1}: +${chainLv*25}%)`:''}`, att.side==='p'?'good':'bad');
  const died=applyDamage(att,def,dmg,tacKey);
@@ -328,9 +233,17 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
      const sd=Math.round(dmg*tac.splash); log(`↳ cháy lan / dư chấn trúng ${v.name}: ${sd.toLocaleString('vi-VN')}`); applyDamage(att,v,sd,null); } }
  }
  let pushed=false;
- if(tac&&tac.push&&def.alive){ pushed=pushUnit(att,def,tac.push); if(pushed) log(`↳ ${def.name} bị đẩy văng tới ô (${def.x+1},${def.y+1})`); }
+ if(tac&&tac.push&&def.alive){
+   const ox=def.x, oy=def.y;
+   pushed=pushUnit(att,def,tac.push);
+   if(pushed){ // defender visibly SLIDES across the board instead of teleporting
+     log(`↳ ${def.name} bị đẩy văng tới ô (${def.x+1},${def.y+1})`);
+     await animate(300,t=>{ def._ox=(ox-def.x)*CW*(1-t); def._oy=(oy-def.y)*CH*(1-t); });
+     def._ox=0; def._oy=0;
+   }
+ }
  render(att,def);
- await sleep(420);
+ await sleep(300);
  // CHAIN SKILL (widened, like the original): after ANY tactic, an ally next to the target
  // whose own tactic can reach the target links in — push or not. Max 4 links total.
  if(def.alive&&tac&&chainLv<3){
@@ -454,20 +367,44 @@ function drawGeneral(ctx,cx,cy,u,face){
  drawSoldier(ctx,cx,cy,s,u,face);
  if(u.lord){ ctx.fillStyle='#f0c75e'; ctx.beginPath(); ctx.moveTo(cx-8,cy-24); ctx.lineTo(cx,cy-31); ctx.lineTo(cx+8,cy-24); ctx.lineTo(cx+6,cy-19); ctx.lineTo(cx-6,cy-19); ctx.closePath(); ctx.fill(); }
 }
+// ---------- REAL SPRITES on the map (Huyết Ma Tam Quốc art: hero + troop images, not code figures) ----------
+const SPRITES={};
+function spriteImg(path){
+ if(typeof Image==='undefined') return null;
+ if(!SPRITES[path]){ const im=new Image(); im.src=ASSET+path; im.onload=()=>{ if(typeof units!=='undefined') render(); }; SPRITES[path]=im; }
+ const im=SPRITES[path]; return (im.complete&&im.naturalWidth>0)?im:null;
+}
+function drawSprite(ctx,im,cxp,cyp,h,flip){
+ if(!im) return false;
+ const w=h*im.naturalWidth/im.naturalHeight;
+ ctx.save(); ctx.translate(cxp,cyp); if(flip) ctx.scale(-1,1);
+ ctx.drawImage(im,-w/2,-h/2,w,h); ctx.restore(); return true;
+}
 function drawUnit(ctx,u,lungeUnit,hitUnit){
  const px=u.x*CW, py=u.y*CH, cx=px+CW/2, cy=py+CH/2;
- let ox=0, oy=0; const face=u.face==='E'?1:u.face==='W'?-1:(u.side==='p'?1:-1);
- if(lungeUnit===u){ ox=face*16; }
- if(hitUnit===u&&hitUnit!==lungeUnit){ ox=(hash2(u.x*7+turn,u.y)>0.5?5:-5); }
+ let ox=u._ox||0, oy=u._oy||0; const face=u.face==='E'?1:u.face==='W'?-1:(u.side==='p'?1:-1);
+ if(hitUnit===u&&hitUnit!==lungeUnit&&!ox){ ox=(hash2(u.x*7+turn,u.y)>0.5?5:-5); }
  if(selected===u){ ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(cx,cy+34,44,13,0,0,7); ctx.stroke();
    ctx.strokeStyle='rgba(255,210,63,.8)'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(cx,cy+34,50,16,0,0,7); ctx.stroke(); }
  const actedDim = u.acted&&phase==='player'&&u.side==='p';
  ctx.save(); if(actedDim){ ctx.globalAlpha=0.45; }
- // squad: 8 soldiers in 3 ranks around the general — the original shows a troop cluster per tile
- const offs=[[-0.3,-0.26],[0.02,-0.3],[0.32,-0.24],[-0.34,0.08],[0.35,0.06],[-0.28,0.34],[0.04,0.37],[0.31,0.33]];
- const ss=u.type==='Kỵ'?16.5:12.5;
- for(const [fx,fy] of offs) drawSoldier(ctx,cx+fx*CW+ox,cy+fy*CH+oy,ss,u,face);
- drawGeneral(ctx,cx+ox,cy+oy,u,face);
+ // squad: REAL troop sprites in formation + the hero sprite in the middle (falling troops when just hit)
+ const flip=face<0;
+ const troopIm=spriteImg(troopImgFor(u));
+ const offs=[[-0.3,-0.26],[0.02,-0.3],[0.32,-0.24],[-0.34,0.08],[0.35,0.06],[-0.28,0.34],[0.31,0.33]];
+ const hitNow=u._hitUntil&&Date.now()<u._hitUntil;
+ offs.forEach(([fx,fy],i)=>{
+   const tx=cx+fx*CW+ox, ty=cy+fy*CH+oy;
+   if(hitNow&&(i===1||i===4||i===6)){ // a few troops knocked down by the impact
+     ctx.save(); ctx.globalAlpha*=0.4; ctx.translate(tx,ty+8); ctx.rotate(flip?1.35:-1.35);
+     if(!drawSprite(ctx,troopIm,0,0,52,flip)) drawSoldier(ctx,0,0,13,u,face);
+     ctx.restore(); return;
+   }
+   if(!drawSprite(ctx,troopIm,tx,ty,52,flip)) drawSoldier(ctx,tx,ty,u.type==='Kỵ'?16.5:12.5,u,face);
+ });
+ const sc=u._scale||1;
+ const heroIm=spriteImg(HERO_IMG[u.name]);
+ if(!drawSprite(ctx,heroIm,cx+ox,cy+oy-2,86*sc,flip)) drawGeneral(ctx,cx+ox,cy+oy,u,face);
  ctx.restore();
  // facing arrow at the cell edge the unit looks toward
  const fv=FACE_VEC[u.face]||[face,0];
@@ -527,6 +464,19 @@ function render(lungeUnit,hitUnit){
      else if(d==='S'){ ctx.moveTo(cxp,cyp+26*AS); ctx.lineTo(cxp-20*AS,cyp-16*AS); ctx.lineTo(cxp+20*AS,cyp-16*AS); }
      else { ctx.moveTo(cxp,cyp-26*AS); ctx.lineTo(cxp-20*AS,cyp+16*AS); ctx.lineTo(cxp+20*AS,cyp+16*AS); }
      ctx.closePath(); ctx.fill(); ctx.stroke();
+   }
+ }
+ // IMPACT FX: the real skill-effect image bursting over the target cell (additive glow, black melts away)
+ if(typeof fxState!=='undefined'&&fxState){
+   const age=Date.now()-fxState.t0;
+   if(age<fxState.dur){
+     const p=age/fxState.dur, im=spriteImg(fxState.path);
+     if(im){
+       const size=CW*2.1*(0.7+0.5*p);
+       ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1-p*0.75;
+       ctx.translate(fxState.x*CW+CW/2,fxState.y*CH+CH/2); ctx.rotate((p-0.5)*0.35);
+       ctx.drawImage(im,-size/2,-size/2,size,size); ctx.restore();
+     }
    }
  }
  const pAlive=units.filter(u=>u.alive&&u.side==='p').length, eAlive=units.filter(u=>u.alive&&u.side==='e').length;
@@ -668,13 +618,6 @@ function checkEnd(){
 }
 $('endTurnBtn').onclick=async()=>{ if(busy||phase!=='player')return; selected=null; highlightMove=[]; highlightAtk=[]; pendingAction=null; clearMenu(); busy=true; await enemyPhase(); busy=false; };
 $('restartBtn').onclick=()=>location.reload();
-$('movie').addEventListener('click',()=>{ mvSkip=true; });
-$('movieBtn').onclick=()=>{ movieOn=!movieOn; $('movieBtn').textContent=movieOn?'🎬 Movie: Bật':'🎬 Movie: Tắt'; log(movieOn?'🎬 Đã bật Movie sau đòn chiến thuật.':'🎬 Đã tắt Movie — đánh nhanh trên bản đồ.'); };
-$('demoBtn').onclick=async()=>{ if(busy)return; busy=true;
- const att=units.find(u=>u.name==='Trương Phi'), def=units.find(u=>u.name==='Hạ Hầu Đôn');
- await playMovie(att,def,'Repel',2652,0); busy=false;
- log('🎬 Ba vừa xem thử Movie mẫu: Trương Phi dùng Repel lên Hạ Hầu Đôn. Trong trận thật, movie tự chạy mỗi khi có tướng dùng Chiến thuật (kể cả Chain), chạm vào movie để bỏ qua.');
-};
 newGame();
 </script>
 </body>
