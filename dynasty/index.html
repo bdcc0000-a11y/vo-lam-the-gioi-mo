@@ -98,7 +98,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v24 — LUẬT CHIÊU BẢN GỐC TRỌN GÓI: mỗi chiêu 1 lần/trận + tỉ lệ trúng (Charge 80%, Charge II 40%...), hụt không mất chiêu, hạ địch hồi 1 chiêu · Flank chỉ đánh bên hông, Raid xuyên hàng, All Attack hợp công thật, Charge tiến chiếm ô, Fire/Confuse gây choáng mất lượt · sửa chiêu v23 · map phone v22 · hiệu ứng skill AI · âm thanh · chibi 30/32 tướng · CHIẾN DỊCH THIÊN HẠ v14</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v25 — HỒI CHIÊU THEO LƯỢT (theo lệnh ba): chiêu mạnh hồi lâu — Charge II 5 lượt, Fire/All Attack 4, Repel/Raid/Confuse 3, Charge/Flank/Pursue 2; hụt không tính hồi, hạ địch hồi nhanh hơn 1 lượt · luật chiêu gốc v24 · sửa chiêu v23 · hiệu ứng skill AI · âm thanh · chibi 30/32 tướng · CHIẾN DỊCH THIÊN HẠ v14</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -118,7 +118,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
     <div id="log"></div>
   </div>
 </div>
-<p class="help">📌 <b>⚔️ ĐÁNH NGAY TRÊN MAP:</b> không còn Movie — tướng lao tới chém trực tiếp trên bàn cờ bằng ảnh sprite của Huyết Ma, hiệu ứng nổ ngay trên ô địch, đồng minh nối chiêu là <b>ASSIST lao vào đánh phụ</b> ngay tại chỗ. <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là <b>chạm thẳng trên map</b> về phía muốn quay mặt (có vệt sáng + mũi tên vàng chỉ hướng trên mặt đất) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; và <b>quay lưng thì KHÔNG đánh được địch sau lưng</b>; riêng <b>ASSIST/chain siết chặt nhất: đồng minh phải ĐÃ ĐỐI MẶT địch</b> (địch nằm ngay trước mặt) mới nối chiêu được — quay nghiêng cũng không. Tướng đi là <b>trượt mượt theo từng ô</b> và mặt đi theo hướng bước; dưới chân mỗi đội có <b>đế tròn màu phe</b> (Thục xanh dương, Ngụy đỏ) + cờ phe ở góc ô cho khỏi nhầm địch ta. <b>🛡️ Repel</b> quét <b>mọi địch kề bên</b> + ép chúng quay mặt về phía mình · <b>⚡⚡ Charge II</b> đẩy địch <b>3 ô, địch chắn đường bị đẩy domino theo</b> · <b>🎯 Pursue — Truy Kích</b> chỉ ra được khi đứng <b>sau lưng địch</b>: đẩy địch tới trước + trừ sĩ khí. <b>↪️ Flank</b> chỉ đánh từ <b>bên hông</b> địch, hất địch bước 1 ô theo hướng mặt nó + trừ sĩ khí · <b>🐎 Raid</b> xuyên cả hàng địch đứng thẳng sau mục tiêu · <b>💥 All Attack</b> cần thêm đồng minh kề địch: mọi đồng minh đối mặt địch <b>cùng ra đòn thật</b> rồi kéo địch tới trước · <b>⚡ Charge</b> đẩy địch rồi <b>tiến lên chiếm ô</b> vừa trống · <b>🔥 Hỏa Công</b> tầm 2 ô, chỉ cháy trên <b>đất trống/rừng</b>, trúng là địch <b>choáng mất lượt</b>. <b>📜 LUẬT CHIÊU BẢN GỐC:</b> mỗi chiêu <b>chỉ dùng 1 lần/trận</b>, có <b>tỉ lệ trúng</b> ghi trên nút chiêu (chain càng dài tỉ lệ càng cao) — <b>hụt thì chiêu chưa mất</b>; hạ 1 tướng địch thì <b>hồi lại 1 chiêu</b> ngẫu nhiên. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</p>
+<p class="help">📌 <b>⚔️ ĐÁNH NGAY TRÊN MAP:</b> không còn Movie — tướng lao tới chém trực tiếp trên bàn cờ bằng ảnh sprite của Huyết Ma, hiệu ứng nổ ngay trên ô địch, đồng minh nối chiêu là <b>ASSIST lao vào đánh phụ</b> ngay tại chỗ. <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là <b>chạm thẳng trên map</b> về phía muốn quay mặt (có vệt sáng + mũi tên vàng chỉ hướng trên mặt đất) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; và <b>quay lưng thì KHÔNG đánh được địch sau lưng</b>; riêng <b>ASSIST/chain siết chặt nhất: đồng minh phải ĐÃ ĐỐI MẶT địch</b> (địch nằm ngay trước mặt) mới nối chiêu được — quay nghiêng cũng không. Tướng đi là <b>trượt mượt theo từng ô</b> và mặt đi theo hướng bước; dưới chân mỗi đội có <b>đế tròn màu phe</b> (Thục xanh dương, Ngụy đỏ) + cờ phe ở góc ô cho khỏi nhầm địch ta. <b>🛡️ Repel</b> quét <b>mọi địch kề bên</b> + ép chúng quay mặt về phía mình · <b>⚡⚡ Charge II</b> đẩy địch <b>3 ô, địch chắn đường bị đẩy domino theo</b> · <b>🎯 Pursue — Truy Kích</b> chỉ ra được khi đứng <b>sau lưng địch</b>: đẩy địch tới trước + trừ sĩ khí. <b>↪️ Flank</b> chỉ đánh từ <b>bên hông</b> địch, hất địch bước 1 ô theo hướng mặt nó + trừ sĩ khí · <b>🐎 Raid</b> xuyên cả hàng địch đứng thẳng sau mục tiêu · <b>💥 All Attack</b> cần thêm đồng minh kề địch: mọi đồng minh đối mặt địch <b>cùng ra đòn thật</b> rồi kéo địch tới trước · <b>⚡ Charge</b> đẩy địch rồi <b>tiến lên chiếm ô</b> vừa trống · <b>🔥 Hỏa Công</b> tầm 2 ô, chỉ cháy trên <b>đất trống/rừng</b>, trúng là địch <b>choáng mất lượt</b>. <b>📜 LUẬT CHIÊU:</b> mỗi chiêu có <b>tỉ lệ trúng</b> ghi trên nút chiêu (chain càng dài tỉ lệ càng cao) — <b>hụt thì không tính hồi chiêu</b>; chiêu trúng phải <b>hồi theo lượt</b>, chiêu càng mạnh hồi càng lâu: Charge/Flank/Pursue <b>2 lượt</b> · Repel/Raid/Confuse <b>3 lượt</b> · Fire/All Attack <b>4 lượt</b> · Charge II <b>5 lượt</b>; hạ 1 tướng địch thì mọi chiêu <b>hồi nhanh hơn 1 lượt</b>. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</p>
 <div id="cutin"><img id="cutinImg" alt=""><div><div id="cutinTac"></div><div id="cutinName"></div></div></div>
 <div id="strat">
   <div id="stratHead">
@@ -153,17 +153,18 @@ const TERRAIN=[
 '..........'];
 const TDEF={'.':1,'F':0.8,'H':0.8,'W':1};
 const TCOST={'.':1,'F':2,'H':2,'W':99};
-const TACTICS={ // v24: success rates + conditions per the original DT2 tactic list
- 'Charge':   {name:'⚡ Charge — Xung Kích', mult:1.25, push:1, range:[1,1], rate:80},
- 'Charge II':{name:'⚡⚡ Charge II — Mãnh Xung', mult:1.5, push:3, range:[1,1], domino:true, rate:40},
- 'Repel':    {name:'🛡️ Repel — Đánh Văng', mult:1.1, push:1, range:[1,1], aoe:true, rate:70},
- 'Pursue':   {name:'🎯 Pursue — Truy Kích', mult:1.05, push:1, range:[1,1], rearOnly:true, moraleHit:15, rate:80},
- 'Raid':     {name:'🐎 Raid — Tập Kích', mult:1.3, push:0, range:[1,1], line:true, rate:65},
- 'Flank':    {name:'↪️ Flank — Đánh Hông', mult:1.1, push:0, range:[1,1], sideOnly:true, moraleHit:12, rate:80},
- 'All Attack':{name:'💥 All Attack — Tổng Công', mult:1.15, push:0, range:[1,1], needsAlly:true, rate:60},
- 'Fire':     {name:'🔥 Fire — Hỏa Công', mult:1.4, push:0, range:[2,2], splash:0.5, intBased:true, rate:70},
- 'Confuse':  {name:'🌀 Confuse — Loạn Tâm', mult:0.5, push:0, range:[1,2], moraleHit:22, rate:70},
+const TACTICS={ // v24: success rates + conditions per the original DT2 tactic list · v25 (TINA): cooldown in TURNS by strength/usefulness instead of once-per-battle
+ 'Charge':   {name:'⚡ Charge — Xung Kích', mult:1.25, push:1, range:[1,1], rate:80, cd:2},
+ 'Charge II':{name:'⚡⚡ Charge II — Mãnh Xung', mult:1.5, push:3, range:[1,1], domino:true, rate:40, cd:5},
+ 'Repel':    {name:'🛡️ Repel — Đánh Văng', mult:1.1, push:1, range:[1,1], aoe:true, rate:70, cd:3},
+ 'Pursue':   {name:'🎯 Pursue — Truy Kích', mult:1.05, push:1, range:[1,1], rearOnly:true, moraleHit:15, rate:80, cd:2},
+ 'Raid':     {name:'🐎 Raid — Tập Kích', mult:1.3, push:0, range:[1,1], line:true, rate:65, cd:3},
+ 'Flank':    {name:'↪️ Flank — Đánh Hông', mult:1.1, push:0, range:[1,1], sideOnly:true, moraleHit:12, rate:80, cd:2},
+ 'All Attack':{name:'💥 All Attack — Tổng Công', mult:1.15, push:0, range:[1,1], needsAlly:true, rate:60, cd:4},
+ 'Fire':     {name:'🔥 Fire — Hỏa Công', mult:1.4, push:0, range:[2,2], splash:0.5, intBased:true, rate:70, cd:4},
+ 'Confuse':  {name:'🌀 Confuse — Loạn Tâm', mult:0.5, push:0, range:[1,2], moraleHit:22, rate:70, cd:3},
 };
+function tickCooldowns(side){ for(const u of units){ if(u.side!==side||!u.cdTac) continue; for(const k in u.cdTac) if(u.cdTac[k]>0) u.cdTac[k]--; } }
 const ASSET='../tam-quoc/assets/';
 const LOCAL='assets/'; // v12: NEW semi-realistic AI sprite set lives inside dynasty/ itself
 // ===== SFX v17: sound set borrowed from Huyết Ma Tam Quốc's own library (same repo, ../tam-quoc/assets/sfx) =====
@@ -185,7 +186,7 @@ function troopImgFor(u){ if(u.type==='Kỵ') return u.name==='Triệu Vân'?'tro
 const FACE_VEC={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]};
 const FACE_TXT={E:'Đông ➡️',W:'Tây ⬅️',N:'Bắc ⬆️',S:'Nam ⬇️'};
 function mkUnit(name,icon,side,x,y,type,war,inte,troops,morale,move,tactics){
- return {name,icon,side,x,y,type,war,inte,troops,maxTroops:troops,morale,move,tactics,acted:false,alive:true,face:side==='p'?'E':'W',img:HERO_IMG[name],lord:(name==='Lưu Bị'||name==='Tào Tháo'),usedTac:[],confused:false};
+ return {name,icon,side,x,y,type,war,inte,troops,maxTroops:troops,morale,move,tactics,acted:false,alive:true,face:side==='p'?'E':'W',img:HERO_IMG[name],lord:(name==='Lưu Bị'||name==='Tào Tháo'),cdTac:{},confused:false};
 }
 // positional multiplier from the DEFENDER's facing: rear hit hurts most, frontal least
 function posMult(att,def){
@@ -277,7 +278,7 @@ async function glideMove(u,tx,ty){ // the squad WALKS the path cell by cell inst
 }
 function targetsFor(u,tacKey){
  const t=TACTICS[tacKey]; const out=[];
- if(u.usedTac&&u.usedTac.includes(tacKey)) return out; // v24 original rule: each tactic fires ONCE per battle
+ if(u.cdTac&&u.cdTac[tacKey]>0) return out; // v25: tactic is still cooling down (turns left in u.cdTac[tacKey])
  for(const v of units){ if(!v.alive||v.side===u.side)continue; const d=dist(u,v); if(!(d>=t.range[0]&&d<=t.range[1]&&!isBehind(u,v))) continue;
    if(t.rearOnly){ const fv=FACE_VEC[v.face]||[1,0]; if(!(u.x-v.x===-fv[0]&&u.y-v.y===-fv[1])) continue; } // Pursue: ONLY from directly behind the enemy, as in the original
    if(t.sideOnly){ const fv=FACE_VEC[v.face]||[1,0]; const rx=u.x-v.x, ry=u.y-v.y; if(!((rx===fv[1]&&ry===fv[0])||(rx===-fv[1]&&ry===-fv[0]))) continue; } // Flank: ONLY from the enemy's side
@@ -329,8 +330,8 @@ function applyDamage(att,def,dmg,tacKey){
  if(tacKey&&TACTICS[tacKey].moraleHit) def.morale=Math.max(5,def.morale-TACTICS[tacKey].moraleHit);
  if(def.troops<=0){ def.troops=0; def.alive=false;
    log(`💀 <b>${def.name}</b> bị hạ!`, def.side==='e'?'good':'bad');
-   if(att&&att.usedTac&&att.usedTac.length){ const ri=Math.floor(Math.random()*att.usedTac.length); const rk=att.usedTac.splice(ri,1)[0]; // original rule: destroying an enemy restores one of the killer's spent tactics
-     floatDmg(att,'♻️ Hồi chiêu: '+TACTICS[rk].name,'chain'); log(`♻️ Hạ được ${def.name}, <b>${att.name}</b> hồi lại chiêu <b>${TACTICS[rk].name}</b>!`, att.side==='p'?'good':'bad'); }
+   if(att&&att.cdTac){ let cut=false; for(const k in att.cdTac) if(att.cdTac[k]>0){ att.cdTac[k]--; cut=true; } // v25: a kill hastens every cooldown by 1 turn
+     if(cut){ floatDmg(att,'⏳ Hồi chiêu nhanh hơn!','chain'); log(`⏳ Hạ được ${def.name}, mọi chiêu của <b>${att.name}</b> hồi nhanh hơn 1 lượt!`, att.side==='p'?'good':'bad'); } }
    if(att&&att.side==='p'&&def.side==='e'&&!def.lord&&Math.random()<0.35) log(`⛓️ ${def.name} bị bắt sống!`,'good');
    return true;
  }
@@ -500,7 +501,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
      render(att,def); await sleep(430);
      return false;
    }
-   if(!att.usedTac) att.usedTac=[];
+   if(!att.cdTac) att.cdTac={};
  }
  const dmg=calcDamage(att,def,tacKey,chainLv);
  if(chainLv===0){ att.face=faceToward(att,def); } // the striker turns to face their target — arrow, strip and sprite always match the blow
@@ -510,7 +511,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  if(staged) await stageOn(att,def,tacKey);
  const died=await fightScene(att,def,tacKey,dmg,chainLv);
  if(staged){ await sleep(170); stageOff(att,def); render(); }
- if(tac) att.usedTac.push(tacKey); // a tactic that landed is spent for the rest of the battle
+ if(tac) att.cdTac[tacKey]=tac.cd; // v25: a landed tactic cools down for tac.cd turns (a miss costs nothing)
  if(tacKey==='Confuse'&&def.alive){ def.confused=true; floatDmg(def,'🌀 CHOÁNG!','chain'); }
  if(tacKey==='Fire'&&!died&&def.alive){ def.confused=true; floatDmg(def,'🌀 CHÁY + CHOÁNG!','chain'); }
  const label=tac?tac.name:'Đánh thường';
@@ -1004,16 +1005,16 @@ function showInfo(u){
  <div class="bar"><i style="width:${Math.max(0,u.troops/u.maxTroops*100)}%"></i></div>
  <div style="font-size:12px">🪖 Quân: <b>${u.troops.toLocaleString('vi-VN')}</b> / ${u.maxTroops.toLocaleString('vi-VN')} &nbsp; Võ ${u.war} · Trí ${u.inte} · Đi ${u.move}</div>
  <div class="bar mor"><i style="width:${u.morale}%"></i></div>
- <div style="font-size:12px">🔥 Sĩ khí: <b>${u.morale}</b> &nbsp;·&nbsp; 🧭 Mặt hướng: <b>${FACE_TXT[u.face]||''}</b> &nbsp;·&nbsp; Chiêu: ${u.tactics.map(k=>(u.usedTac&&u.usedTac.includes(k))?k+' ✖':k).join(', ')}${u.confused?' · 🌀 <b>ĐANG CHOÁNG</b>':''}</div></div></div>`;
+ <div style="font-size:12px">🔥 Sĩ khí: <b>${u.morale}</b> &nbsp;·&nbsp; 🧭 Mặt hướng: <b>${FACE_TXT[u.face]||''}</b> &nbsp;·&nbsp; Chiêu: ${u.tactics.map(k=>(u.cdTac&&u.cdTac[k]>0)?k+' ⏳'+u.cdTac[k]:k).join(', ')}${u.confused?' · 🌀 <b>ĐANG CHOÁNG</b>':''}</div></div></div>`;
 }
 function clearMenu(){ $('menu').innerHTML=''; }
 function showActionMenu(u){
  clearMenu(); const m=$('menu');
  const addBtn=(txt,cls,fn)=>{ const b=document.createElement('button'); b.textContent=txt; if(cls)b.className=cls; b.onclick=fn; m.appendChild(b); };
  if(anyAttackTarget(u)) addBtn('⚔️ Đánh thường','',()=>startTargeting(u,null));
- for(const k of u.tactics){ if(u.usedTac&&u.usedTac.includes(k)) addBtn(TACTICS[k].name+' — ✖ đã dùng trận này','warn',()=>log('♻️ Chiêu đã dùng chỉ hồi lại khi tướng này hạ được một tướng địch.')); }
- for(const k of u.tactics){ if(u.usedTac&&u.usedTac.includes(k)) continue; if(targetsFor(u,k).length) addBtn(TACTICS[k].name+` · trúng ${TACTICS[k].rate}%`,'tac',()=>startTargeting(u,k)); }
- for(const k of u.tactics){ if(u.usedTac&&u.usedTac.includes(k)) continue; if(!targetsFor(u,k).length) addBtn(TACTICS[k].name+' — cần áp sát','warn',()=>armSkillMove(u,k)); } // out of reach ≠ unusable: tap to charge into a firing position
+ for(const k of u.tactics){ if(u.cdTac&&u.cdTac[k]>0) addBtn(TACTICS[k].name+` — ⏳ hồi chiêu còn ${u.cdTac[k]} lượt`,'warn',()=>log(`⏳ ${TACTICS[k].name} còn ${u.cdTac[k]} lượt nữa mới hồi — hạ tướng địch sẽ hồi nhanh hơn 1 lượt.`)); }
+ for(const k of u.tactics){ if(u.cdTac&&u.cdTac[k]>0) continue; if(targetsFor(u,k).length) addBtn(TACTICS[k].name+` · trúng ${TACTICS[k].rate}%`,'tac',()=>startTargeting(u,k)); }
+ for(const k of u.tactics){ if(u.cdTac&&u.cdTac[k]>0) continue; if(!targetsFor(u,k).length) addBtn(TACTICS[k].name+' — cần áp sát','warn',()=>armSkillMove(u,k)); } // out of reach ≠ unusable: tap to charge into a firing position
  if(!anyAttackTarget(u)&&!u.tactics.some(k=>targetsFor(u,k).length)&&units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2&&isBehind(u,v))){
    const note=document.createElement('div'); note.style.cssText='width:100%;font-size:12.5px;color:#ff9d5c;line-height:1.45';
    note.innerHTML=`🚫 Địch đang ở <b>sau lưng</b> ${u.name} (đang quay mặt ${FACE_TXT[u.face]}) — quay lưng thì <b>không đánh, không ASSIST/chain được</b>. Di chuyển vòng qua hoặc bấm Chờ để quay mặt lại.`;
@@ -1108,6 +1109,7 @@ window.addEventListener('load',()=>{
 // ---------- ENEMY AI ----------
 async function enemyPhase(){
  if(gameOver)return; phase='enemy'; selected=null; highlightMove=[]; highlightAtk=[]; clearMenu(); render();
+ tickCooldowns('e');
  await sleep(600);
  for(const e of units.filter(u=>u.alive&&u.side==='e')){
    if(gameOver)break; if(!e.alive)continue;
@@ -1136,6 +1138,7 @@ async function enemyPhase(){
  if(gameOver)return;
  turn++; phase='player';
  for(const u of units) u.acted=false;
+ tickCooldowns('p');
  for(const u of units) if(u.alive&&u.side==='p'&&u.confused){ u.confused=false; u.acted=true; floatDmg(u,'🌀 CHOÁNG — MẤT LƯỢT!','chain'); log(`🌀 <b>${u.name}</b> đang choáng — mất lượt này!`,'bad'); }
  for(const u of units) if(u.alive) u.morale=Math.min(95,u.morale+2);
  log(`— Lượt ${turn}: phe Thục —`,'good'); render();
