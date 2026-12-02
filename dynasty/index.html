@@ -52,7 +52,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v11 — hết giật, skill riêng từng chiêu</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v12 — bộ sprite AI bán thực hoàn toàn mới</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -99,9 +99,10 @@ const TACTICS={
  'Confuse':  {name:'🌀 Confuse — Loạn Tâm', mult:0.5, push:0, range:[1,2], moraleHit:22},
 };
 const ASSET='../tam-quoc/assets/';
-const HERO_IMG={'Lưu Bị':'heroes/thuc-luu-bi.png','Quan Vũ':'heroes/thuc-quan-vu.png','Trương Phi':'heroes/thuc-truong-phi.png','Triệu Vân':'heroes/thuc-trieu-van.png','Gia Cát Lượng':'heroes/thuc-gia-cat-luong.png','Tào Tháo':'heroes/nguy-tao-thao.png','Hạ Hầu Đôn':'heroes/nguy-ha-hau-don.png','Trương Liêu':'heroes/nguy-truong-lieu.png','Hứa Chử':'heroes/nguy-hua-chu.png','Từ Hoảng':'heroes/nguy-tu-hoang.png'};
-const TROOP_IMG={'Giáo':'troops/giao-truong-thuong.png','Kiếm':'troops/kiem-kiem-binh.png','Quân sư':'troops/giap-van-nhan.png'};
-function troopImgFor(u){ if(u.type==='Kỵ') return u.name==='Triệu Vân'?'troops/ky-bach-ma-ky.png':'troops/ky-thiet-giap-ky.png'; return TROOP_IMG[u.type]||TROOP_IMG['Kiếm']; }
+const LOCAL='assets/'; // v12: NEW semi-realistic AI sprite set lives inside dynasty/ itself
+const HERO_IMG={'Lưu Bị':'heroes/luu-bi.png','Quan Vũ':'heroes/quan-vu.png','Trương Phi':'heroes/truong-phi.png','Triệu Vân':'heroes/trieu-van.png','Gia Cát Lượng':'heroes/gia-cat-luong.png','Tào Tháo':'heroes/tao-thao.png','Hạ Hầu Đôn':'heroes/ha-hau-don.png','Trương Liêu':'heroes/truong-lieu.png','Hứa Chử':'heroes/hua-chu.png','Từ Hoảng':'heroes/tu-hoang.png'};
+const TROOP_IMG={'Giáo':'troops/giao.png','Kiếm':'troops/kiem.png','Quân sư':'troops/muu.png'};
+function troopImgFor(u){ if(u.type==='Kỵ') return u.name==='Triệu Vân'?'troops/ky-trang.png':'troops/ky.png'; return TROOP_IMG[u.type]||TROOP_IMG['Kiếm']; }
 const FACE_VEC={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]};
 const FACE_TXT={E:'Đông ➡️',W:'Tây ⬅️',N:'Bắc ⬆️',S:'Nam ⬇️'};
 function mkUnit(name,icon,side,x,y,type,war,inte,troops,morale,move,tactics){
@@ -131,7 +132,7 @@ function newGame(){
  ];
  turn=1; phase='player'; selected=null; busy=false; gameOver=false;
  // preload the sprite art (heroes/troops/fx from Huyết Ma) so the on-map squads never pop in late
- if(typeof Image!=='undefined'){ const files=[...Object.values(HERO_IMG),'troops/giao-truong-thuong.png','troops/kiem-kiem-binh.png','troops/giap-van-nhan.png','troops/ky-bach-ma-ky.png','troops/ky-thiet-giap-ky.png','fx/fx-slash.png','fx/fx-fire.png','fx/fx-purple.png','bg/battle-bg.jpg']; for(const f of files){ const im=new Image(); im.src=ASSET+f; } }
+ if(typeof Image!=='undefined'){ const files=[...Object.values(HERO_IMG),'troops/giao.png','troops/kiem.png','troops/ky.png','troops/ky-trang.png','troops/muu.png','fx/fx-slash.png','fx/fx-fire.png','fx/fx-purple.png']; for(const f of files) spriteImg(f); }
  document.getElementById('log').innerHTML='';
  log('⚔️ Trận Hán Tân mở màn! Thục (xanh) ở phía Tây, Ngụy (đỏ) ở phía Đông, sông chia đôi chiến trường.');
  log('Mục tiêu: quét sạch quân Ngụy — hoặc hạ Tào Tháo. Mất Lưu Bị là thua.');
@@ -499,7 +500,7 @@ function drawGeneral(ctx,cx,cy,u,face){
 const SPRITES={};
 function spriteImg(path){
  if(typeof Image==='undefined') return null;
- if(!SPRITES[path]){ const im=new Image(); im.src=ASSET+path; im.onload=()=>{ if(typeof units!=='undefined') render(); }; SPRITES[path]=im; }
+ if(!SPRITES[path]){ const im=new Image(); im.src=(path.indexOf('fx/')===0||path.indexOf('bg/')===0)?ASSET+path:LOCAL+path; im.onload=()=>{ if(typeof units!=='undefined') render(); }; SPRITES[path]=im; }
  const im=SPRITES[path]; return (im.complete&&im.naturalWidth>0)?im:null;
 }
 function drawSprite(ctx,im,cxp,cyp,h,flip){
@@ -507,6 +508,13 @@ function drawSprite(ctx,im,cxp,cyp,h,flip){
  const w=h*im.naturalWidth/im.naturalHeight;
  ctx.save(); ctx.translate(cxp,cyp); if(flip) ctx.scale(-1,1);
  ctx.drawImage(im,-w/2,-h/2,w,h); ctx.restore(); return true;
+}
+function drawSpriteFit(ctx,im,cxp,feetY,maxW,maxH,flip){ // v12 tall painterly sprites: fit inside a box, feet planted on feetY
+ if(!im) return false;
+ const s=Math.min(maxW/im.naturalWidth,maxH/im.naturalHeight);
+ const w=im.naturalWidth*s, h=im.naturalHeight*s;
+ ctx.save(); ctx.translate(cxp,feetY); if(flip) ctx.scale(-1,1);
+ ctx.drawImage(im,-w/2,-h,w,h); ctx.restore(); return true;
 }
 function drawUnit(ctx,u,lungeUnit,hitUnit){
  const px=u.x*CW, py=u.y*CH, cx=px+CW/2, cy=py+CH/2;
@@ -533,21 +541,22 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  // squad v8: ONE big hero (nearly fills the cell) + 4 troop sprites behind — no more cramming 8 tiny figures
  const flip=face<0;
  const troopIm=spriteImg(troopImgFor(u));
+ const cav=u.type==='Kỵ';
  const offs=[[-0.30,-0.26],[0.30,-0.26],[-0.31,0.10],[0.31,0.10]];
  const hitNow=u._hitUntil&&Date.now()<u._hitUntil;
  const fallenN=(u._fallenUntil&&Date.now()<u._fallenUntil)?Math.min(3,u._fallenN||0):(hitNow?1:0);
  offs.forEach(([fx,fy],i)=>{
-   const tx=cx+fx*CW+ox, ty=cy+fy*CH+oy-6;
+   const tx=cx+fx*CW+ox, ty=cy+fy*CH+oy-6, feetTy=ty+38;
    if(i<fallenN){ // troops knocked down by the blows, more fall as the damage piles up
-     ctx.save(); ctx.globalAlpha*=0.4; ctx.translate(tx,ty+10); ctx.rotate(flip?1.35:-1.35);
-     if(!drawSprite(ctx,troopIm,0,0,46,flip)) drawSoldier(ctx,0,0,13,u,face);
+     ctx.save(); ctx.globalAlpha*=0.4; ctx.translate(tx,feetTy-4); ctx.rotate(flip?1.35:-1.35);
+     if(!drawSpriteFit(ctx,troopIm,0,10,cav?92:58,cav?60:56,flip)) drawSoldier(ctx,0,0,13,u,face);
      ctx.restore(); return;
    }
-   if(!drawSprite(ctx,troopIm,tx,ty,46,flip)) drawSoldier(ctx,tx,ty,u.type==='Kỵ'?16.5:12.5,u,face);
+   if(!drawSpriteFit(ctx,troopIm,tx,feetTy,cav?98:60,cav?66:58,flip)) drawSoldier(ctx,tx,ty,u.type==='Kỵ'?16.5:12.5,u,face);
  });
  const sc=u._scale||1;
  const heroIm=spriteImg(HERO_IMG[u.name]);
- if(!drawSprite(ctx,heroIm,cx+ox,cy+oy-12,88*sc,flip)) drawGeneral(ctx,cx+ox,cy+oy,u,face);
+ if(!drawSpriteFit(ctx,heroIm,cx+ox,cy+oy+47,98*sc,114*sc,flip)) drawGeneral(ctx,cx+ox,cy+oy,u,face);
  ctx.restore();
  // BIG facing arrow at the cell edge the unit looks toward
  const fv=FACE_VEC[u.face]||[face,0];
