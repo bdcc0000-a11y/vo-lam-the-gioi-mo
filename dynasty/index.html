@@ -52,7 +52,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v12 — bộ sprite AI bán thực hoàn toàn mới</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v13 — chọn tướng là có chiêu ngay, mỗi chiêu một vẻ riêng</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -216,11 +216,13 @@ function calcDamage(att,def,tac,chainLv){
  base*=0.9+Math.random()*0.2;
  return Math.max(60,Math.round(base));
 }
-function floatDmg(u,text,cls){
+function floatDmg(u,text,cls,col){
  const layer=$('floatLayer'); if(!layer)return;
  const d=document.createElement('div'); d.className='dmgfloat '+(cls||''); d.textContent=text;
+ if(col) d.style.color=col;
+ if(cls==='skill'){ d.style.fontSize='17px'; d.style.fontWeight='800'; d.style.textShadow='0 2px 6px #000,0 0 14px rgba(0,0,0,.6)'; }
  d.style.left=((u.x+0.5)/COLS*100)+'%'; d.style.top=(u.y/ROWS*100+2)+'%';
- layer.appendChild(d); setTimeout(()=>d.remove(),1500);
+ layer.appendChild(d); setTimeout(()=>d.remove(),1600);
 }
 function showChain(n){
  const b=$('chainBanner'); b.textContent='⛓️ CHAIN ×'+n+' LIÊN HOÀN!'; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
@@ -259,6 +261,8 @@ async function animate(ms,fn){ // rAF-paced: frames land on the display's own rh
 }
 // ---------- FIGHT CHOREOGRAPHY: sparks, slash arcs, projectiles, screen shake ----------
 let parts=[], slashState=null, projState=null;
+let ghosts=[], ringState=null; // Charge II afterimages + shockwave rings (v13 skill identity)
+const TAC_COL={'Charge':'#ffe9a8','Charge II':'#ff7847','Repel':'#9adcff','Raid':'#b6ff7a','Flank':'#ffd76a','All Attack':'#ff9d5c','Fire':'#ff9a3c','Confuse':'#c07bff'};
 function spawnBurst(cx,cy,cols,n,power){
  for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=(0.6+Math.random()*1.8)*(power||1);
    parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-0.8,t0:Date.now(),dur:380+Math.random()*260,size:2.5+Math.random()*3.5,col:cols[i%cols.length]}); }
@@ -273,7 +277,8 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
  const sp=(att.side==='e'?0.8:1)*(chainLv>0?0.85:1);
  const ldx=Math.sign(def.x-att.x), ldy=Math.sign(def.y-att.y);
  const ranged=(tac&&tac.range[1]>=2)||att.type==='Quân sư';
- const fxCol=chainLv>0?'#ffd76a':tacKey==='Fire'?'#ff9a3c':tacKey==='Confuse'?'#c07bff':'#ffe9a8';
+ const fxCol=chainLv>0?'#ffd76a':(TAC_COL[tacKey]||'#ffe9a8');
+ if(tacKey&&chainLv===0) floatDmg(att,TACTICS[tacKey].name,'skill',TAC_COL[tacKey]); // the skill's NAME + its own colour float over the attacker — no two skills read alike
  let died=false;
  if(ranged){
    // caster gathers power, then the projectile FLIES across the board and explodes on the target
@@ -299,19 +304,32 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
  }
  // melee: weights per binh chủng — sword slashes 3 times, spear thrusts twice, cavalry charges through once
  const style=att.type==='Kỵ'?'charge':att.type==='Giáo'?'thrust':att.type==='Kiếm'?'slash':'heavy';
- const weights=style==='slash'?[0.3,0.3,0.4]:style==='thrust'?[0.45,0.55]:style==='charge'?[0.55,0.45]:[0.5,0.5];
+ let weights=style==='slash'?[0.3,0.3,0.4]:style==='thrust'?[0.45,0.55]:style==='charge'?[0.55,0.45]:[0.5,0.5];
+ // each tactic has its OWN rhythm: Raid = 3 lightning cuts, Flank = 2 angled cuts, Repel = ONE huge sweep, Charge II = 2 crushing blows
+ if(tacKey==='Raid') weights=[0.34,0.33,0.33];
+ else if(tacKey==='Flank') weights=[0.5,0.5];
+ else if(tacKey==='Repel') weights=[1];
+ else if(tacKey==='Charge II') weights=[0.45,0.55];
  const portions=weights.map((w,i)=>i===weights.length-1?totalDmg-weights.slice(0,-1).reduce((s,ww,j)=>s+Math.round(totalDmg*ww),0):Math.round(totalDmg*w));
  // APPROACH: dash right up to the target (cavalry keeps going THROUGH)
  const gapX=ldx*(Math.abs(def.x-att.x)-0.32)*CW, gapY=ldy*(Math.abs(def.y-att.y)-0.32)*CH;
  const over=style==='charge'?0.38:0;
- await animate((style==='charge'?260:300)*sp,t=>{ const e=t*t*(3-2*t); att._ox=(gapX+ldx*over*CW)*e; att._oy=(gapY+ldy*over*CH)*e; att._scale=1+0.18*e; });
+ // Raid/Flank sweep in from the SIDE (perpendicular), not head-on — the approach angle itself names the skill
+ const sideSign=(tacKey==='Raid'||tacKey==='Flank')?(((att.x+att.y)%2===0)?1:-1):0;
+ const sideOffX=-ldy*sideSign*CW*0.42, sideOffY=ldx*sideSign*CH*0.42;
+ await animate((style==='charge'?260:300)*sp,t=>{ const e=t*t*(3-2*t); att._ox=(gapX+sideOffX+ldx*over*CW)*e; att._oy=(gapY+sideOffY+ldy*over*CH)*e; att._scale=1+0.18*e;
+   if(tacKey==='Charge II'&&Math.random()<0.75) ghosts.push({path:HERO_IMG[att.name],x:att.x*CW+CW/2+(att._ox||0),feetY:att.y*CH+47+(att._oy||0),flip:ldx<0,t0:Date.now(),dur:320});
+   if((tacKey==='Charge'||tacKey==='Charge II')&&Math.random()<0.6) spawnBurst(att.x*CW+CW/2+(att._ox||0),att.y*CH+CH-8,['#b09a72','#8a744f'],2,0.5); // dust kicked up by the charge
+ });
  for(let i=0;i<portions.length;i++){
    if(!def.alive) break;
    const last=i===portions.length-1;
    // SWING: slash arc sweeps across the target while the attacker lunges the last few pixels
-   slashState={x:def.x,y:def.y,ang:Math.atan2(ldy,ldx)+(i%2?0.8:-0.8),t0:Date.now(),dur:300*sp,col:fxCol,thrust:style==='thrust'};
+   const swingDur=(tacKey==='Raid'?205:300)*sp;
+   slashState={x:def.x,y:def.y,ang:Math.atan2(ldy,ldx)+(sideSign?sideSign*1.85:(i%2?0.8:-0.8)),t0:Date.now(),dur:swingDur,col:fxCol,thrust:style==='thrust',wide:tacKey==='Repel'};
+   if(i===0&&(tacKey==='Charge II'||tacKey==='Repel'||tacKey==='All Attack')) ringState={x:def.x,y:def.y,t0:Date.now(),dur:430,col:fxCol}; // shockwave ring = heavy-tactic signature
    const bx=att._ox, by=att._oy;
-   await animate(300*sp,t=>{ const s=Math.sin(t*Math.PI); att._ox=bx+ldx*s*9; att._oy=by+ldy*s*9; });
+   await animate(swingDur,t=>{ const s=Math.sin(t*Math.PI); att._ox=bx+ldx*s*9; att._oy=by+ldy*s*9; });
    att._ox=bx; att._oy=by; slashState=null;
    // IMPACT: damage lands, defender recoils, troops fall, sparks fly, heavy hits stop time + shake the board
    died=applyDamage(att,def,portions[i],tacKey);
@@ -660,16 +678,33 @@ function render(lungeUnit,hitUnit){
      }
    }
  }
+ // Charge II AFTERIMAGES trailing the dash + shockwave RINGS of heavy tactics
+ if(typeof ghosts!=='undefined'&&ghosts.length){
+   const now3=Date.now(); ghosts=ghosts.filter(g=>now3-g.t0<g.dur);
+   for(const g of ghosts){ const im=spriteImg(g.path); if(!im) continue; const p=(now3-g.t0)/g.dur;
+     ctx.save(); ctx.globalAlpha=(1-p)*0.38; const s2=Math.min(98/im.naturalWidth,114/im.naturalHeight); const w2=im.naturalWidth*s2,h2=im.naturalHeight*s2;
+     ctx.translate(g.x,g.feetY); if(g.flip) ctx.scale(-1,1); ctx.drawImage(im,-w2/2,-h2,w2,h2); ctx.restore();
+   }
+ }
+ if(typeof ringState!=='undefined'&&ringState){
+   const ageR=Date.now()-ringState.t0;
+   if(ageR<ringState.dur){ const p=ageR/ringState.dur;
+     ctx.save(); ctx.globalAlpha=(1-p)*0.85; ctx.strokeStyle=ringState.col; ctx.lineWidth=5*(1-p)+1;
+     ctx.beginPath(); ctx.arc(ringState.x*CW+CW/2,ringState.y*CH+CH/2,10+p*CW*0.85,0,7); ctx.stroke(); ctx.restore();
+   } else ringState=null;
+ }
  // SLASH ARCS sweeping across the target + PROJECTILE in flight + SPARK/DUST particles
  if(typeof slashState!=='undefined'&&slashState){
    const age=Date.now()-slashState.t0;
    if(age<slashState.dur){ const p=age/slashState.dur;
      ctx.save(); ctx.translate(slashState.x*CW+CW/2,slashState.y*CH+CH/2); ctx.rotate(slashState.ang+(p-0.5)*1.7);
      ctx.lineCap='round';
-     ctx.strokeStyle=slashState.col; ctx.globalAlpha=(1-p)*0.95; ctx.lineWidth=13*(1-p*0.35);
-     ctx.beginPath(); ctx.arc(0,0,slashState.thrust?34:48,-0.85,0.85); ctx.stroke();
+     const ws=slashState.wide?1.35:1; // Repel's sweep is visibly WIDER than any other slash
+     ctx.strokeStyle=slashState.col; ctx.globalAlpha=(1-p)*0.95; ctx.lineWidth=13*(1-p*0.35)*ws;
+     ctx.beginPath(); ctx.arc(0,0,(slashState.thrust?34:48)*ws,-0.85*(slashState.wide?1.5:1),0.85*(slashState.wide?1.5:1)); ctx.stroke();
      ctx.globalAlpha=(1-p)*0.7; ctx.lineWidth=6;
-     ctx.beginPath(); ctx.arc(0,0,slashState.thrust?22:32,-0.7,0.7); ctx.stroke();
+     ctx.beginPath(); ctx.arc(0,0,(slashState.thrust?22:32)*ws,-0.7,0.7); ctx.stroke();
+     if(slashState.wide){ ctx.globalAlpha=(1-p)*0.55; ctx.lineWidth=9*(1-p*0.35); ctx.beginPath(); ctx.arc(0,0,40*ws,Math.PI-1.1,Math.PI+1.1); ctx.stroke(); }
      ctx.restore();
    }
  }
@@ -715,24 +750,39 @@ function showActionMenu(u){
  const addBtn=(txt,cls,fn)=>{ const b=document.createElement('button'); b.textContent=txt; if(cls)b.className=cls; b.onclick=fn; m.appendChild(b); };
  if(anyAttackTarget(u)) addBtn('⚔️ Đánh thường','',()=>startTargeting(u,null));
  for(const k of u.tactics){ if(targetsFor(u,k).length) addBtn(TACTICS[k].name,'tac',()=>startTargeting(u,k)); }
+ for(const k of u.tactics){ if(!targetsFor(u,k).length) addBtn(TACTICS[k].name+' — cần áp sát','warn',()=>armSkillMove(u,k)); } // out of reach ≠ unusable: tap to charge into a firing position
  if(!anyAttackTarget(u)&&!u.tactics.some(k=>targetsFor(u,k).length)&&units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2&&isBehind(u,v))){
    const note=document.createElement('div'); note.style.cssText='width:100%;font-size:12.5px;color:#ff9d5c;line-height:1.45';
    note.innerHTML=`🚫 Địch đang ở <b>sau lưng</b> ${u.name} (đang quay mặt ${FACE_TXT[u.face]}) — quay lưng thì <b>không đánh, không ASSIST/chain được</b>. Di chuyển vòng qua hoặc bấm Chờ để quay mặt lại.`;
    m.appendChild(note);
  }
  addBtn('⏸️ Chờ + quay mặt trên map','',()=>{ showFacingMenu(u); });
- const back=document.createElement('button'); back.textContent='↩️ Hủy di chuyển'; back.onclick=()=>{ u.x=movedFrom.x; u.y=movedFrom.y; selected=u; highlightMove=reachable(u); highlightAtk=[]; showInfo(u); clearMenu(); log(`${u.name} quay lại vị trí cũ.`); render(); }; m.appendChild(back);
- log(`<b>${u.name}</b> đã di chuyển — chọn hành động.`);
+ if(movedFrom&&(movedFrom.x!==u.x||movedFrom.y!==u.y)){ const back=document.createElement('button'); back.textContent='↩️ Hủy di chuyển'; back.onclick=()=>{ u.x=movedFrom.x; u.y=movedFrom.y; selected=u; highlightMove=reachable(u); highlightAtk=[]; showInfo(u); clearMenu(); log(`${u.name} quay lại vị trí cũ.`); render(); }; m.appendChild(back); }
+ log(`<b>${u.name}</b> — chạm ô sáng để di chuyển, hoặc chọn hành động ngay tại chỗ.`);
+}
+let armAfterMove=null;
+function targetsFrom(u,tacKey,x,y){ const t=TACTICS[tacKey]; const out=[]; for(const v of units){ if(!v.alive||v.side===u.side)continue; const d=Math.abs(v.x-x)+Math.abs(v.y-y); if(d>=t.range[0]&&d<=t.range[1]) out.push(v); } return out; }
+function armSkillMove(u,k){
+ if(targetsFrom(u,k,u.x,u.y).length){ startTargeting(u,k); return; } // already in range (maybe just facing) — go straight to targeting
+ const tiles=[...reachable(u)].filter(t=>targetsFrom(u,k,t.x,t.y).length);
+ if(!tiles.length){ log(`🚫 ${TACTICS[k].name}: trong tầm di chuyển không có vị trí nào đánh tới địch — địch quá xa.`); return; }
+ armAfterMove={unit:u,tacKey:k}; selected=u; highlightMove=tiles; highlightAtk=[];
+ log(`🎯 ${TACTICS[k].name}: chạm một ô sáng để ${u.name} lao tới đúng vị trí tung chiêu.`);
+ render();
 }
 function startTargeting(u,tacKey){
- const tgts=tacKey?targetsFor(u,tacKey):units.filter(v=>v.alive&&v.side!==u.side&&dist(u,v)===1&&!isBehind(u,v));
+ let tgts=tacKey?targetsFor(u,tacKey):units.filter(v=>v.alive&&v.side!==u.side&&dist(u,v)===1&&!isBehind(u,v));
+ if(!tgts.length){ // enemy IS in range but behind the striker: the striker turns to face them (the main blow always auto-faces; only ASSIST/chain still demands true facing)
+   const inR=tacKey?targetsFrom(u,tacKey,u.x,u.y):units.filter(v=>v.alive&&v.side!==u.side&&dist(u,v)===1);
+   if(inR.length){ u.face=faceToward(u,inR[0]); log(`🧭 ${u.name} xoay mặt về phía ${inR[0].name} để ra đòn.`); tgts=tacKey?targetsFor(u,tacKey):units.filter(v=>v.alive&&v.side!==u.side&&dist(u,v)===1&&!isBehind(u,v)); }
+ }
  highlightMove=[]; highlightAtk=tgts.map(v=>({x:v.x,y:v.y}));
  pendingAction={unit:u,tacKey};
  log(tacKey?`Chọn mục tiêu cho ${TACTICS[tacKey].name} (ô đỏ).`:'Chọn mục tiêu đánh thường (ô đỏ). Chạm lại tướng mình để hủy.');
  render();
 }
 let pendingAction=null;
-function finishUnit(u){ u.acted=true; selected=null; highlightMove=[]; highlightAtk=[]; pendingAction=null; clearMenu(); showInfo(null); render(); checkEnd(); }
+function finishUnit(u){ u.acted=true; selected=null; highlightMove=[]; highlightAtk=[]; pendingAction=null; armAfterMove=null; clearMenu(); showInfo(null); render(); checkEnd(); }
 let facingFor=null;
 function showFacingMenu(u){
  // facing is picked by tapping the MAP itself (no direction buttons): 4 gold arrows appear around the unit
@@ -773,13 +823,15 @@ async function onCell(x,y){
      movedFrom={x:selected.x,y:selected.y};
      const mv=selected; highlightMove=[]; busy=true; render();
      await glideMove(mv,x,y);
-     busy=false; selected=mv; showActionMenu(mv); return;
+     busy=false; selected=mv;
+     if(armAfterMove&&armAfterMove.unit===mv){ const k2=armAfterMove.tacKey; armAfterMove=null; startTargeting(mv,k2); render(); return; }
+     showActionMenu(mv); return;
    }
-   if(u&&u.side==='p'&&!u.acted){ selected=u; highlightMove=reachable(u); showInfo(u); clearMenu(); render(); return; }
+   if(u&&u.side==='p'&&!u.acted){ selected=u; movedFrom={x:u.x,y:u.y}; highlightMove=reachable(u); showInfo(u); showActionMenu(u); render(); return; }
    if(u===selected){ movedFrom={x:u.x,y:u.y}; highlightMove=[]; render(); showActionMenu(u); return; }
    return;
  }
- if(u){ showInfo(u); if(u.side==='p'&&!u.acted){ selected=u; highlightMove=reachable(u); clearMenu(); } render(); }
+ if(u){ showInfo(u); if(u.side==='p'&&!u.acted){ selected=u; movedFrom={x:u.x,y:u.y}; highlightMove=reachable(u); showActionMenu(u); } render(); }
 }
 // canvas taps -> grid cells
 window.addEventListener('load',()=>{
