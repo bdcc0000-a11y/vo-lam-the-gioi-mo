@@ -362,7 +362,9 @@ function render(lungeUnit,hitUnit){
     if(u.x===0){ d.style.left='0.8%'; d.style.transform='translate(0,0)'; }
     else if(u.x===COLS-1){ d.style.left='99.2%'; d.style.transform='translate(-100%,0)'; }
     else d.style.left=((u.x+0.5)/COLS*100)+'%';
-    d.style.top=((u.y+1)/ROWS*100-4.5)+'%';
+    // plaques are wider than a cell, so same-row neighbours collide: stagger odd columns up 19px (visual check round 2)
+    d.style.top=`calc(${((u.y+1)/ROWS*100-4.5)}% - ${(u.x%2===1)?19:0}px)`;
+    d.style.zIndex=String(2+(u.x%2));
     d.innerHTML=`${u.name} <span class="tpn">${u.troops.toLocaleString('vi-VN')}</span>`;
     layer.appendChild(d); } }
  const pAlive=units.filter(u=>u.alive&&u.side==='p').length, eAlive=units.filter(u=>u.alive&&u.side==='e').length;
