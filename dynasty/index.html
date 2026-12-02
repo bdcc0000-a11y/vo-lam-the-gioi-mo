@@ -436,9 +436,9 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+42,53,17,0,0,7); ctx.fill();
  ctx.strokeStyle=FAC[u.side].flag; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+42,53,17,0,0,7); ctx.stroke();
  // FACTION BANNER at the cell's top-left corner: solid 蜀 blue / 魏 red block, big readable character
- ctx.fillStyle=FAC[u.side].flag; ctx.fillRect(px+3,py+3,30,18);
- ctx.strokeStyle='rgba(0,0,0,.65)'; ctx.lineWidth=1.4; ctx.strokeRect(px+3,py+3,30,18);
- ctx.fillStyle='#fff'; ctx.font='bold 14px Georgia,serif'; ctx.textAlign='center'; ctx.fillText(FAC[u.side].char,px+18,py+17);
+ ctx.fillStyle=FAC[u.side].flag; ctx.fillRect(px+3,py+3,40,25);
+ ctx.strokeStyle='rgba(0,0,0,.65)'; ctx.lineWidth=1.6; ctx.strokeRect(px+3,py+3,40,25);
+ ctx.fillStyle='#fff'; ctx.font='bold 21px Georgia,serif'; ctx.textAlign='center'; ctx.fillText(FAC[u.side].char,px+23,py+23);
  // ground shadow so the squad stands ON the earth, not floating
  ctx.fillStyle='rgba(0,0,0,.30)'; ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+44,44,11,0,0,7); ctx.fill();
  if(selected===u){ ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(cx,cy+44,48,13,0,0,7); ctx.stroke();
