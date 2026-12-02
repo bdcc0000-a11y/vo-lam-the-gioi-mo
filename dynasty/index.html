@@ -84,7 +84,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v4 — có Movie giao tranh</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v5 — hướng mặt + Chain Skill mở rộng</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -105,7 +105,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
     <div id="log"></div>
   </div>
 </div>
-<p class="help">📌 <b>Charge / Repel</b> đẩy địch lùi — nếu địch văng tới sát đồng minh chưa ra đòn trong dây chuyền, đồng minh <b style="color:#ff9f2e">tự kích hoạt chiêu nối tiếp</b>, mỗi mắt xích +25% dame. <b>Raid</b> đánh hông/sau lưng mạnh hơn. <b>Hỏa Công</b> của quân sư tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được — giữ cửa sông là giữ mạng.</p>
+<p class="help">📌 <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là được chọn hướng quay mặt (mũi tên vàng trên map) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; vòng ra sau lưng địch mà đánh. <b>Hỏa Công</b> tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</p>
 <div id="overlay"><div class="card"><h2 id="ovTitle"></h2><p id="ovText"></p><br><button onclick="location.reload()">Chơi ván mới</button></div></div>
 <div id="movie">
   <img id="mvBg" src="../tam-quoc/assets/bg/battle-bg.jpg" alt="">
@@ -149,8 +149,18 @@ const ASSET='../tam-quoc/assets/';
 const HERO_IMG={'Lưu Bị':'heroes/thuc-luu-bi.png','Quan Vũ':'heroes/thuc-quan-vu.png','Trương Phi':'heroes/thuc-truong-phi.png','Triệu Vân':'heroes/thuc-trieu-van.png','Gia Cát Lượng':'heroes/thuc-gia-cat-luong.png','Tào Tháo':'heroes/nguy-tao-thao.png','Hạ Hầu Đôn':'heroes/nguy-ha-hau-don.png','Trương Liêu':'heroes/nguy-truong-lieu.png','Hứa Chử':'heroes/nguy-hua-chu.png','Từ Hoảng':'heroes/nguy-tu-hoang.png'};
 const TROOP_IMG={'Giáo':'troops/giao-truong-thuong.png','Kiếm':'troops/kiem-kiem-binh.png','Quân sư':'troops/giap-van-nhan.png'};
 function troopImgFor(u){ if(u.type==='Kỵ') return u.name==='Triệu Vân'?'troops/ky-bach-ma-ky.png':'troops/ky-thiet-giap-ky.png'; return TROOP_IMG[u.type]||TROOP_IMG['Kiếm']; }
+const FACE_VEC={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]};
+const FACE_TXT={E:'Đông ➡️',W:'Tây ⬅️',N:'Bắc ⬆️',S:'Nam ⬇️'};
 function mkUnit(name,icon,side,x,y,type,war,inte,troops,morale,move,tactics){
- return {name,icon,side,x,y,type,war,inte,troops,maxTroops:troops,morale,move,tactics,acted:false,alive:true,img:HERO_IMG[name],lord:(name==='Lưu Bị'||name==='Tào Tháo')};
+ return {name,icon,side,x,y,type,war,inte,troops,maxTroops:troops,morale,move,tactics,acted:false,alive:true,face:side==='p'?'E':'W',img:HERO_IMG[name],lord:(name==='Lưu Bị'||name==='Tào Tháo')};
+}
+// positional multiplier from the DEFENDER's facing: rear hit hurts most, frontal least
+function posMult(att,def){
+ const av=[Math.sign(att.x-def.x),Math.sign(att.y-def.y)];
+ const fv=FACE_VEC[def.face]||[def.side==='e'?-1:1,0];
+ if(av[0]===-fv[0]&&av[1]===-fv[1]) return 1.3;  // attacker stands behind the defender
+ if(av[0]===fv[0]&&av[1]===fv[1]) return 1.0;   // frontal
+ return 1.15;                                     // side / flank
 }
 let units, turn, phase, selected, movedFrom, busy, gameOver;
 function newGame(){
@@ -210,11 +220,8 @@ function calcDamage(att,def,tac,chainLv){
  base*=1+0.25*chainLv;
  base*=TDEF[terrAt(def.x,def.y)];
  base*=0.75+att.morale/400;
- if(tac==='Raid'||tac==='Flank'){
-   const dx=att.x-def.x, dy=att.y-def.y;
-   const rear = def.side==='e' ? dx>0 : dx<0;
-   if(rear) base*=1.4; else if(dy!==0) base*=1.2;
- }
+ base*=posMult(att,def); // facing matters for every hit now
+ if((tac==='Raid'||tac==='Flank')&&posMult(att,def)>1) base*=1.12; // Raid/Flank exploit loose facing extra hard
  base*=0.9+Math.random()*0.2;
  return Math.max(60,Math.round(base));
 }
@@ -314,7 +321,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  if(tac&&movieOn){ await playMovie(att,def,tacKey,dmg,chainLv); }
  else { render(att,def); await sleep(380); }
  const label=tac?tac.name:'Đánh thường';
- log(`${chainLv>0?'⛓️ ':''}<b>${att.name}</b> dùng ${label} lên <b>${def.name}</b>: <b>${dmg.toLocaleString('vi-VN')}</b> dame${chainLv>0?` (Chain ×${chainLv+1}: +${chainLv*25}%)`:''}`, att.side==='p'?'good':'bad');
+ log(`${chainLv>0?'⛓️ ':''}<b>${att.name}</b> dùng ${label} lên <b>${def.name}</b>: <b>${dmg.toLocaleString('vi-VN')}</b> dame${posMult(att,def)>=1.3?' 🎯 <b>ĐÁNH SAU LƯNG ×1,3!</b>':posMult(att,def)>=1.15?' ↪️ đánh hông ×1,15':''}${chainLv>0?` (Chain ×${chainLv+1}: +${chainLv*25}%)`:''}`, att.side==='p'?'good':'bad');
  const died=applyDamage(att,def,dmg,tacKey);
  if(tac&&tac.splash&&!died){
    for(const v of units){ if(v.alive&&v.side===def.side&&v!==def&&dist(v,def)===1){
@@ -324,15 +331,24 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  if(tac&&tac.push&&def.alive){ pushed=pushUnit(att,def,tac.push); if(pushed) log(`↳ ${def.name} bị đẩy văng tới ô (${def.x+1},${def.y+1})`); }
  render(att,def);
  await sleep(420);
- if(pushed&&def.alive&&tac){
-   const allies=units.filter(u=>u.alive&&u.side===att.side&&u!==att&&!chainedSet.has(u.name)&&dist(u,def)===1&&u.tactics.some(k=>TACTICS[k].push>0))
-                     .sort((a,b)=>b.war-a.war);
-   if(allies.length){
-     const next=allies[0];
-     const nextTac=next.tactics.find(k=>TACTICS[k].push>0);
+ // CHAIN SKILL (widened, like the original): after ANY tactic, an ally next to the target
+ // whose own tactic can reach the target links in — push or not. Max 4 links total.
+ if(def.alive&&tac&&chainLv<3){
+   const cands=[];
+   for(const u of units){
+     if(!u.alive||u.side!==att.side||u===att||chainedSet.has(u.name)) continue;
+     const usable=u.tactics.filter(k=>targetsFor(u,k).includes(def));
+     if(!usable.length) continue;
+     // prefer a push tactic (keeps the enemy moving into more allies), else the hardest hitter
+     usable.sort((a,b)=>((TACTICS[b].push>0)-(TACTICS[a].push>0))||(TACTICS[b].mult-TACTICS[a].mult));
+     cands.push({u,tac:usable[0]});
+   }
+   cands.sort((a,b)=>b.u.war-a.u.war);
+   if(cands.length){
+     const {u:next,tac:nextTac}=cands[0];
      chainedSet.add(next.name);
      showChain(chainLv+2);
-     log(`⛓️ <b>CHAIN!</b> ${def.name} văng vào tầm của ${next.name} — ${next.name} tự nối chiêu ${TACTICS[nextTac].name}!`,'chainlog');
+     log(`⛓️ <b>CHAIN SKILL!</b> ${next.name} đang kề ${def.name} — tự nối chiêu ${TACTICS[nextTac].name}!`,'chainlog');
      await sleep(350);
      await performAction(next,def,nextTac,chainLv+1,chainedSet);
    }
@@ -419,7 +435,9 @@ function drawSoldier(ctx,cx,cy,s,u,face){
  ctx.fillStyle=F.flag; ctx.fillRect(cx-s*0.03,cy-s*0.56,s*0.06,s*0.1); // plume nub
  // weapon by squad type, tilted toward facing
  ctx.strokeStyle='#c8ccd4'; ctx.lineWidth=Math.max(1.4,s*0.055); ctx.beginPath();
- if(u.type==='Giáo'){ ctx.moveTo(cx+face*s*0.16,cy+s*0.3); ctx.lineTo(cx+face*s*0.52,cy-s*0.52); }
+ if(u.face==='N'){ ctx.moveTo(cx+s*0.14,cy+s*0.24); ctx.lineTo(cx+s*0.2,cy-s*0.6); }       // weapon points up
+ else if(u.face==='S'){ ctx.moveTo(cx+s*0.14,cy-s*0.05); ctx.lineTo(cx+s*0.24,cy+s*0.55); } // weapon points down
+ else if(u.type==='Giáo'){ ctx.moveTo(cx+face*s*0.16,cy+s*0.3); ctx.lineTo(cx+face*s*0.52,cy-s*0.52); }
  else if(u.type==='Quân sư'){ ctx.strokeStyle='#e8e2cc'; ctx.moveTo(cx+face*s*0.2,cy+s*0.1); ctx.lineTo(cx+face*s*0.44,cy-s*0.3); }
  else { ctx.moveTo(cx+face*s*0.2,cy+s*0.28); ctx.lineTo(cx+face*s*0.5,cy-s*0.18); }
  ctx.stroke();
@@ -438,7 +456,7 @@ function drawGeneral(ctx,cx,cy,u,face){
 }
 function drawUnit(ctx,u,lungeUnit,hitUnit){
  const px=u.x*CW, py=u.y*CH, cx=px+CW/2, cy=py+CH/2;
- let ox=0, oy=0; const face=u.side==='p'?1:-1;
+ let ox=0, oy=0; const face=u.face==='E'?1:u.face==='W'?-1:(u.side==='p'?1:-1);
  if(lungeUnit===u){ ox=face*16; }
  if(hitUnit===u&&hitUnit!==lungeUnit){ ox=(hash2(u.x*7+turn,u.y)>0.5?5:-5); }
  if(selected===u){ ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(cx,cy+34,44,13,0,0,7); ctx.stroke();
@@ -451,6 +469,16 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  for(const [fx,fy] of offs) drawSoldier(ctx,cx+fx*CW+ox,cy+fy*CH+oy,ss,u,face);
  drawGeneral(ctx,cx+ox,cy+oy,u,face);
  ctx.restore();
+ // facing arrow at the cell edge the unit looks toward
+ const fv=FACE_VEC[u.face]||[face,0];
+ const ax=cx+fv[0]*(CW/2-13)+ox, ay=cy+fv[1]*(CH/2-13)+oy;
+ ctx.fillStyle='#ffd23f'; ctx.strokeStyle='rgba(0,0,0,.65)'; ctx.lineWidth=1.4;
+ ctx.beginPath();
+ if(fv[0]===1){ ctx.moveTo(ax+9,ay); ctx.lineTo(ax-6,ay-7); ctx.lineTo(ax-6,ay+7); }
+ else if(fv[0]===-1){ ctx.moveTo(ax-9,ay); ctx.lineTo(ax+6,ay-7); ctx.lineTo(ax+6,ay+7); }
+ else if(fv[1]===1){ ctx.moveTo(ax,ay+9); ctx.lineTo(ax-7,ay-6); ctx.lineTo(ax+7,ay-6); }
+ else { ctx.moveTo(ax,ay-9); ctx.lineTo(ax-7,ay+6); ctx.lineTo(ax+7,ay+6); }
+ ctx.closePath(); ctx.fill(); ctx.stroke();
  if(hitUnit===u&&hitUnit!==lungeUnit){ ctx.fillStyle='rgba(255,60,40,.22)'; ctx.fillRect(px,py,CW,CH); }
 }
 function drawPlaque(ctx,u){
@@ -499,7 +527,7 @@ function showInfo(u){
  <div class="bar"><i style="width:${Math.max(0,u.troops/u.maxTroops*100)}%"></i></div>
  <div style="font-size:12px">🪖 Quân: <b>${u.troops.toLocaleString('vi-VN')}</b> / ${u.maxTroops.toLocaleString('vi-VN')} &nbsp; Võ ${u.war} · Trí ${u.inte} · Đi ${u.move}</div>
  <div class="bar mor"><i style="width:${u.morale}%"></i></div>
- <div style="font-size:12px">🔥 Sĩ khí: <b>${u.morale}</b> &nbsp;·&nbsp; Chiêu: ${u.tactics.join(', ')}</div></div></div>`;
+ <div style="font-size:12px">🔥 Sĩ khí: <b>${u.morale}</b> &nbsp;·&nbsp; 🧭 Mặt hướng: <b>${FACE_TXT[u.face]||''}</b> &nbsp;·&nbsp; Chiêu: ${u.tactics.join(', ')}</div></div></div>`;
 }
 function clearMenu(){ $('menu').innerHTML=''; }
 function showActionMenu(u){
@@ -507,7 +535,7 @@ function showActionMenu(u){
  const addBtn=(txt,cls,fn)=>{ const b=document.createElement('button'); b.textContent=txt; if(cls)b.className=cls; b.onclick=fn; m.appendChild(b); };
  if(anyAttackTarget(u)) addBtn('⚔️ Đánh thường','',()=>startTargeting(u,null));
  for(const k of u.tactics){ if(targetsFor(u,k).length) addBtn(TACTICS[k].name,'tac',()=>startTargeting(u,k)); }
- addBtn('⏸️ Chờ (kết thúc tướng này)','',()=>{ finishUnit(u); });
+ addBtn('⏸️ Chờ + chọn hướng mặt','',()=>{ showFacingMenu(u); });
  const back=document.createElement('button'); back.textContent='↩️ Hủy di chuyển'; back.onclick=()=>{ u.x=movedFrom.x; u.y=movedFrom.y; selected=u; highlightMove=reachable(u); highlightAtk=[]; showInfo(u); clearMenu(); log(`${u.name} quay lại vị trí cũ.`); render(); }; m.appendChild(back);
  log(`<b>${u.name}</b> đã di chuyển — chọn hành động.`);
 }
@@ -520,6 +548,16 @@ function startTargeting(u,tacKey){
 }
 let pendingAction=null;
 function finishUnit(u){ u.acted=true; selected=null; highlightMove=[]; highlightAtk=[]; pendingAction=null; clearMenu(); showInfo(null); render(); checkEnd(); }
+function showFacingMenu(u){
+ clearMenu(); showInfo(u); render();
+ const m=$('menu');
+ const note=document.createElement('div'); note.style.cssText='width:100%;font-size:13px;color:#f0c75e'; note.innerHTML=`🧭 <b>${u.name}</b> dừng tại đây — chọn <b>hướng quay mặt</b> (bị đánh sau lưng đau nhất, chính diện nhẹ nhất):`; m.appendChild(note);
+ for(const d of ['N','W','E','S']){
+   const b=document.createElement('button'); b.textContent=FACE_TXT[d]; if(u.face===d)b.style.borderColor='#ffd23f';
+   b.onclick=()=>{ u.face=d; log(`🧭 ${u.name} quay mặt về hướng ${FACE_TXT[d]}.`); finishUnit(u); };
+   m.appendChild(b);
+ }
+}
 async function onCell(x,y){
  if(busy||gameOver||phase!=='player')return;
  const u=unitAt(x,y);
@@ -528,7 +566,9 @@ async function onCell(x,y){
      busy=true; clearMenu();
      const att=pendingAction.unit, tacKey=pendingAction.tacKey; pendingAction=null; highlightAtk=[];
      await performAction(att,u,tacKey,0,new Set([att.name]));
-     busy=false; finishUnit(att); return;
+     busy=false; checkEnd();
+     if(gameOver){ att.acted=true; selected=null; clearMenu(); render(); return; }
+     showFacingMenu(att); return;
    }
    if(u===pendingAction.unit){ pendingAction=null; highlightAtk=[]; showActionMenu(u); render(); return; }
    return;
@@ -564,7 +604,10 @@ async function enemyPhase(){
    const target=foes[0];
    const reach=reachable(e); reach.push({x:e.x,y:e.y});
    reach.sort((a,b)=>dist(a,target)-dist(b,target));
-   const dest=reach[0]; e.x=dest.x; e.y=dest.y; render(); await sleep(420);
+   const dest=reach[0]; e.x=dest.x; e.y=dest.y;
+   // AI turns to face its target when it stops — leaving its back open is a real risk now
+   { const dx=target.x-e.x, dy=target.y-e.y; e.face=Math.abs(dx)>=Math.abs(dy)?(dx>=0?'E':'W'):(dy>=0?'S':'N'); }
+   render(); await sleep(420);
    if(dist(e,target)<=2){
      const usable=e.tactics.map(k=>({k,tg:targetsFor(e,k)})).filter(o=>o.tg.length);
      if(usable.length){
