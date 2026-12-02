@@ -219,7 +219,7 @@ function floatDmg(u,text,cls){
  const layer=$('floatLayer'); if(!layer)return;
  const d=document.createElement('div'); d.className='dmgfloat '+(cls||''); d.textContent=text;
  d.style.left=((u.x+0.5)/COLS*100)+'%'; d.style.top=(u.y/ROWS*100+2)+'%';
- layer.appendChild(d); setTimeout(()=>d.remove(),1050);
+ layer.appendChild(d); setTimeout(()=>d.remove(),1500);
 }
 function showChain(n){
  const b=$('chainBanner'); b.textContent='⛓️ CHAIN ×'+n+' LIÊN HOÀN!'; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
@@ -271,51 +271,51 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
  let died=false;
  if(ranged){
    // caster gathers power, then the projectile FLIES across the board and explodes on the target
-   await animate(200*sp,t=>{ att._scale=1+Math.sin(t*Math.PI)*0.3; }); att._scale=1;
-   projState={x0:att.x*CW+CW/2,y0:att.y*CH+CH/2,x1:def.x*CW+CW/2,y1:def.y*CH+CH/2,t0:Date.now(),dur:340*sp,path:tac?FX_FOR[tacKey]:'fx/fx-purple.png'};
-   await animate(340*sp,()=>{}); projState=null;
+   await animate(260*sp,t=>{ att._scale=1+Math.sin(t*Math.PI)*0.3; }); att._scale=1;
+   projState={x0:att.x*CW+CW/2,y0:att.y*CH+CH/2,x1:def.x*CW+CW/2,y1:def.y*CH+CH/2,t0:Date.now(),dur:420*sp,path:tac?FX_FOR[tacKey]:'fx/fx-purple.png'};
+   await animate(420*sp,()=>{}); projState=null;
    fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx/fx-fire.png',t0:Date.now(),dur:520};
-   def._hitUntil=Date.now()+700; def._fallenN=3; def._fallenUntil=Date.now()+1300;
+   def._hitUntil=Date.now()+700; def._fallenN=3; def._fallenUntil=Date.now()+2000;
    spawnBurst(def.x*CW+CW/2,def.y*CH+CH/2,['#ffb03a','#ff6a2a','#ffe9a8'],16,1.4);
    shakeBoard(totalDmg>=1600?7:4); render(att,def); await sleep(90); // hit-stop
    died=applyDamage(att,def,totalDmg,tacKey);
-   await sleep(330*sp); fxState=null;
+   await sleep(430*sp); fxState=null;
    return died;
  }
  // melee: weights per binh chủng — sword slashes 3 times, spear thrusts twice, cavalry charges through once
  const style=att.type==='Kỵ'?'charge':att.type==='Giáo'?'thrust':att.type==='Kiếm'?'slash':'heavy';
- const weights=style==='slash'?[0.3,0.3,0.4]:style==='thrust'?[0.45,0.55]:style==='charge'?[1]:[0.5,0.5];
+ const weights=style==='slash'?[0.3,0.3,0.4]:style==='thrust'?[0.45,0.55]:style==='charge'?[0.55,0.45]:[0.5,0.5];
  const portions=weights.map((w,i)=>i===weights.length-1?totalDmg-weights.slice(0,-1).reduce((s,ww,j)=>s+Math.round(totalDmg*ww),0):Math.round(totalDmg*w));
  // APPROACH: dash right up to the target (cavalry keeps going THROUGH)
  const gapX=ldx*(Math.abs(def.x-att.x)-0.32)*CW, gapY=ldy*(Math.abs(def.y-att.y)-0.32)*CH;
  const over=style==='charge'?0.38:0;
- await animate((style==='charge'?170:210)*sp,t=>{ const e=t*t*(3-2*t); att._ox=(gapX+ldx*over*CW)*e; att._oy=(gapY+ldy*over*CH)*e; att._scale=1+0.18*e; });
+ await animate((style==='charge'?260:300)*sp,t=>{ const e=t*t*(3-2*t); att._ox=(gapX+ldx*over*CW)*e; att._oy=(gapY+ldy*over*CH)*e; att._scale=1+0.18*e; });
  for(let i=0;i<portions.length;i++){
    if(!def.alive) break;
    const last=i===portions.length-1;
    // SWING: slash arc sweeps across the target while the attacker lunges the last few pixels
-   slashState={x:def.x,y:def.y,ang:Math.atan2(ldy,ldx)+(i%2?0.8:-0.8),t0:Date.now(),dur:190*sp,col:fxCol,thrust:style==='thrust'};
+   slashState={x:def.x,y:def.y,ang:Math.atan2(ldy,ldx)+(i%2?0.8:-0.8),t0:Date.now(),dur:300*sp,col:fxCol,thrust:style==='thrust'};
    const bx=att._ox, by=att._oy;
-   await animate(190*sp,t=>{ const s=Math.sin(t*Math.PI); att._ox=bx+ldx*s*9; att._oy=by+ldy*s*9; });
+   await animate(300*sp,t=>{ const s=Math.sin(t*Math.PI); att._ox=bx+ldx*s*9; att._oy=by+ldy*s*9; });
    att._ox=bx; att._oy=by; slashState=null;
    // IMPACT: damage lands, defender recoils, troops fall, sparks fly, heavy hits stop time + shake the board
    died=applyDamage(att,def,portions[i],tacKey);
    def._hitUntil=Date.now()+520;
    def._fallenN=Math.min(3,(def._fallenN&&Date.now()<def._fallenUntil?def._fallenN:0)+Math.max(1,Math.round(portions[i]/def.maxTroops*7)));
-   def._fallenUntil=Date.now()+1400;
+   def._fallenUntil=Date.now()+2000;
    spawnBurst(def.x*CW+CW/2,def.y*CH+CH/2,['#ffe9a8','#ffb03a','#ffffff'],last?14:9,last?1.3:0.9);
    if(last){ fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx/fx-slash.png',t0:Date.now(),dur:430}; }
    if(portions[i]>=850||last){ shakeBoard(portions[i]>=1600?7:4); }
    const rx=ldx*13, ry=ldy*13, fx0=def._ox||0, fy0=def._oy||0;
-   await animate(170*sp,t=>{ const d=Math.sin(Math.min(1,t)*Math.PI); def._ox=fx0+rx*d; def._oy=fy0+ry*d; });
+   await animate(260*sp,t=>{ const d=Math.sin(Math.min(1,t)*Math.PI); def._ox=fx0+rx*d; def._oy=fy0+ry*d; });
    def._ox=fx0; def._oy=fy0;
-   if(last||portions[i]>=850) await sleep(60); // hit-stop on the heavy beat
+   if(last||portions[i]>=850) await sleep(110); // hit-stop on the heavy beat
    if(died) break;
  }
  fxState=null;
  // RETURN: dash back to the home cell
  const hx=att._ox, hy=att._oy;
- await animate(160*sp,t=>{ att._ox=hx*(1-t); att._oy=hy*(1-t); att._scale=1+0.18*(1-t); });
+ await animate(240*sp,t=>{ att._ox=hx*(1-t); att._oy=hy*(1-t); att._scale=1+0.18*(1-t); });
  att._ox=0; att._oy=0; att._scale=1; render();
  return died;
 }
