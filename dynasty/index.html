@@ -52,7 +52,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v10 — giao tranh như thật: áp sát, chém nhiều nhịp, lính ngã dần</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v11 — hết giật, skill riêng từng chiêu</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -249,14 +249,19 @@ function pushUnit(att,def,cells){
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // ---------- ON-MAP COMBAT ANIMATION (no movie: the fight happens right on the board, with real sprites) ----------
 let fxState=null; // {x,y,path,t0,dur} — big FX image bursting over the target's cell
+let multiFx=[]; // extra simultaneous FX bursts (fire pillars on splash victims, confuse vortex…)
 const FX_FOR={Charge:'fx/fx-slash.png','Charge II':'fx/fx-slash.png',Repel:'fx/fx-slash.png',Raid:'fx/fx-slash.png',Flank:'fx/fx-slash.png','All Attack':'fx/fx-slash.png',Fire:'fx/fx-fire.png',Confuse:'fx/fx-purple.png'};
-async function animate(ms,fn){ const t0=Date.now(); for(;;){ const t=Math.min(1,(Date.now()-t0)/ms); fn(t); render(); if(t>=1)break; await sleep(40); } }
+const rafNext=()=>new Promise(r=>{ if(typeof requestAnimationFrame!=='undefined') requestAnimationFrame(()=>r()); else setTimeout(r,16); });
+async function animate(ms,fn){ // rAF-paced: frames land on the display's own rhythm instead of a coarse 40ms poll
+ const t0=Date.now();
+ for(;;){ const t=Math.min(1,(Date.now()-t0)/ms); fn(t); render(); if(t>=1)break; await rafNext(); }
+}
 // ---------- FIGHT CHOREOGRAPHY: sparks, slash arcs, projectiles, screen shake ----------
 let parts=[], slashState=null, projState=null;
 function spawnBurst(cx,cy,cols,n,power){
  for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=(0.6+Math.random()*1.8)*(power||1);
    parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-0.8,t0:Date.now(),dur:380+Math.random()*260,size:2.5+Math.random()*3.5,col:cols[i%cols.length]}); }
- if(parts.length>240) parts.splice(0,parts.length-240);
+ if(parts.length>130) parts.splice(0,parts.length-130);
 }
 function shakeBoard(mag){
  const bw=$('boardWrap'); if(!bw||!bw.style) return; let n=0;
@@ -267,7 +272,7 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
  const sp=(att.side==='e'?0.8:1)*(chainLv>0?0.85:1);
  const ldx=Math.sign(def.x-att.x), ldy=Math.sign(def.y-att.y);
  const ranged=(tac&&tac.range[1]>=2)||att.type==='Quân sư';
- const fxCol=tacKey==='Fire'?'#ff9a3c':tacKey==='Confuse'?'#c07bff':'#ffe9a8';
+ const fxCol=chainLv>0?'#ffd76a':tacKey==='Fire'?'#ff9a3c':tacKey==='Confuse'?'#c07bff':'#ffe9a8';
  let died=false;
  if(ranged){
    // caster gathers power, then the projectile FLIES across the board and explodes on the target
@@ -275,6 +280,15 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
    projState={x0:att.x*CW+CW/2,y0:att.y*CH+CH/2,x1:def.x*CW+CW/2,y1:def.y*CH+CH/2,t0:Date.now(),dur:420*sp,path:tac?FX_FOR[tacKey]:'fx/fx-purple.png'};
    await animate(420*sp,()=>{}); projState=null;
    fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx/fx-fire.png',t0:Date.now(),dur:520};
+   if(tacKey==='Fire'){ // staggered fire pillars erupting one after another on the target cell
+     multiFx.push({x:def.x,y:def.y,path:'fx/fx-fire.png',t0:Date.now()+130,dur:430,size:1.5});
+     multiFx.push({x:def.x,y:def.y,path:'fx/fx-fire.png',t0:Date.now()+260,dur:430,size:1.8});
+   }
+   if(tacKey==='Confuse'){ // purple vortex + dizzy stars over the victim
+     multiFx.push({x:def.x,y:def.y,path:'fx/fx-purple.png',t0:Date.now()+120,dur:480,size:1.7});
+     floatDmg(def,'🌀 CHOÁNG!','chain');
+     spawnBurst(def.x*CW+CW/2,def.y*CH+CH/2-20,['#c07bff','#e6ccff','#ffffff'],12,0.9);
+   }
    def._hitUntil=Date.now()+700; def._fallenN=3; def._fallenUntil=Date.now()+2000;
    spawnBurst(def.x*CW+CW/2,def.y*CH+CH/2,['#ffb03a','#ff6a2a','#ffe9a8'],16,1.4);
    shakeBoard(totalDmg>=1600?7:4); render(att,def); await sleep(90); // hit-stop
@@ -330,15 +344,26 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  log(`${chainLv>0?'⛓️ ':''}<b>${att.name}</b> dùng ${label} lên <b>${def.name}</b>: <b>${dmg.toLocaleString('vi-VN')}</b> dame${posMult(att,def)>=1.3?' 🎯 <b>ĐÁNH SAU LƯNG ×1,3!</b>':posMult(att,def)>=1.15?' ↪️ đánh hông ×1,15':''}${chainLv>0?` (Chain ×${chainLv+1}: +${chainLv*25}%)`:''}`, att.side==='p'?'good':'bad');
  if(tac&&tac.splash&&!died){
    for(const v of units){ if(v.alive&&v.side===def.side&&v!==def&&dist(v,def)===1){
-     const sd=Math.round(dmg*tac.splash); log(`↳ cháy lan / dư chấn trúng ${v.name}: ${sd.toLocaleString('vi-VN')}`); applyDamage(att,v,sd,null); } }
+     const sd=Math.round(dmg*tac.splash); log(`↳ cháy lan / dư chấn trúng ${v.name}: ${sd.toLocaleString('vi-VN')}`);
+     if(tacKey==='Fire'){ multiFx.push({x:v.x,y:v.y,path:'fx/fx-fire.png',t0:Date.now(),dur:460,size:1.35}); v._hitUntil=Date.now()+600; spawnBurst(v.x*CW+CW/2,v.y*CH+CH/2,['#ffb03a','#ff6a2a'],8,1); }
+     applyDamage(att,v,sd,null); } }
+ }
+ if(tacKey==='All Attack'&&def.alive){ // every adjacent ally visibly joins the strike — slashes rain in from all sides
+   for(const al of units){ if(!al.alive||al.side!==att.side||al===att||dist(al,def)!==1) continue;
+     slashState={x:def.x,y:def.y,ang:Math.atan2(def.y-al.y,def.x-al.x)+(Math.random()<0.5?0.7:-0.7),t0:Date.now(),dur:240,col:'#ffd76a',thrust:al.type==='Giáo'};
+     spawnBurst(def.x*CW+CW/2,def.y*CH+CH/2,['#ffd76a','#ffffff'],5,0.8);
+     render(); await sleep(200);
+   }
+   slashState=null;
  }
  let pushed=false;
  if(tac&&tac.push&&def.alive){
    const ox=def.x, oy=def.y;
    pushed=pushUnit(att,def,tac.push);
-   if(pushed){ // defender visibly SLIDES across the board instead of teleporting
+   if(pushed){ // defender visibly SLIDES across the board, dust trailing under their feet
      log(`↳ ${def.name} bị đẩy văng tới ô (${def.x+1},${def.y+1})`);
-     await animate(300,t=>{ def._ox=(ox-def.x)*CW*(1-t); def._oy=(oy-def.y)*CH*(1-t); });
+     await animate(300,t=>{ def._ox=(ox-def.x)*CW*(1-t); def._oy=(oy-def.y)*CH*(1-t);
+       if(Math.random()<0.6) spawnBurst(def.x*CW+CW/2+(def._ox||0),def.y*CH+CH-10,['#b09a72','#8a744f'],2,0.5); });
      def._ox=0; def._oy=0;
    }
  }
@@ -552,10 +577,20 @@ function drawPlaque(ctx,u){
  ctx.restore();
 }
 let highlightMove=[], highlightAtk=[];
+let terrCache=null;
+function getTerrain(){
+ if(terrCache) return terrCache;
+ try{
+   const c=document.createElement('canvas'); c.width=1200; c.height=960;
+   const g=c.getContext('2d'); if(!g) return null;
+   drawTerrain(g); terrCache=c; return c;
+ }catch(e){ return null; }
+}
 function render(lungeUnit,hitUnit){
  const cv=$('board'); if(!cv||!cv.getContext)return;
  const ctx=cv.getContext('2d');
- drawTerrain(ctx);
+ const terr=getTerrain();
+ if(terr) ctx.drawImage(terr,0,0); else drawTerrain(ctx); // terrain is painted ONCE and blitted per frame — the old per-frame repaint was the stutter
  // highlights
  for(const hcell of highlightMove){ ctx.fillStyle='rgba(255,224,102,.34)'; ctx.fillRect(hcell.x*CW+2,hcell.y*CH+2,CW-4,CH-4); ctx.strokeStyle='#ffe066'; ctx.lineWidth=2.6; ctx.strokeRect(hcell.x*CW+2,hcell.y*CH+2,CW-4,CH-4); }
  for(const hcell of highlightAtk){ ctx.fillStyle='rgba(255,60,40,.30)'; ctx.fillRect(hcell.x*CW+2,hcell.y*CH+2,CW-4,CH-4); ctx.strokeStyle='#ff5a4a'; ctx.lineWidth=2.6; ctx.strokeRect(hcell.x*CW+2,hcell.y*CH+2,CW-4,CH-4); }
@@ -599,6 +634,19 @@ function render(lungeUnit,hitUnit){
        const size=CW*2.1*(0.7+0.5*p);
        ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1-p*0.75;
        ctx.translate(fxState.x*CW+CW/2,fxState.y*CH+CH/2); ctx.rotate((p-0.5)*0.35);
+       ctx.drawImage(im,-size/2,-size/2,size,size); ctx.restore();
+     }
+   }
+ }
+ // EXTRA FX bursts (fire pillars, confuse vortex, splash burns) — can start with a delay for staggering
+ if(typeof multiFx!=='undefined'&&multiFx.length){
+   const now2=Date.now();
+   multiFx=multiFx.filter(f=>now2-f.t0<f.dur);
+   for(const f of multiFx){ const age=now2-f.t0; if(age<0) continue;
+     const p=age/f.dur, im=spriteImg(f.path);
+     if(im){ const size=CW*(f.size||1.6)*(0.7+0.5*p);
+       ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1-p*0.7;
+       ctx.translate(f.x*CW+CW/2,f.y*CH+CH/2); ctx.rotate((p-0.5)*0.3);
        ctx.drawImage(im,-size/2,-size/2,size,size); ctx.restore();
      }
    }
