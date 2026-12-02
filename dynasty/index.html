@@ -52,7 +52,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v8 — sprite lớn rõ + hướng mặt là luật thật</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v9 — đi mượt theo ô, chain phải đối mặt, địch ta rõ ràng</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -71,7 +71,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
     <div id="log"></div>
   </div>
 </div>
-<p class="help">📌 <b>⚔️ ĐÁNH NGAY TRÊN MAP:</b> không còn Movie — tướng lao tới chém trực tiếp trên bàn cờ bằng ảnh sprite của Huyết Ma, hiệu ứng nổ ngay trên ô địch, đồng minh nối chiêu là <b>ASSIST lao vào đánh phụ</b> ngay tại chỗ. <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là <b>chạm thẳng trên map</b> về phía muốn quay mặt (có vệt sáng + mũi tên vàng chỉ hướng trên mặt đất) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; và <b>quay lưng thì KHÔNG đánh, KHÔNG ASSIST/chain được địch ở sau lưng mình</b> — phải quay đúng mặt mới ra đòn được. <b>Hỏa Công</b> tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</p>
+<p class="help">📌 <b>⚔️ ĐÁNH NGAY TRÊN MAP:</b> không còn Movie — tướng lao tới chém trực tiếp trên bàn cờ bằng ảnh sprite của Huyết Ma, hiệu ứng nổ ngay trên ô địch, đồng minh nối chiêu là <b>ASSIST lao vào đánh phụ</b> ngay tại chỗ. <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là <b>chạm thẳng trên map</b> về phía muốn quay mặt (có vệt sáng + mũi tên vàng chỉ hướng trên mặt đất) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; và <b>quay lưng thì KHÔNG đánh được địch sau lưng</b>; riêng <b>ASSIST/chain siết chặt nhất: đồng minh phải ĐÃ ĐỐI MẶT địch</b> (địch nằm ngay trước mặt) mới nối chiêu được — quay nghiêng cũng không. Tướng đi là <b>trượt mượt theo từng ô</b> và mặt đi theo hướng bước; dưới chân mỗi đội có <b>đế tròn màu phe</b> (Thục xanh dương, Ngụy đỏ) + cờ phe ở góc ô cho khỏi nhầm địch ta. <b>Hỏa Công</b> tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</p>
 <div id="overlay"><div class="card"><h2 id="ovTitle"></h2><p id="ovText"></p><br><button onclick="location.reload()">Chơi ván mới</button></div></div>
 <script>
 'use strict';
@@ -158,10 +158,41 @@ function reachable(u){
  const out=[]; for(const k of seen.keys()){ const [x,y]=k.split(',').map(Number); if(!unitAt(x,y)) out.push({x,y}); }
  return out;
 }
-function isBehind(att,t){ // target in the attacker's blind spot — behind their facing: cannot be attacked or ASSIST-chained
+function frontDot(att,t){ // >0 target in the front arc, 0 = side, <0 = behind
  const fv=FACE_VEC[att.face]||[1,0];
- const dx=Math.sign(t.x-att.x), dy=Math.sign(t.y-att.y);
- return dx*fv[0]+dy*fv[1]<0;
+ return Math.sign(t.x-att.x)*fv[0]+Math.sign(t.y-att.y)*fv[1];
+}
+function isBehind(att,t){ return frontDot(att,t)<0; }
+function faceToward(a,b){ const dx=b.x-a.x, dy=b.y-a.y; return Math.abs(dx)>=Math.abs(dy)?(dx>=0?'E':'W'):(dy>=0?'S':'N'); }
+function bfsPath(u,tx,ty){ // shortest legal path (same cost/occupancy rules as reachable), as a list of steps
+ if(u.x===tx&&u.y===ty) return [];
+ const key=(x,y)=>x+','+y;
+ const prev=new Map(); const cost=new Map([[key(u.x,u.y),0]]);
+ const q=[[u.x,u.y]];
+ while(q.length){ const [x,y]=q.shift();
+   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx,ny=y+dy; if(!inBoard(nx,ny))continue;
+     const c=TCOST[terrAt(nx,ny)]; if(c>=99)continue;
+     const occ=unitAt(nx,ny); if(occ&&occ!==u&&occ.side!==u.side)continue;
+     if(nx===tx&&ny===ty&&occ)continue;
+     const nc=cost.get(key(x,y))+c; const k=key(nx,ny);
+     if(cost.has(k)&&cost.get(k)<=nc)continue;
+     cost.set(k,nc); prev.set(k,[x,y]); q.push([nx,ny]);
+   }
+ }
+ if(!prev.has(key(tx,ty))) return null;
+ const path=[]; let cur=[tx,ty];
+ while(!(cur[0]===u.x&&cur[1]===u.y)){ path.unshift({x:cur[0],y:cur[1]}); cur=prev.get(key(cur[0],cur[1])); }
+ return path;
+}
+async function glideMove(u,tx,ty){ // the squad WALKS the path cell by cell instead of teleporting
+ const path=bfsPath(u,tx,ty); if(!path||!path.length) return;
+ for(const step of path){
+   const px0=u.x, py0=u.y; u.x=step.x; u.y=step.y;
+   await animate(115,t=>{ u._ox=(px0-step.x)*CW*(1-t); u._oy=(py0-step.y)*CH*(1-t)-Math.sin(t*Math.PI)*5; });
+   u._ox=0; u._oy=0;
+   u.face=step.x>px0?'E':step.x<px0?'W':step.y>py0?'S':'N'; // face follows the last step taken
+ }
+ render();
 }
 function targetsFor(u,tacKey){
  const t=TACTICS[tacKey]; const out=[];
@@ -222,6 +253,7 @@ async function animate(ms,fn){ const t0=Date.now(); for(;;){ const t=Math.min(1,
 async function performAction(att,def,tacKey,chainLv,chainedSet){
  const tac=tacKey?TACTICS[tacKey]:null;
  const dmg=calcDamage(att,def,tacKey,chainLv);
+ if(chainLv===0){ att.face=faceToward(att,def); } // the striker turns to face their target — arrow, strip and sprite always match the blow
  if(chainLv>0){ floatDmg(att,'💥 ASSIST!','chain'); }
  // 1) the squad DASHES at the target right on the map (sprites lunge, general swells)
  const ldx=Math.sign(def.x-att.x), ldy=Math.sign(def.y-att.y);
@@ -252,16 +284,19 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  // CHAIN SKILL (widened, like the original): after ANY tactic, an ally next to the target
  // whose own tactic can reach the target links in — push or not. Max 4 links total.
  if(def.alive&&tac&&chainLv<3){
-   const cands=[];
+   const cands=[]; const blocked=[];
    for(const u of units){
      if(!u.alive||u.side!==att.side||u===att||chainedSet.has(u.name)) continue;
      const usable=u.tactics.filter(k=>targetsFor(u,k).includes(def));
      if(!usable.length) continue;
+     // ASSIST IS STRICT: the ally must ALREADY face the enemy (front arc). Side-on or back-turned allies cannot link in.
+     if(frontDot(u,def)<=0){ blocked.push(u.name); continue; }
      // prefer a push tactic (keeps the enemy moving into more allies), else the hardest hitter
      usable.sort((a,b)=>((TACTICS[b].push>0)-(TACTICS[a].push>0))||(TACTICS[b].mult-TACTICS[a].mult));
      cands.push({u,tac:usable[0]});
    }
    cands.sort((a,b)=>b.u.war-a.u.war);
+   if(blocked.length) log(`↳ ${blocked.join(', ')} ở gần địch nhưng <b>chưa đối mặt địch</b> (quay nghiêng/quay lưng) — không ASSIST được. Muốn nối chiêu phải quay mặt về phía địch trước.`);
    if(cands.length){
      const {u:next,tac:nextTac}=cands[0];
      chainedSet.add(next.name);
@@ -396,8 +431,16 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  else if(fvw[0]===-1) ctx.fillRect(px,py+10,9,CH-20);
  else if(fvw[1]===1) ctx.fillRect(px+10,py+CH-9,CW-20,9);
  else ctx.fillRect(px+10,py,CW-20,9);
+ // FACTION BASE DISC: blue under every Shu squad, red under every Wei squad — friend/foe reads instantly
+ ctx.fillStyle=u.side==='p'?'rgba(64,140,255,.38)':'rgba(255,64,52,.38)';
+ ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+44,52,14,0,0,7); ctx.fill();
+ ctx.strokeStyle=FAC[u.side].trim; ctx.lineWidth=2.6; ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+44,52,14,0,0,7); ctx.stroke();
+ // FACTION PENNANT at the cell's top-left corner: 蜀 blue / 魏 red
+ ctx.fillStyle=FAC[u.side].trim;
+ ctx.beginPath(); ctx.moveTo(px+4,py+4); ctx.lineTo(px+24,py+8); ctx.lineTo(px+4,py+13); ctx.closePath(); ctx.fill();
+ ctx.fillStyle='#fff'; ctx.font='bold 10px Georgia,serif'; ctx.textAlign='center'; ctx.fillText(u.side==='p'?'蜀':'魏',px+10,py+12);
  // ground shadow so the squad stands ON the earth, not floating
- ctx.fillStyle='rgba(0,0,0,.30)'; ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+44,46,12,0,0,7); ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.30)'; ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+44,44,11,0,0,7); ctx.fill();
  if(selected===u){ ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(cx,cy+44,48,13,0,0,7); ctx.stroke();
    ctx.strokeStyle='rgba(255,210,63,.8)'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(cx,cy+44,54,16,0,0,7); ctx.stroke(); }
  const actedDim = u.acted&&phase==='player'&&u.side==='p';
@@ -568,8 +611,10 @@ async function onCell(x,y){
  }
  if(selected){
    if(highlightMove.some(h=>h.x===x&&h.y===y)){
-     movedFrom={x:selected.x,y:selected.y}; selected.x=x; selected.y=y;
-     highlightMove=[]; render(); showActionMenu(selected); return;
+     movedFrom={x:selected.x,y:selected.y};
+     const mv=selected; highlightMove=[]; busy=true; render();
+     await glideMove(mv,x,y);
+     busy=false; selected=mv; showActionMenu(mv); return;
    }
    if(u&&u.side==='p'&&!u.acted){ selected=u; highlightMove=reachable(u); showInfo(u); clearMenu(); render(); return; }
    if(u===selected){ movedFrom={x:u.x,y:u.y}; highlightMove=[]; render(); showActionMenu(u); return; }
@@ -597,10 +642,11 @@ async function enemyPhase(){
    const target=foes[0];
    const reach=reachable(e); reach.push({x:e.x,y:e.y});
    reach.sort((a,b)=>dist(a,target)-dist(b,target));
-   const dest=reach[0]; e.x=dest.x; e.y=dest.y;
+   const dest=reach[0];
+   await glideMove(e,dest.x,dest.y);
    // AI turns to face its target when it stops — leaving its back open is a real risk now
-   { const dx=target.x-e.x, dy=target.y-e.y; e.face=Math.abs(dx)>=Math.abs(dy)?(dx>=0?'E':'W'):(dy>=0?'S':'N'); }
-   render(); await sleep(420);
+   e.face=faceToward(e,target);
+   render(); await sleep(300);
    if(dist(e,target)<=2){
      const usable=e.tactics.map(k=>({k,tg:targetsFor(e,k)})).filter(o=>o.tg.length);
      if(usable.length){
