@@ -288,13 +288,16 @@ function drawSoldier(ctx,cx,cy,s,u,face){
  const F=FAC[u.side];
  ctx.fillStyle='rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(cx,cy+s*0.52,s*0.42,s*0.14,0,0,7); ctx.fill();
  if(u.type==='Kỵ'){
-   // horse + rider
-   ctx.strokeStyle='#5d4630'; ctx.lineWidth=s*0.11;
-   for(const lx of [-0.26,-0.1,0.14,0.28]){ ctx.beginPath(); ctx.moveTo(cx+lx*s,cy+s*0.16); ctx.lineTo(cx+lx*s,cy+s*0.5); ctx.stroke(); }
-   ctx.fillStyle=u.name==='Triệu Vân'?'#d8d8dc':'#7a5c3e'; ctx.beginPath(); ctx.ellipse(cx,cy+s*0.05,s*0.52,s*0.24,0,0,7); ctx.fill();
-   ctx.beginPath(); ctx.moveTo(cx+face*s*0.42,cy-s*0.1); ctx.lineTo(cx+face*s*0.66,cy+s*0.04); ctx.lineTo(cx+face*s*0.44,cy+s*0.18); ctx.closePath(); ctx.fill();
-   ctx.fillStyle='#3a2c1c'; ctx.fillRect(cx-face*s*0.62,cy-s*0.02,s*0.2,s*0.3); // tail
-   cy-=s*0.34; // rider sits up
+   // horse + rider — horse drawn BIG and clear: long legs, long body, neck + head forward
+   const hc=u.name==='Triệu Vân'?'#e3e3e8':'#8a6844';
+   ctx.strokeStyle='#4c3823'; ctx.lineWidth=s*0.13;
+   for(const lx of [-0.4,-0.2,0.24,0.44]){ ctx.beginPath(); ctx.moveTo(cx+lx*s,cy+s*0.2); ctx.lineTo(cx+lx*s,cy+s*0.62); ctx.stroke(); }
+   ctx.fillStyle=hc; ctx.beginPath(); ctx.ellipse(cx,cy+s*0.06,s*0.62,s*0.27,0,0,7); ctx.fill();
+   ctx.beginPath(); ctx.moveTo(cx+face*s*0.4,cy-s*0.06); ctx.lineTo(cx+face*s*0.78,cy-s*0.3); ctx.lineTo(cx+face*s*0.88,cy-s*0.16); ctx.lineTo(cx+face*s*0.56,cy+s*0.14); ctx.closePath(); ctx.fill(); // neck+head
+   ctx.fillStyle='#4c3823'; ctx.beginPath(); ctx.moveTo(cx+face*s*0.78,cy-s*0.3); ctx.lineTo(cx+face*s*0.84,cy-s*0.42); ctx.lineTo(cx+face*s*0.88,cy-s*0.28); ctx.closePath(); ctx.fill(); // ear
+   ctx.strokeStyle='#3a2c1c'; ctx.lineWidth=s*0.12; ctx.beginPath(); ctx.moveTo(cx-face*s*0.6,cy-s*0.06); ctx.quadraticCurveTo(cx-face*s*0.74,cy+s*0.2,cx-face*s*0.62,cy+s*0.44); ctx.stroke(); // tail
+   ctx.fillStyle=FAC[u.side].dark; ctx.fillRect(cx-s*0.2,cy-s*0.14,s*0.4,s*0.16); // saddle blanket
+   cy-=s*0.44; // rider sits up on the horse
  }
  // body (armor in faction colour)
  ctx.fillStyle=F.main; ctx.fillRect(cx-s*0.21,cy-s*0.08,s*0.42,s*0.52);
@@ -334,7 +337,7 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  ctx.save(); if(actedDim){ ctx.globalAlpha=0.45; }
  // squad: 8 soldiers in 3 ranks around the general — the original shows a troop cluster per tile
  const offs=[[-0.3,-0.26],[0.02,-0.3],[0.32,-0.24],[-0.34,0.08],[0.35,0.06],[-0.28,0.34],[0.04,0.37],[0.31,0.33]];
- const ss=u.type==='Kỵ'?13.5:12.5;
+ const ss=u.type==='Kỵ'?16.5:12.5;
  for(const [fx,fy] of offs) drawSoldier(ctx,cx+fx*CW+ox,cy+fy*CH+oy,ss,u,face);
  drawGeneral(ctx,cx+ox,cy+oy,u,face);
  ctx.restore();
@@ -355,7 +358,11 @@ function render(lungeUnit,hitUnit){
  const layer=$('floatLayer'); if(layer){ layer.querySelectorAll('.plaque').forEach(p=>p.remove());
   for(const u of units){ if(!u.alive)continue;
     const d=document.createElement('div'); d.className='plaque'+(u.acted&&phase==='player'&&u.side==='p'?' acted':'');
-    d.style.left=((u.x+0.5)/COLS*100)+'%'; d.style.top=((u.y+1)/ROWS*100-4.5)+'%';
+    // edge columns: anchor plaque inward so the frame never clips the name (found in visual check)
+    if(u.x===0){ d.style.left='0.8%'; d.style.transform='translate(0,0)'; }
+    else if(u.x===COLS-1){ d.style.left='99.2%'; d.style.transform='translate(-100%,0)'; }
+    else d.style.left=((u.x+0.5)/COLS*100)+'%';
+    d.style.top=((u.y+1)/ROWS*100-4.5)+'%';
     d.innerHTML=`${u.name} <span class="tpn">${u.troops.toLocaleString('vi-VN')}</span>`;
     layer.appendChild(d); } }
  const pAlive=units.filter(u=>u.alive&&u.side==='p').length, eAlive=units.filter(u=>u.alive&&u.side==='e').length;
