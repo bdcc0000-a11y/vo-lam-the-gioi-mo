@@ -63,8 +63,8 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 #mvCloseup.on{opacity:1;transform:translateX(0) scale(1)}
 .mvSquad{position:absolute;bottom:7%;width:46%;height:52%;z-index:4;opacity:0;transition:transform .55s ease,opacity .3s}
 .mvSquad.on{opacity:1}
-.mvSquad .gen{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);height:88%;z-index:3;filter:drop-shadow(0 8px 14px rgba(0,0,0,.75))}
-.mvSquad .trp{position:absolute;height:52%;z-index:2;filter:drop-shadow(0 5px 8px rgba(0,0,0,.7));transition:transform .5s ease,opacity .5s ease}
+.mvSquad .gen{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);height:88%;max-width:56%;object-fit:contain;z-index:3;filter:drop-shadow(0 8px 14px rgba(0,0,0,.75))}
+.mvSquad .trp{position:absolute;height:52%;max-width:30%;object-fit:contain;z-index:2;filter:drop-shadow(0 5px 8px rgba(0,0,0,.7));transition:transform .5s ease,opacity .5s ease}
 .mvSquad.flip .gen,.mvSquad.flip .trp{scale:-1 1}
 .mvSquad .gen.hitshake{animation:mvhit .45s ease}
 @keyframes mvhit{20%,60%{margin-left:-9px}40%,80%{margin-left:9px}}
@@ -76,8 +76,8 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 #mvFlash.on{animation:mvflash .3s ease}
 @keyframes mvflash{20%{opacity:.75}}
 #mvNums{position:absolute;inset:0;z-index:9;pointer-events:none}
-.mvNum{position:absolute;font-weight:bold;color:#ffd23f;text-shadow:0 2px 3px #000;animation:floatup 1.1s ease forwards;font-size:clamp(15px,3.4vw,24px)}
-.mvNum.total{color:#ff9f2e;font-size:clamp(26px,6vw,44px)}
+.mvNum{position:absolute;font-weight:bold;color:#ffd23f;text-shadow:0 2px 3px #000;animation:floatup 1.6s ease forwards;font-size:clamp(15px,3.4vw,24px)}
+.mvNum.total{color:#ff9f2e;font-size:clamp(26px,6vw,44px);animation-duration:2.1s}
 #mvSkip{position:absolute;right:10px;bottom:8px;z-index:10;color:rgba(255,255,255,.75);font-size:12px;text-shadow:0 1px 2px #000}
 </style>
 </head>
@@ -166,6 +166,8 @@ function newGame(){
   mkUnit('Từ Hoảng','🪓','e',9,3,'Giáo',88,62,7500,80,4,['Charge','Repel']),
  ];
  turn=1; phase='player'; selected=null; busy=false; gameOver=false;
+ // preload movie art (heroes/troops/fx/bg from Huyết Ma) so the close-up never waits on the network
+ if(typeof Image!=='undefined'){ const files=[...Object.values(HERO_IMG),'troops/giao-truong-thuong.png','troops/kiem-kiem-binh.png','troops/giap-van-nhan.png','troops/ky-bach-ma-ky.png','troops/ky-thiet-giap-ky.png','fx/fx-slash.png','fx/fx-fire.png','fx/fx-purple.png','bg/battle-bg.jpg']; for(const f of files){ const im=new Image(); im.src=ASSET+f; } }
  document.getElementById('log').innerHTML='';
  log('⚔️ Trận Hán Tân mở màn! Thục (xanh) ở phía Tây, Ngụy (đỏ) ở phía Đông, sông chia đôi chiến trường.');
  log('Mục tiêu: quét sạch quân Ngụy — hoặc hạ Tào Tháo. Mất Lưu Bị là thua.');
@@ -274,7 +276,7 @@ async function playMovie(att,def,tacKey,dmg,chainLv){
  mv.classList.add('show');
  // Phase A: general close-up + tactic name, like the original's zoom-in
  $('mvTitle').classList.add('on'); cu.classList.add('on');
- await mvWait(chainLv>0?500:950);
+ await mvWait(chainLv>0?500:1200);
  cu.classList.remove('on'); sqA.classList.add('on'); sqD.classList.add('on');
  await mvWait(420);
  // Phase B: attacker squad charges in
