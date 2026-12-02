@@ -265,7 +265,7 @@ async function playMovie(att,def,tacKey,dmg,chainLv){
  const attRight = att.side==='p'; // player squads attack left->right, enemy right->left
  const sqA=$('mvSquadA'), sqD=$('mvSquadD');
  sqA.style.left=attRight?'2%':'auto'; sqA.style.right=attRight?'auto':'2%';
- sqD.style.left=attRight?'auto':'2%'; sqD.style.right=attRight?'2%':'auto';
+ sqD.style.left=attRight?'auto':'5%'; sqD.style.right=attRight?'5%':'auto'; // 5% headroom so the push slide never carries the defender off-screen
  const genA=buildSquad(sqA,att,!attRight), genD=buildSquad(sqD,def,attRight);
  sqA.style.transform=''; sqD.style.transform='';
  $('mvNums').innerHTML='';
@@ -276,7 +276,7 @@ async function playMovie(att,def,tacKey,dmg,chainLv){
  mv.classList.add('show');
  // Phase A: general close-up + tactic name, like the original's zoom-in
  $('mvTitle').classList.add('on'); cu.classList.add('on');
- await mvWait(chainLv>0?500:1200);
+ await mvWait(chainLv>0?500:1400);
  cu.classList.remove('on'); sqA.classList.add('on'); sqD.classList.add('on');
  await mvWait(420);
  // Phase B: attacker squad charges in
@@ -301,7 +301,7 @@ async function playMovie(att,def,tacKey,dmg,chainLv){
  tot.style.left=(attRight?62:22)+'%'; tot.style.top='16%'; tot.style.animationDelay='0.55s'; nums.appendChild(tot);
  await mvWait(950);
  // Phase D: push knockback shown in the movie itself
- if(tac.push) sqD.style.transform=`translateX(${dir*26}%)`;
+ if(tac.push) sqD.style.transform=`translateX(${dir*11}%)`; // knockback slide kept small: defender must stay fully on screen
  await mvWait(chainLv>0?350:600);
  mv.classList.remove('show'); $('mvTitle').classList.remove('on');
  sqA.classList.remove('on'); sqD.classList.remove('on');
