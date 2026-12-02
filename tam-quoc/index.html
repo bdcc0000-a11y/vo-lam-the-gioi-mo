@@ -309,7 +309,7 @@ button:not(.node){transition:filter .15s ease,transform .08s ease}
 <div id="startScreen">
   <div id="startBanner"></div>
   <h1>⚔️ HUYẾT MA TAM QUỐC ⚔️</h1>
-  <div class="sub" id="startSub">Dàn trận tranh thiên hạ — 262 danh tướng, 80 binh chủng, 32 vùng đất.<br>Vào trận, hai đạo quân ủi nhau như Spectral Force: tướng mạnh, quân đông, sĩ khí cao là đẩy được đối phương tới vỡ trận.</div>
+  <div class="sub" id="startSub">Dàn trận tranh thiên hạ — 262 danh tướng, 80 binh chủng, 32 vùng đất. <span style="color:#c9b269">Mới: sprite chibi mini-style cho Triệu Vân, Quan Vũ, Trương Phi, Gia Cát Lượng, Tào Tháo, Lữ Bố + Bạch Mã Kỵ.</span><br>Vào trận, hai đạo quân ủi nhau như Spectral Force: tướng mạnh, quân đông, sĩ khí cao là đẩy được đối phương tới vỡ trận.</div>
   <div style="display:flex;gap:10px;justify-content:center;margin:10px 0 2px;flex-wrap:wrap">
     <button id="scenClassic" class="tbtn gold" style="font-size:14px;padding:9px 16px">🎨 4 Họa Sĩ Tô Màu · 183</button>
     <button id="scenDT" class="tbtn" style="font-size:14px;padding:9px 16px">⚔️ ĐM Loạn Thằng Mập · 190</button>
@@ -3951,7 +3951,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.c
 $('newBtn').onclick=()=>{const b=$('newBtn');if(b.dataset.arm){localStorage.removeItem('huyetma_tq_v1');location.reload();}else{b.dataset.arm='1';b.textContent='⚠️ Bấm lần nữa để bỏ ván này';setTimeout(()=>{delete b.dataset.arm;b.textContent='↺ Ván mới';},3000);}};
 (function init(){
   let PENDING_SCEN='classic';
-  function renderStartCards(){renderSRStrip();const ss=$('startSub');if(ss)ss.innerHTML='Dàn trận tranh thiên hạ — '+HEROES.length+' danh tướng, '+TROOPS.length+' binh chủng, '+REGIONS.length+' vùng đất, 2 kịch bản.<br>Vào trận, hai đạo quân ủi nhau như Spectral Force: tướng mạnh, quân đông, sĩ khí cao là đẩy được đối phương tới vỡ trận.';
+  function renderStartCards(){renderSRStrip();const ss=$('startSub');if(ss)ss.innerHTML='Dàn trận tranh thiên hạ — '+HEROES.length+' danh tướng, '+TROOPS.length+' binh chủng, '+REGIONS.length+' vùng đất, 2 kịch bản. <span style="color:#c9b269">Mới: sprite chibi mini-style cho Triệu Vân, Quan Vũ, Trương Phi, Gia Cát Lượng, Tào Tháo, Lữ Bố + Bạch Mã Kỵ.</span><br>Vào trận, hai đạo quân ủi nhau như Spectral Force: tướng mạnh, quân đông, sĩ khí cao là đẩy được đối phương tới vỡ trận.';
     applyScenario(PENDING_SCEN);
     $('scenClassic').className='tbtn'+(PENDING_SCEN==='classic'?' gold':'');$('scenDT').className='tbtn'+(PENDING_SCEN==='dongtrac'?' gold':'');
     $('scenDesc').innerHTML=PENDING_SCEN==='dongtrac'?'⚔️ <b>ĐM Loạn Thằng Mập (190):</b> theo đúng thế cục RTK11 — <b>17 thế lực</b> chư hầu chia nhau 32 thành: Đổng Trác giữ Lạc Dương · Trường An, Viên Thiệu ở Nam Bì, Tào Tháo ở Trần Lưu (Hứa Xương), Lưu Bị 4 tướng ở Bình Nguyên, Tôn Kiên ở Trường Sa... Tướng chưa xuất hiện (Triệu Vân, Tuân Úc, Quách Gia, Hoàng Trung...) đang là <b>tướng tự do</b> chờ chiêu mộ tại đúng thành lịch sử của họ. Chọn 1 trong 17 thế lực và thống nhất thiên hạ.':'🎨 <b>4 Họa Sĩ Tô Màu (183):</b> 4 thế lực Ngụy · Thục · Ngô · Quần Hùng, mỗi phe 8 thành, ai chiếm đủ 32 thành là thắng.';

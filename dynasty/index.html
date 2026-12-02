@@ -66,7 +66,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v14 — CHIẾN DỊCH THIÊN HẠ: bản đồ lớn, story, chiêu mộ như game gốc</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v15 — sprite chibi mini-style: tướng/lính chibi mới (Triệu Vân, Quan Vũ, Trương Phi, Gia Cát Lượng, Tào Tháo, Lữ Bố + 5 lính) · vẫn giữ CHIẾN DỊCH THIÊN HẠ v14</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -128,7 +128,7 @@ const TACTICS={
 };
 const ASSET='../tam-quoc/assets/';
 const LOCAL='assets/'; // v12: NEW semi-realistic AI sprite set lives inside dynasty/ itself
-const HERO_IMG={'Lưu Bị':'heroes/luu-bi.png','Quan Vũ':'heroes/quan-vu.png','Trương Phi':'heroes/truong-phi.png','Triệu Vân':'heroes/trieu-van.png','Gia Cát Lượng':'heroes/gia-cat-luong.png','Tào Tháo':'heroes/tao-thao.png','Hạ Hầu Đôn':'heroes/ha-hau-don.png','Trương Liêu':'heroes/truong-lieu.png','Hứa Chử':'heroes/hua-chu.png','Từ Hoảng':'heroes/tu-hoang.png'};
+const HERO_IMG={'Lưu Bị':'heroes/luu-bi.png','Quan Vũ':'heroes/quan-vu.png','Trương Phi':'heroes/truong-phi.png','Triệu Vân':'heroes/trieu-van.png','Gia Cát Lượng':'heroes/gia-cat-luong.png','Tào Tháo':'heroes/tao-thao.png','Hạ Hầu Đôn':'heroes/ha-hau-don.png','Trương Liêu':'heroes/truong-lieu.png','Hứa Chử':'heroes/hua-chu.png','Từ Hoảng':'heroes/tu-hoang.png','Lữ Bố':'heroes/lu-bo.png'};
 const TROOP_IMG={'Giáo':'troops/giao.png','Kiếm':'troops/kiem.png','Quân sư':'troops/muu.png'};
 function troopImgFor(u){ if(u.type==='Kỵ') return u.name==='Triệu Vân'?'troops/ky-trang.png':'troops/ky.png'; return TROOP_IMG[u.type]||TROOP_IMG['Kiếm']; }
 const FACE_VEC={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]};
