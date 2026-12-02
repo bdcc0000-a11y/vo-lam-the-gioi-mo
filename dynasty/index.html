@@ -1046,7 +1046,8 @@ function drawMap(){
 }
 function offRow(n,extra){
  const o=OFF[n], st=CAMP.off[n];
- return `<div class="offrow"><b>${n}</b> <span style="color:#9db08a">${o.t} · Skill: ${o.sk}</span><br>💪 Võ <b>${o.s}</b> · 🧠 Trí <b>${o.i}</b> · 🎖️ Chỉ <b>${o.l}</b> · 🪖 Quân <b>${st.troops.toLocaleString('vi-VN')}</b>${extra||''}<br><span style="color:#b9c4a5">Chiêu: ${o.tac.map(k=>TACTICS[k].name.split(' — ')[0]).join(', ')}${o.fr.length?` · 🤝 Bạn: ${o.fr.join(', ')}`:''}</span></div>`;
+ const pic=HERO_IMG[n]?`<img src="assets/${HERO_IMG[n]}" alt="" style="width:52px;height:52px;object-fit:contain;float:left;margin:2px 8px 2px 0">`:'';
+ return `<div class="offrow" style="overflow:hidden">${pic}<b>${n}</b> <span style="color:#9db08a">${o.t} · Skill: ${o.sk}</span><br>💪 Võ <b>${o.s}</b> · 🧠 Trí <b>${o.i}</b> · 🎖️ Chỉ <b>${o.l}</b> · 🪖 Quân <b>${st.troops.toLocaleString('vi-VN')}</b>${extra||''}<br><span style="color:#b9c4a5">Chiêu: ${o.tac.map(k=>TACTICS[k].name.split(' — ')[0]).join(', ')}${o.fr.length?` · 🤝 Bạn: ${o.fr.join(', ')}`:''}</span></div>`;
 }
 function selectCity(id){
  selCity=id; drawMap();
