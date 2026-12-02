@@ -65,8 +65,8 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 </style>
 </head>
 <body>
-<h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v16 — chibi gần đủ bộ: 27/32 tướng có sprite chibi riêng (thêm 20 tướng: Lưu Bị, Trương Liêu, Hứa Chử, Từ Hoảng, Chu Du, Tôn Quyền, Mã Siêu, Hoàng Trung, Bàng Thống, Hoa Hâm…) · vẫn giữ CHIẾN DỊCH THIÊN HẠ v14</span></div>
+<h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v17 — ÂM THANH TRẬN ĐẤU: trống trận + tiếng chém/đâm/kỵ phi/lửa cháy/gục/thắng trận lấy từ kho tiếng của Huyết Ma Tam Quốc, có nút 🔊 tắt/mở · chibi 27/32 tướng · CHIẾN DỊCH THIÊN HẠ v14</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -88,7 +88,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 <p class="help">📌 <b>⚔️ ĐÁNH NGAY TRÊN MAP:</b> không còn Movie — tướng lao tới chém trực tiếp trên bàn cờ bằng ảnh sprite của Huyết Ma, hiệu ứng nổ ngay trên ô địch, đồng minh nối chiêu là <b>ASSIST lao vào đánh phụ</b> ngay tại chỗ. <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là <b>chạm thẳng trên map</b> về phía muốn quay mặt (có vệt sáng + mũi tên vàng chỉ hướng trên mặt đất) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; và <b>quay lưng thì KHÔNG đánh được địch sau lưng</b>; riêng <b>ASSIST/chain siết chặt nhất: đồng minh phải ĐÃ ĐỐI MẶT địch</b> (địch nằm ngay trước mặt) mới nối chiêu được — quay nghiêng cũng không. Tướng đi là <b>trượt mượt theo từng ô</b> và mặt đi theo hướng bước; dưới chân mỗi đội có <b>đế tròn màu phe</b> (Thục xanh dương, Ngụy đỏ) + cờ phe ở góc ô cho khỏi nhầm địch ta. <b>Hỏa Công</b> tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</p>
 <div id="strat">
   <div id="stratHead">
-    <h2>🗺️ THIÊN HẠ — Chiến dịch Dynasty Tactics</h2>
+    <h2>🗺️ THIÊN HẠ — Chiến dịch Dynasty Tactics</h2><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button>
     <span class="badge" id="campBadge">Tháng 1</span>
     <button id="endMonthBtn">⏭ Kết thúc tháng</button>
     <button id="newCampBtn" class="danger">Chiến dịch mới</button>
@@ -128,6 +128,21 @@ const TACTICS={
 };
 const ASSET='../tam-quoc/assets/';
 const LOCAL='assets/'; // v12: NEW semi-realistic AI sprite set lives inside dynasty/ itself
+// ===== SFX v17: sound set borrowed from Huyết Ma Tam Quốc's own library (same repo, ../tam-quoc/assets/sfx) =====
+let SFX_ON=true; try{ SFX_ON=localStorage.getItem('dynasty_sfx')!=='0'; }catch(e){}
+const _acache={};
+function sfx(name,vol,rate){ if(!SFX_ON) return; vol=vol||0.4;
+  try{ let a=_acache[name]; if(!a){ a=new Audio(ASSET+'sfx/'+name+'.mp3'); a.preload='auto'; _acache[name]=a; }
+    const c=a.cloneNode(); c.volume=Math.min(1,vol); if(rate) c.playbackRate=rate; const p=c.play(); if(p) p.catch(()=>{}); }catch(e){}
+}
+let drumAudio=null;
+function drumStart(){ if(!SFX_ON) return; try{ if(!drumAudio){ drumAudio=new Audio(ASSET+'sfx/drum-loop.mp3'); drumAudio.loop=true; drumAudio.volume=0.2; } if(drumAudio.paused) drumAudio.play().catch(()=>{}); }catch(e){} }
+function drumStop(){ try{ if(drumAudio){ drumAudio.pause(); drumAudio.currentTime=0; } }catch(e){} }
+function toggleSfx(){ SFX_ON=!SFX_ON; try{ localStorage.setItem('dynasty_sfx',SFX_ON?'1':'0'); }catch(e){}
+  if(!SFX_ON) drumStop(); else if(typeof battleCtx!=='undefined'&&battleCtx) drumStart();
+  document.querySelectorAll('.sfxBtn').forEach(b=>b.textContent=SFX_ON?'🔊 Âm thanh':'🔇 Đã tắt'); }
+const SW_SWORDS=['sw2','sw4','sw6','sw10','sw12'];
+if(!SFX_ON) document.querySelectorAll('.sfxBtn').forEach(b=>b.textContent='🔇 Đã tắt');
 const HERO_IMG={'Lưu Bị':'heroes/luu-bi.png','Quan Vũ':'heroes/quan-vu.png','Trương Phi':'heroes/truong-phi.png','Triệu Vân':'heroes/trieu-van.png','Gia Cát Lượng':'heroes/gia-cat-luong.png','Tào Tháo':'heroes/tao-thao.png','Hạ Hầu Đôn':'heroes/ha-hau-don.png','Trương Liêu':'heroes/truong-lieu.png','Hứa Chử':'heroes/hua-chu.png','Từ Hoảng':'heroes/tu-hoang.png','Lữ Bố':'heroes/lu-bo.png','Bàng Thống':'heroes/bang-thong.png','Pháp Chính':'heroes/phap-chinh.png','Trình Dục':'heroes/trinh-duc.png','Chu Du':'heroes/chu-du.png','Lỗ Túc':'heroes/lo-tuc.png','Thái Sử Từ':'heroes/thai-su-tu.png','Tôn Quyền':'heroes/ton-quyen.png','Hoàng Trung':'heroes/hoang-trung.png','Mã Siêu':'heroes/ma-sieu.png','Hoa Hâm':'heroes/hoa-ham.png','Trần Võ':'heroes/tran-vo.png','Cao Lãm':'heroes/cao-lam.png','Lữ Khoáng':'heroes/lu-khoang.png','Mao Giới':'heroes/mao-gioi.png','Y Tịch':'heroes/y-tich.png','Châu Thương':'heroes/chau-thuong.png'};
 const TROOP_IMG={'Giáo':'troops/giao.png','Kiếm':'troops/kiem.png','Quân sư':'troops/muu.png'};
 function troopImgFor(u){ if(u.type==='Kỵ') return u.name==='Triệu Vân'?'troops/ky-trang.png':'troops/ky.png'; return TROOP_IMG[u.type]||TROOP_IMG['Kiếm']; }
@@ -310,6 +325,7 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
  let died=false;
  if(ranged){
    // caster gathers power, then the projectile FLIES across the board and explodes on the target
+   if(tacKey==='Fire'||tacKey==='Confuse') sfx('cast',0.35); else sfx('arrow',0.35);
    await animate(260*sp,t=>{ att._scale=1+Math.sin(t*Math.PI)*0.3; }); att._scale=1;
    projState={x0:att.x*CW+CW/2,y0:att.y*CH+CH/2,x1:def.x*CW+CW/2,y1:def.y*CH+CH/2,t0:Date.now(),dur:420*sp,path:tac?FX_FOR[tacKey]:'fx/fx-purple.png'};
    await animate(420*sp,()=>{}); projState=null;
@@ -325,8 +341,10 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
    }
    def._hitUntil=Date.now()+700; def._fallenN=3; def._fallenUntil=Date.now()+2000;
    spawnBurst(def.x*CW+CW/2,def.y*CH+CH/2,['#ffb03a','#ff6a2a','#ffe9a8'],16,1.4);
+   if(tacKey==='Fire'){ sfx('fire',0.5); sfx('boom',0.22); } else if(tacKey==='Confuse'){ sfx('bolt',0.45); } else sfx('bolt',0.3);
    shakeBoard(totalDmg>=1600?7:4); render(att,def); await sleep(90); // hit-stop
    died=applyDamage(att,def,totalDmg,tacKey);
+   if(died){ sfx('fall',0.5); sfx('thud2',0.35); }
    await sleep(430*sp); fxState=null;
    return died;
  }
@@ -345,6 +363,7 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
  // Raid/Flank sweep in from the SIDE (perpendicular), not head-on — the approach angle itself names the skill
  const sideSign=(tacKey==='Raid'||tacKey==='Flank')?(((att.x+att.y)%2===0)?1:-1):0;
  const sideOffX=-ldy*sideSign*CW*0.42, sideOffY=ldx*sideSign*CH*0.42;
+ if(style==='charge') sfx('gallop',0.35);
  await animate((style==='charge'?260:300)*sp,t=>{ const e=t*t*(3-2*t); att._ox=(gapX+sideOffX+ldx*over*CW)*e; att._oy=(gapY+sideOffY+ldy*over*CH)*e; att._scale=1+0.18*e;
    if(tacKey==='Charge II'&&Math.random()<0.75) ghosts.push({path:HERO_IMG[att.name],x:att.x*CW+CW/2+(att._ox||0),feetY:att.y*CH+47+(att._oy||0),flip:ldx<0,t0:Date.now(),dur:320});
    if((tacKey==='Charge'||tacKey==='Charge II')&&Math.random()<0.6) spawnBurst(att.x*CW+CW/2+(att._ox||0),att.y*CH+CH-8,['#b09a72','#8a744f'],2,0.5); // dust kicked up by the charge
@@ -355,12 +374,17 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
    // SWING: slash arc sweeps across the target while the attacker lunges the last few pixels
    const swingDur=(tacKey==='Raid'?205:300)*sp;
    slashState={x:def.x,y:def.y,ang:Math.atan2(ldy,ldx)+(sideSign?sideSign*1.85:(i%2?0.8:-0.8)),t0:Date.now(),dur:swingDur,col:fxCol,thrust:style==='thrust',wide:tacKey==='Repel'};
+   if(style==='slash') sfx(SW_SWORDS[Math.floor(Math.random()*SW_SWORDS.length)],0.3,0.95+Math.random()*0.15);
+   else if(style==='charge') sfx('gswipe',0.4); else sfx('swing',0.3);
    if(i===0&&(tacKey==='Charge II'||tacKey==='Repel'||tacKey==='All Attack')) ringState={x:def.x,y:def.y,t0:Date.now(),dur:430,col:fxCol}; // shockwave ring = heavy-tactic signature
    const bx=att._ox, by=att._oy;
    await animate(swingDur,t=>{ const s=Math.sin(t*Math.PI); att._ox=bx+ldx*s*9; att._oy=by+ldy*s*9; });
    att._ox=bx; att._oy=by; slashState=null;
    // IMPACT: damage lands, defender recoils, troops fall, sparks fly, heavy hits stop time + shake the board
    died=applyDamage(att,def,portions[i],tacKey);
+   sfx(style==='slash'?'clash':style==='thrust'?'armor':style==='charge'?'gclash':'clang', style==='charge'?0.45:0.35);
+   if(portions[i]>=1600||(tacKey==='Charge II'&&last)) sfx('boom',0.3);
+   if(died){ sfx('fall',0.5); sfx('thud2',0.35); }
    def._hitUntil=Date.now()+520;
    def._fallenN=Math.min(3,(def._fallenN&&Date.now()<def._fallenUntil?def._fallenN:0)+Math.max(1,Math.round(portions[i]/def.maxTroops*7)));
    def._fallenUntil=Date.now()+2000;
@@ -384,7 +408,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  const tac=tacKey?TACTICS[tacKey]:null;
  const dmg=calcDamage(att,def,tacKey,chainLv);
  if(chainLv===0){ att.face=faceToward(att,def); } // the striker turns to face their target — arrow, strip and sprite always match the blow
- if(chainLv>0){ floatDmg(att,'💥 ASSIST!','chain'); }
+ if(chainLv>0){ floatDmg(att,'💥 ASSIST!','chain'); sfx('pop',0.3); }
  // the whole fight plays out on the board: approach, swings, recoils, falls (damage lands strike by strike)
  const died=await fightScene(att,def,tacKey,dmg,chainLv);
  const label=tac?tac.name:'Đánh thường';
@@ -398,6 +422,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  if(tacKey==='All Attack'&&def.alive){ // every adjacent ally visibly joins the strike — slashes rain in from all sides
    for(const al of units){ if(!al.alive||al.side!==att.side||al===att||dist(al,def)!==1) continue;
      slashState={x:def.x,y:def.y,ang:Math.atan2(def.y-al.y,def.x-al.x)+(Math.random()<0.5?0.7:-0.7),t0:Date.now(),dur:240,col:'#ffd76a',thrust:al.type==='Giáo'};
+     sfx('sw2',0.2);
      spawnBurst(def.x*CW+CW/2,def.y*CH+CH/2,['#ffd76a','#ffffff'],5,0.8);
      render(); await sleep(200);
    }
@@ -407,7 +432,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  if(tac&&tac.push&&def.alive){
    const ox=def.x, oy=def.y;
    pushed=pushUnit(att,def,tac.push);
-   if(pushed){ // defender visibly SLIDES across the board, dust trailing under their feet
+   if(pushed){ sfx('thud2',0.22); // defender visibly SLIDES across the board, dust trailing under their feet
      log(`↳ ${def.name} bị đẩy văng tới ô (${def.x+1},${def.y+1})`);
      await animate(300,t=>{ def._ox=(ox-def.x)*CW*(1-t); def._oy=(oy-def.y)*CH*(1-t);
        if(Math.random()<0.6) spawnBurst(def.x*CW+CW/2+(def._ox||0),def.y*CH+CH-10,['#b09a72','#8a744f'],2,0.5); });
@@ -1108,8 +1133,9 @@ window.recruit=function(cityId,name){
  const rate=Math.max(15,Math.min(95, 62+(bestLea-OFF[name].l)*0.7+(OFF[name].fr.some(f=>st.garrison.includes(f))?18:0)));
  if(Math.random()*100<rate){
    st.civilians=st.civilians.filter(n=>n!==name); st.garrison.push(name); CAMP.off[name].acted=CAMP.month;
+   sfx('buffs',0.45);
    campLog(`🤝 <b>${name}</b> đã quy thuận tại ${CITY[cityId].n}! (tỉ lệ ${Math.round(rate)}%)`);
- } else campLog(`❌ ${name} từ chối khéo, hẹn dịp khác. (tỉ lệ ${Math.round(rate)}%)`);
+ } else { sfx('pop',0.3); campLog(`❌ ${name} từ chối khéo, hẹn dịp khác. (tỉ lệ ${Math.round(rate)}%)`); }
  saveCamp(); drawMap(); selectCity(cityId);
 };
 // ---------- battle bridge ----------
@@ -1127,6 +1153,7 @@ function startBattle(ctx){
  $('overlay').style.display='none'; const mb=$('ovMapBtn'); if(mb) mb.style.display='none';
  $('strat').style.display='none'; setBattleUI(true);
  log(`⚔️ <b>Trận ${CITY[ctx.to].n}</b>: ${ctx.atkNames.join(', ')} đánh ${ctx.defNames.join(', ')}.`, 'good');
+ sfx('warcry',0.45); drumStart();
  render();
 }
 function retreatOrScatter(names,fac,homeCity,captureCity){
@@ -1147,6 +1174,7 @@ function resolveBattle(){
  for(const u of units){ CAMP.off[u.name].troops=u.alive?u.troops:0; if(!u.alive) CAMP.off[u.name].dead=true; }
  const atkAlive=ctx.atkNames.filter(n=>!CAMP.off[n].dead), defAlive=ctx.defNames.filter(n=>!CAMP.off[n].dead);
  const atkWon=ctx.playerAtk?win:!win;
+ drumStop(); if(atkWon===ctx.playerAtk) sfx('buffs',0.5); else sfx('fall',0.35);
  if(atkWon){
    const loserFac=ctx.playerAtk?ctx.foeFac:'p';
    T.owner=ctx.playerAtk?'p':ctx.foeFac;
