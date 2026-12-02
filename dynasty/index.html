@@ -52,7 +52,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu</div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản đồ họa v3</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -343,6 +343,24 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  ctx.restore();
  if(hitUnit===u&&hitUnit!==lungeUnit){ ctx.fillStyle='rgba(255,60,40,.22)'; ctx.fillRect(px,py,CW,CH); }
 }
+function drawPlaque(ctx,u){
+ const F=FAC[u.side];
+ ctx.font='bold 15px Georgia,serif';
+ const wName=ctx.measureText(u.name).width;
+ ctx.font='bold 13px Georgia,serif';
+ const wTp=ctx.measureText(u.troops.toLocaleString('vi-VN')).width;
+ const w=Math.min(CW-4,Math.max(wName,wTp)+14), h=36;
+ let cx=u.x*CW+CW/2; cx=Math.max(w/2+2,Math.min(1200-w/2-2,cx));
+ let y=(u.y+1)*CH-h-3-(u.x%2===1?22:0); // stagger odd columns so same-row neighbours never overlap
+ ctx.save();
+ if(u.acted&&phase==='player'&&u.side==='p') ctx.globalAlpha=0.55;
+ ctx.fillStyle='rgba(8,10,5,.78)'; ctx.fillRect(cx-w/2,y,w,h);
+ ctx.strokeStyle=F.trim; ctx.lineWidth=1.2; ctx.strokeRect(cx-w/2,y,w,h);
+ ctx.textAlign='center';
+ ctx.fillStyle='#fff'; ctx.font='bold 15px Georgia,serif'; ctx.fillText(u.name,cx,y+16);
+ ctx.fillStyle='#ffd76a'; ctx.font='bold 13px Georgia,serif'; ctx.fillText(u.troops.toLocaleString('vi-VN'),cx,y+31);
+ ctx.restore();
+}
 let highlightMove=[], highlightAtk=[];
 function render(lungeUnit,hitUnit){
  const cv=$('board'); if(!cv||!cv.getContext)return;
@@ -354,19 +372,8 @@ function render(lungeUnit,hitUnit){
  if(selected){ ctx.strokeStyle='#ffffff'; ctx.lineWidth=3; ctx.strokeRect(selected.x*CW+1.5,selected.y*CH+1.5,CW-3,CH-3); }
  // units sorted by row so lower rows overlap upper like the original's depth
  for(const u of [...units].filter(u=>u.alive).sort((a,b)=>a.y-b.y)) drawUnit(ctx,u,lungeUnit,hitUnit);
- // name plaques (crisp HTML text over the canvas)
- const layer=$('floatLayer'); if(layer){ layer.querySelectorAll('.plaque').forEach(p=>p.remove());
-  for(const u of units){ if(!u.alive)continue;
-    const d=document.createElement('div'); d.className='plaque'+(u.acted&&phase==='player'&&u.side==='p'?' acted':'');
-    // edge columns: anchor plaque inward so the frame never clips the name (found in visual check)
-    if(u.x===0){ d.style.left='0.8%'; d.style.transform='translate(0,0)'; }
-    else if(u.x===COLS-1){ d.style.left='99.2%'; d.style.transform='translate(-100%,0)'; }
-    else d.style.left=((u.x+0.5)/COLS*100)+'%';
-    // plaques are wider than a cell, so same-row neighbours collide: stagger odd columns up 19px (visual check round 2)
-    d.style.top=`calc(${((u.y+1)/ROWS*100-4.5)}% - ${(u.x%2===1)?19:0}px)`;
-    d.style.zIndex=String(2+(u.x%2));
-    d.innerHTML=`${u.name} <span class="tpn">${u.troops.toLocaleString('vi-VN')}</span>`;
-    layer.appendChild(d); } }
+ // name plaques drawn INSIDE the canvas (v3): clamped into the board + staggered, cannot be clipped or covered
+ for(const u of units){ if(!u.alive)continue; drawPlaque(ctx,u); }
  const pAlive=units.filter(u=>u.alive&&u.side==='p').length, eAlive=units.filter(u=>u.alive&&u.side==='e').length;
  $('armyBadge').textContent=`Thục còn ${pAlive} tướng · Ngụy còn ${eAlive} tướng`;
  $('turnBadge').textContent=phase==='player'?`Lượt ${turn} — Phe Thục`:`Lượt ${turn} — Phe Ngụy đang đi…`;
