@@ -84,7 +84,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v5 — hướng mặt + Chain Skill mở rộng</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v6 — quay mặt bằng chạm trên map</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -105,7 +105,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
     <div id="log"></div>
   </div>
 </div>
-<p class="help">📌 <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là được chọn hướng quay mặt (mũi tên vàng trên map) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; vòng ra sau lưng địch mà đánh. <b>Hỏa Công</b> tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</p>
+<p class="help">📌 <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là <b>chạm thẳng trên map</b> về phía muốn quay mặt (có 4 mũi tên vàng quanh tướng) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; vòng ra sau lưng địch mà đánh. <b>Hỏa Công</b> tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</p>
 <div id="overlay"><div class="card"><h2 id="ovTitle"></h2><p id="ovText"></p><br><button onclick="location.reload()">Chơi ván mới</button></div></div>
 <div id="movie">
   <img id="mvBg" src="../tam-quoc/assets/bg/battle-bg.jpg" alt="">
@@ -512,11 +512,25 @@ function render(lungeUnit,hitUnit){
  for(const u of [...units].filter(u=>u.alive).sort((a,b)=>a.y-b.y)) drawUnit(ctx,u,lungeUnit,hitUnit);
  // name plaques drawn INSIDE the canvas (v3): clamped into the board + staggered, cannot be clipped or covered
  for(const u of units){ if(!u.alive)continue; drawPlaque(ctx,u); }
+ // FACING PICKER: 4 big gold arrows in the cells around the unit — tap one side to face that way
+ if(typeof facingFor!=='undefined'&&facingFor&&facingFor.alive){
+   for(const d of ['N','S','W','E']){ const fv=FACE_VEC[d]; const nx=facingFor.x+fv[0], ny=facingFor.y+fv[1]; if(!inBoard(nx,ny))continue;
+     const cxp=nx*CW+CW/2, cyp=ny*CH+CH/2;
+     ctx.fillStyle='rgba(255,210,63,.30)'; ctx.fillRect(nx*CW+3,ny*CH+3,CW-6,CH-6);
+     ctx.fillStyle='#ffd23f'; ctx.strokeStyle='rgba(0,0,0,.7)'; ctx.lineWidth=2;
+     ctx.beginPath();
+     if(d==='E'){ ctx.moveTo(cxp+26,cyp); ctx.lineTo(cxp-16,cyp-20); ctx.lineTo(cxp-16,cyp+20); }
+     else if(d==='W'){ ctx.moveTo(cxp-26,cyp); ctx.lineTo(cxp+16,cyp-20); ctx.lineTo(cxp+16,cyp+20); }
+     else if(d==='S'){ ctx.moveTo(cxp,cyp+26); ctx.lineTo(cxp-20,cyp-16); ctx.lineTo(cxp+20,cyp-16); }
+     else { ctx.moveTo(cxp,cyp-26); ctx.lineTo(cxp-20,cyp+16); ctx.lineTo(cxp+20,cyp+16); }
+     ctx.closePath(); ctx.fill(); ctx.stroke();
+   }
+ }
  const pAlive=units.filter(u=>u.alive&&u.side==='p').length, eAlive=units.filter(u=>u.alive&&u.side==='e').length;
  $('armyBadge').textContent=`Thục còn ${pAlive} tướng · Ngụy còn ${eAlive} tướng`;
  $('turnBadge').textContent=phase==='player'?`Lượt ${turn} — Phe Thục`:`Lượt ${turn} — Phe Ngụy đang đi…`;
  $('turnBadge').className='badge'+(phase==='enemy'?' enemy':'');
- $('endTurnBtn').disabled=busy||phase!=='player'||gameOver;
+ $('endTurnBtn').disabled=busy||phase!=='player'||gameOver||(typeof facingFor!=='undefined'&&!!facingFor);
 }
 // ---------- INFO / MENU / INPUT ----------
 function showInfo(u){
@@ -535,7 +549,7 @@ function showActionMenu(u){
  const addBtn=(txt,cls,fn)=>{ const b=document.createElement('button'); b.textContent=txt; if(cls)b.className=cls; b.onclick=fn; m.appendChild(b); };
  if(anyAttackTarget(u)) addBtn('⚔️ Đánh thường','',()=>startTargeting(u,null));
  for(const k of u.tactics){ if(targetsFor(u,k).length) addBtn(TACTICS[k].name,'tac',()=>startTargeting(u,k)); }
- addBtn('⏸️ Chờ + chọn hướng mặt','',()=>{ showFacingMenu(u); });
+ addBtn('⏸️ Chờ + quay mặt trên map','',()=>{ showFacingMenu(u); });
  const back=document.createElement('button'); back.textContent='↩️ Hủy di chuyển'; back.onclick=()=>{ u.x=movedFrom.x; u.y=movedFrom.y; selected=u; highlightMove=reachable(u); highlightAtk=[]; showInfo(u); clearMenu(); log(`${u.name} quay lại vị trí cũ.`); render(); }; m.appendChild(back);
  log(`<b>${u.name}</b> đã di chuyển — chọn hành động.`);
 }
@@ -548,18 +562,28 @@ function startTargeting(u,tacKey){
 }
 let pendingAction=null;
 function finishUnit(u){ u.acted=true; selected=null; highlightMove=[]; highlightAtk=[]; pendingAction=null; clearMenu(); showInfo(null); render(); checkEnd(); }
+let facingFor=null;
 function showFacingMenu(u){
- clearMenu(); showInfo(u); render();
+ // facing is picked by tapping the MAP itself (no direction buttons): 4 gold arrows appear around the unit
+ facingFor=u; selected=u; clearMenu(); showInfo(u); render();
  const m=$('menu');
- const note=document.createElement('div'); note.style.cssText='width:100%;font-size:13px;color:#f0c75e'; note.innerHTML=`🧭 <b>${u.name}</b> dừng tại đây — chọn <b>hướng quay mặt</b> (bị đánh sau lưng đau nhất, chính diện nhẹ nhất):`; m.appendChild(note);
- for(const d of ['N','W','E','S']){
-   const b=document.createElement('button'); b.textContent=FACE_TXT[d]; if(u.face===d)b.style.borderColor='#ffd23f';
-   b.onclick=()=>{ u.face=d; log(`🧭 ${u.name} quay mặt về hướng ${FACE_TXT[d]}.`); finishUnit(u); };
-   m.appendChild(b);
- }
+ const note=document.createElement('div'); note.style.cssText='width:100%;font-size:13.5px;color:#f0c75e;line-height:1.5';
+ note.innerHTML=`🧭 <b>${u.name}</b> dừng tại đây — <b>chạm vào phía ba muốn quay mặt ngay trên bản đồ</b> (theo 4 mũi tên vàng quanh tướng). Chạm lại vào chính tướng = giữ hướng cũ ${FACE_TXT[u.face]}.`;
+ m.appendChild(note);
+ log(`🧭 Chọn hướng mặt cho ${u.name}: chạm trực tiếp trên map, phía nào thì quay về phía đó.`);
 }
 async function onCell(x,y){
  if(busy||gameOver||phase!=='player')return;
+ // FACING MODE: any map tap picks the direction from the unit toward the tapped cell
+ if(facingFor){
+   const fu=facingFor; facingFor=null;
+   const dx=x-fu.x, dy=y-fu.y;
+   if(dx!==0||dy!==0){
+     fu.face=Math.abs(dx)>=Math.abs(dy)?(dx>0?'E':'W'):(dy>0?'S':'N');
+     log(`🧭 ${fu.name} quay mặt về hướng ${FACE_TXT[fu.face]}.`);
+   } else log(`🧭 ${fu.name} giữ hướng mặt cũ ${FACE_TXT[fu.face]}.`);
+   selected=null; finishUnit(fu); return;
+ }
  const u=unitAt(x,y);
  if(pendingAction){
    if(u&&u.side==='e'&&highlightAtk.some(h=>h.x===x&&h.y===y)){
