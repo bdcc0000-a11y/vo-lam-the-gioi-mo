@@ -432,13 +432,13 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  else if(fvw[1]===1) ctx.fillRect(px+10,py+CH-9,CW-20,9);
  else ctx.fillRect(px+10,py,CW-20,9);
  // FACTION BASE DISC: blue under every Shu squad, red under every Wei squad — friend/foe reads instantly
- ctx.fillStyle=u.side==='p'?'rgba(64,140,255,.38)':'rgba(255,64,52,.38)';
- ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+44,52,14,0,0,7); ctx.fill();
- ctx.strokeStyle=FAC[u.side].trim; ctx.lineWidth=2.6; ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+44,52,14,0,0,7); ctx.stroke();
- // FACTION PENNANT at the cell's top-left corner: 蜀 blue / 魏 red
- ctx.fillStyle=FAC[u.side].trim;
- ctx.beginPath(); ctx.moveTo(px+4,py+4); ctx.lineTo(px+24,py+8); ctx.lineTo(px+4,py+13); ctx.closePath(); ctx.fill();
- ctx.fillStyle='#fff'; ctx.font='bold 10px Georgia,serif'; ctx.textAlign='center'; ctx.fillText(u.side==='p'?'蜀':'魏',px+10,py+12);
+ ctx.fillStyle=u.side==='p'?'rgba(64,140,255,.45)':'rgba(255,64,52,.45)';
+ ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+42,53,17,0,0,7); ctx.fill();
+ ctx.strokeStyle=FAC[u.side].flag; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+42,53,17,0,0,7); ctx.stroke();
+ // FACTION BANNER at the cell's top-left corner: solid 蜀 blue / 魏 red block, big readable character
+ ctx.fillStyle=FAC[u.side].flag; ctx.fillRect(px+3,py+3,30,18);
+ ctx.strokeStyle='rgba(0,0,0,.65)'; ctx.lineWidth=1.4; ctx.strokeRect(px+3,py+3,30,18);
+ ctx.fillStyle='#fff'; ctx.font='bold 14px Georgia,serif'; ctx.textAlign='center'; ctx.fillText(FAC[u.side].char,px+18,py+17);
  // ground shadow so the squad stands ON the earth, not floating
  ctx.fillStyle='rgba(0,0,0,.30)'; ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+44,44,11,0,0,7); ctx.fill();
  if(selected===u){ ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(cx,cy+44,48,13,0,0,7); ctx.stroke();
