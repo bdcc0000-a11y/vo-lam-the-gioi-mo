@@ -514,15 +514,18 @@ function render(lungeUnit,hitUnit){
  for(const u of units){ if(!u.alive)continue; drawPlaque(ctx,u); }
  // FACING PICKER: 4 big gold arrows in the cells around the unit — tap one side to face that way
  if(typeof facingFor!=='undefined'&&facingFor&&facingFor.alive){
-   for(const d of ['N','S','W','E']){ const fv=FACE_VEC[d]; const nx=facingFor.x+fv[0], ny=facingFor.y+fv[1]; if(!inBoard(nx,ny))continue;
-     const cxp=nx*CW+CW/2, cyp=ny*CH+CH/2;
-     ctx.fillStyle='rgba(255,210,63,.30)'; ctx.fillRect(nx*CW+3,ny*CH+3,CW-6,CH-6);
+   for(const d of ['N','S','W','E']){ const fv=FACE_VEC[d]; const nx=facingFor.x+fv[0], ny=facingFor.y+fv[1];
+     const edge=!inBoard(nx,ny); // at the map edge: draw the arrow on the unit's own cell rim so that direction stays pickable
+     const cxp=edge?facingFor.x*CW+(d==='W'?16:d==='E'?CW-16:CW/2):nx*CW+CW/2;
+     const cyp=edge?facingFor.y*CH+(d==='N'?16:d==='S'?CH-16:CH/2):ny*CH+CH/2;
+     if(!edge){ ctx.fillStyle='rgba(255,210,63,.30)'; ctx.fillRect(nx*CW+3,ny*CH+3,CW-6,CH-6); }
      ctx.fillStyle='#ffd23f'; ctx.strokeStyle='rgba(0,0,0,.7)'; ctx.lineWidth=2;
+     const AS=edge?0.55:1;
      ctx.beginPath();
-     if(d==='E'){ ctx.moveTo(cxp+26,cyp); ctx.lineTo(cxp-16,cyp-20); ctx.lineTo(cxp-16,cyp+20); }
-     else if(d==='W'){ ctx.moveTo(cxp-26,cyp); ctx.lineTo(cxp+16,cyp-20); ctx.lineTo(cxp+16,cyp+20); }
-     else if(d==='S'){ ctx.moveTo(cxp,cyp+26); ctx.lineTo(cxp-20,cyp-16); ctx.lineTo(cxp+20,cyp-16); }
-     else { ctx.moveTo(cxp,cyp-26); ctx.lineTo(cxp-20,cyp+16); ctx.lineTo(cxp+20,cyp+16); }
+     if(d==='E'){ ctx.moveTo(cxp+26*AS,cyp); ctx.lineTo(cxp-16*AS,cyp-20*AS); ctx.lineTo(cxp-16*AS,cyp+20*AS); }
+     else if(d==='W'){ ctx.moveTo(cxp-26*AS,cyp); ctx.lineTo(cxp+16*AS,cyp-20*AS); ctx.lineTo(cxp+16*AS,cyp+20*AS); }
+     else if(d==='S'){ ctx.moveTo(cxp,cyp+26*AS); ctx.lineTo(cxp-20*AS,cyp-16*AS); ctx.lineTo(cxp+20*AS,cyp-16*AS); }
+     else { ctx.moveTo(cxp,cyp-26*AS); ctx.lineTo(cxp-20*AS,cyp+16*AS); ctx.lineTo(cxp+20*AS,cyp+16*AS); }
      ctx.closePath(); ctx.fill(); ctx.stroke();
    }
  }
