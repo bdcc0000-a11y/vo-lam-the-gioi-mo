@@ -135,11 +135,7 @@ function sfx(name,vol,rate){ if(!SFX_ON) return; vol=vol||0.4;
   try{ let a=_acache[name]; if(!a){ a=new Audio(ASSET+'sfx/'+name+'.mp3'); a.preload='auto'; _acache[name]=a; }
     const c=a.cloneNode(); c.volume=Math.min(1,vol); if(rate) c.playbackRate=rate; const p=c.play(); if(p) p.catch(()=>{}); }catch(e){}
 }
-let drumAudio=null;
-function drumStart(){ if(!SFX_ON) return; try{ if(!drumAudio){ drumAudio=new Audio(ASSET+'sfx/drum-loop.mp3'); drumAudio.loop=true; drumAudio.volume=0.2; } if(drumAudio.paused) drumAudio.play().catch(()=>{}); }catch(e){} }
-function drumStop(){ try{ if(drumAudio){ drumAudio.pause(); drumAudio.currentTime=0; } }catch(e){} }
 function toggleSfx(){ SFX_ON=!SFX_ON; try{ localStorage.setItem('dynasty_sfx',SFX_ON?'1':'0'); }catch(e){}
-  if(!SFX_ON) drumStop(); else if(typeof battleCtx!=='undefined'&&battleCtx) drumStart();
   document.querySelectorAll('.sfxBtn').forEach(b=>b.textContent=SFX_ON?'🔊 Âm thanh':'🔇 Đã tắt'); }
 const SW_SWORDS=['sw2','sw4','sw6','sw10','sw12'];
 if(!SFX_ON) document.querySelectorAll('.sfxBtn').forEach(b=>b.textContent='🔇 Đã tắt');
@@ -1153,7 +1149,6 @@ function startBattle(ctx){
  $('overlay').style.display='none'; const mb=$('ovMapBtn'); if(mb) mb.style.display='none';
  $('strat').style.display='none'; setBattleUI(true);
  log(`⚔️ <b>Trận ${CITY[ctx.to].n}</b>: ${ctx.atkNames.join(', ')} đánh ${ctx.defNames.join(', ')}.`, 'good');
- sfx('warcry',0.45); drumStart();
  render();
 }
 function retreatOrScatter(names,fac,homeCity,captureCity){
@@ -1174,7 +1169,7 @@ function resolveBattle(){
  for(const u of units){ CAMP.off[u.name].troops=u.alive?u.troops:0; if(!u.alive) CAMP.off[u.name].dead=true; }
  const atkAlive=ctx.atkNames.filter(n=>!CAMP.off[n].dead), defAlive=ctx.defNames.filter(n=>!CAMP.off[n].dead);
  const atkWon=ctx.playerAtk?win:!win;
- drumStop(); if(atkWon===ctx.playerAtk) sfx('buffs',0.5); else sfx('fall',0.35);
+ if(atkWon===ctx.playerAtk) sfx('buffs',0.5); else sfx('fall',0.35);
  if(atkWon){
    const loserFac=ctx.playerAtk?ctx.foeFac:'p';
    T.owner=ctx.playerAtk?'p':ctx.foeFac;
