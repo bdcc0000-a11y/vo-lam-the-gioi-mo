@@ -175,7 +175,7 @@ function newGame(){
  ];
  turn=1; phase='player'; selected=null; busy=false; gameOver=false;
  // preload the sprite art (heroes/troops/fx from Huyết Ma) so the on-map squads never pop in late
- if(typeof Image!=='undefined'){ const files=[...Object.values(HERO_IMG),'troops/giao.png','troops/kiem.png','troops/ky.png','troops/ky-trang.png','troops/muu.png','fx/fx-slash.png','fx/fx-fire.png','fx/fx-purple.png']; for(const f of files) spriteImg(f); }
+ if(typeof Image!=='undefined'){ const files=[...Object.values(HERO_IMG),'troops/giao.png','troops/kiem.png','troops/ky.png','troops/ky-trang.png','troops/muu.png','fx2/charge.png','fx2/crush.png','fx2/repel.png','fx2/raid.png','fx2/flank.png','fx2/allattack.png','fx2/fire.png','fx2/confuse.png','fx2/bolt.png','fx2/hit.png']; for(const f of files) spriteImg(f); }
  document.getElementById('log').innerHTML='';
  log('⚔️ Trận Hán Tân mở màn! Thục (xanh) ở phía Tây, Ngụy (đỏ) ở phía Đông, sông chia đôi chiến trường.');
  log('Mục tiêu: quét sạch quân Ngụy — hoặc hạ Tào Tháo. Mất Lưu Bị là thua.');
