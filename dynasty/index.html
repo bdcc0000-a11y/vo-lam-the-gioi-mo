@@ -70,11 +70,11 @@ button.danger{background:linear-gradient(180deg,#54241a,#33150e);border-color:#c
 button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);border-color:#f0c75e;color:#ffeeb8}
 .badge{background:#241c10;border:1px solid #a8842f;color:#efe3ba;border-radius:4px}
 .badge.enemy{background:#2c140d;border-color:#b85c38}
-#boardWrap{border:3px solid #8a6d2f;border-radius:4px;box-shadow:0 0 0 2px #241a08,0 0 0 5px rgba(201,169,78,.35),0 14px 34px rgba(0,0,0,.65);transition:transform .38s ease}
+#boardWrap{border:4px solid #a8842f;border-radius:4px;box-shadow:0 0 0 2px #241a08,0 0 0 4px #c9a94e,0 14px 34px rgba(0,0,0,.65);transition:transform .38s ease}
 #boardWrap.stageZoom{transform:scale(1.5);z-index:30}
 #stageVin{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 90px 42px rgba(0,0,0,.6)}
 #stageVin.on{opacity:1}
-#cutin{position:absolute;left:0;top:50%;z-index:25;display:flex;align-items:center;gap:10px;transform:translate(-110%,-50%);transition:transform .3s ease;pointer-events:none;background:linear-gradient(90deg,rgba(12,9,4,.92) 55%,rgba(12,9,4,0));border-top:2px solid #c9a94e;border-bottom:2px solid #c9a94e;padding:6px 34px 6px 8px;line-height:normal}
+#cutin{position:fixed;left:0;top:44%;z-index:45;display:flex;align-items:center;gap:10px;transform:translate(-110%,-50%);transition:transform .3s ease;pointer-events:none;background:linear-gradient(90deg,rgba(12,9,4,.93) 55%,rgba(12,9,4,0));border-top:2px solid #c9a94e;border-bottom:2px solid #c9a94e;padding:6px 34px 6px 8px;line-height:normal}
 #cutin.on{transform:translate(0,-50%)}
 #cutinImg{height:96px;width:auto;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.8))}
 #cutinTac{font-size:clamp(19px,4.6vw,30px);font-weight:bold;letter-spacing:2px;color:#ffe9a8;text-shadow:0 2px 0 #6b4e00,0 3px 8px #000;white-space:nowrap}
@@ -106,7 +106,6 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
     <div id="floatLayer"></div>
     <div id="chainBanner"></div>
     <div id="stageVin"></div>
-    <div id="cutin"><img id="cutinImg" alt=""><div><div id="cutinTac"></div><div id="cutinName"></div></div></div>
   </div>
   <div id="side">
     <div id="info"><i style="color:#9db08a">Chạm vào một đội quân Thục (xanh) để chọn, chạm ô vàng để di chuyển, rồi chọn Đánh thường / Chiến thuật / Chờ.</i></div>
@@ -115,6 +114,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
   </div>
 </div>
 <p class="help">📌 <b>⚔️ ĐÁNH NGAY TRÊN MAP:</b> không còn Movie — tướng lao tới chém trực tiếp trên bàn cờ bằng ảnh sprite của Huyết Ma, hiệu ứng nổ ngay trên ô địch, đồng minh nối chiêu là <b>ASSIST lao vào đánh phụ</b> ngay tại chỗ. <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là <b>chạm thẳng trên map</b> về phía muốn quay mặt (có vệt sáng + mũi tên vàng chỉ hướng trên mặt đất) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; và <b>quay lưng thì KHÔNG đánh được địch sau lưng</b>; riêng <b>ASSIST/chain siết chặt nhất: đồng minh phải ĐÃ ĐỐI MẶT địch</b> (địch nằm ngay trước mặt) mới nối chiêu được — quay nghiêng cũng không. Tướng đi là <b>trượt mượt theo từng ô</b> và mặt đi theo hướng bước; dưới chân mỗi đội có <b>đế tròn màu phe</b> (Thục xanh dương, Ngụy đỏ) + cờ phe ở góc ô cho khỏi nhầm địch ta. <b>Hỏa Công</b> tầm 2 ô, cháy lan. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</p>
+<div id="cutin"><img id="cutinImg" alt=""><div><div id="cutinTac"></div><div id="cutinName"></div></div></div>
 <div id="strat">
   <div id="stratHead">
     <h2>🗺️ THIÊN HẠ — Chiến dịch Dynasty Tactics</h2><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
@@ -469,7 +469,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  const staged=tacKey&&chainLv===0;
  if(staged) await stageOn(att,def,tacKey);
  const died=await fightScene(att,def,tacKey,dmg,chainLv);
- if(staged){ stageOff(att,def); render(); }
+ if(staged){ await sleep(170); stageOff(att,def); render(); }
  const label=tac?tac.name:'Đánh thường';
  log(`${chainLv>0?'⛓️ ':''}<b>${att.name}</b> dùng ${label} lên <b>${def.name}</b>: <b>${dmg.toLocaleString('vi-VN')}</b> dame${posMult(att,def)>=1.3?' 🎯 <b>ĐÁNH SAU LƯNG ×1,3!</b>':posMult(att,def)>=1.15?' ↪️ đánh hông ×1,15':''}${chainLv>0?` (Chain ×${chainLv+1}: +${chainLv*25}%)`:''}`, att.side==='p'?'good':'bad');
  if(tac&&tac.splash&&!died){
@@ -677,11 +677,12 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  const troopIm=spriteImg(troopImgFor(u));
  const cav=u.type==='Kỵ';
  if(u._crowd){ // v19 stage: a RING of extra troops crowds in — the squad reads as an army, not 5 figures
-   const coffs=[[-0.55,-0.34],[0.55,-0.34],[-0.58,0.02],[0.58,0.02],[-0.44,0.36],[0.44,0.36]];
+   const coffs=[[-0.78,-0.40],[0.78,-0.40],[-0.86,0.08],[0.86,0.08],[-0.62,0.52],[0.62,0.52]];
    coffs.forEach(([fx,fy],i)=>{
      const bob=Math.sin(Date.now()/110+i*1.3)*2.5;
      const tx=cx+fx*CW+ox, feetTy=cy+fy*CH+oy+34+bob;
-     if(!drawSpriteFit(ctx,troopIm,tx,feetTy,cav?84:52,cav?54:50,flip)) drawSoldier(ctx,tx,feetTy-24,11,u,face);
+     ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(tx,feetTy+3,cav?40:26,7,0,0,7); ctx.fill();
+     if(!drawSpriteFit(ctx,troopIm,tx,feetTy,cav?92:62,cav?58:58,flip)) drawSoldier(ctx,tx,feetTy-26,12,u,face);
    });
  }
  const offs=[[-0.30,-0.26],[0.30,-0.26],[-0.31,0.10],[0.31,0.10]];
