@@ -82,6 +82,11 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 #info{background:#17130c;border:1px solid #8a6d2f;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7)}
 #log{background:#120f0a;border:1px solid #6e5622;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7)}
 #mapCv{border:3px solid #8a6d2f;border-radius:4px;box-shadow:0 0 0 2px #241a08,0 10px 26px rgba(0,0,0,.55)}
+/* v22 phone map: scrollable zoom viewport — the map can grow past the screen and be dragged around, so cities stay tappable */
+#mapCol{flex:0 1 auto;max-width:100%}
+#mapZoomBar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+#mapScroll{overflow:auto;max-width:100%;max-height:74vh;-webkit-overflow-scrolling:touch;border-radius:4px}
+#mapScroll #mapCv{max-width:none;display:block}
 #cityPanel{background:#17130c;border:1px solid #8a6d2f;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7);border-radius:6px}
 #cityPanel .offrow{background:#20180d;border:1px solid #5f4a20;border-radius:5px}
 #campLog{background:#120f0a;border:1px solid #6e5622}
@@ -93,7 +98,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v21 — MAP THIÊN HẠ VẼ THẬT (núi sông tranh vẽ + thành trì sprite), 48 TƯỚNG, ĐIỀU QUÂN CHỌN TỪNG TƯỚNG, tướng ngã ngựa hiếm khi chết (thường trọng thương), hoạt ảnh skill chậm rõ hơn · map trận v20 · sân khấu chiêu v19 · hiệu ứng skill AI · âm thanh · chibi 30/32 tướng · CHIẾN DỊCH THIÊN HẠ v14</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v22 — MAP PHONE PHÓNG TO ĐƯỢC (nút +/−, kéo để di chuyển, chạm thành dễ hơn), 48/48 TƯỚNG CÓ MẶT CHIBI RIÊNG (vẽ thêm 18 tướng cuối) · map thiên hạ v21 · map trận v20 · hiệu ứng skill AI · âm thanh · chibi 30/32 tướng · CHIẾN DỊCH THIÊN HẠ v14</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -123,7 +128,10 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
     <button id="newCampBtn" class="danger">Chiến dịch mới</button>
   </div>
   <div id="stratMain">
-    <canvas id="mapCv" width="980" height="720"></canvas>
+    <div id="mapCol">
+      <div id="mapZoomBar"><span style="color:#b3a06a;font-size:12.5px">🔍 Bản đồ:</span> <button onclick="mapZoomStep(-1)">➖ Thu nhỏ</button> <span id="mapZoomLbl" class="badge">100%</span> <button onclick="mapZoomStep(1)">➕ Phóng to</button> <button onclick="setMapZoom(ZOOMS[0])">⛶ Vừa khung</button> <span style="color:#9a8a5f;font-size:12px">kéo để di chuyển khi đã phóng to</span></div>
+      <div id="mapScroll"><canvas id="mapCv" width="980" height="720"></canvas></div>
+    </div>
     <div id="cityPanel"><i style="color:#9db08a">Chạm vào một thành trên bản đồ để xem tướng trấn thủ, danh sách văn thần (Civilian List) và ra lệnh.</i></div>
   </div>
   <div id="campLog"></div>
@@ -168,7 +176,9 @@ function toggleSfx(){ SFX_ON=!SFX_ON; try{ localStorage.setItem('dynasty_sfx',SF
   document.querySelectorAll('.sfxBtn').forEach(b=>b.textContent=SFX_ON?'🔊 Âm thanh':'🔇 Đã tắt'); }
 const SW_SWORDS=['sw2','sw4','sw6','sw10','sw12'];
 if(!SFX_ON) document.querySelectorAll('.sfxBtn').forEach(b=>b.textContent='🔇 Đã tắt');
-const HERO_IMG={'Lưu Bị':'heroes/luu-bi.png','Quan Vũ':'heroes/quan-vu.png','Trương Phi':'heroes/truong-phi.png','Triệu Vân':'heroes/trieu-van.png','Gia Cát Lượng':'heroes/gia-cat-luong.png','Tào Tháo':'heroes/tao-thao.png','Hạ Hầu Đôn':'heroes/ha-hau-don.png','Trương Liêu':'heroes/truong-lieu.png','Hứa Chử':'heroes/hua-chu.png','Từ Hoảng':'heroes/tu-hoang.png','Lữ Bố':'heroes/lu-bo.png','Bàng Thống':'heroes/bang-thong.png','Pháp Chính':'heroes/phap-chinh.png','Trình Dục':'heroes/trinh-duc.png','Chu Du':'heroes/chu-du.png','Lỗ Túc':'heroes/lo-tuc.png','Thái Sử Từ':'heroes/thai-su-tu.png','Tôn Quyền':'heroes/ton-quyen.png','Hoàng Trung':'heroes/hoang-trung.png','Mã Siêu':'heroes/ma-sieu.png','Hoa Hâm':'heroes/hoa-ham.png','Trần Võ':'heroes/tran-vo.png','Cao Lãm':'heroes/cao-lam.png','Lữ Khoáng':'heroes/lu-khoang.png','Mao Giới':'heroes/mao-gioi.png','Y Tịch':'heroes/y-tich.png','Châu Thương':'heroes/chau-thuong.png','Cam Ninh':'heroes/cam-ninh.png','Ngụy Diên':'heroes/nguy-dien.png','Hạ Hầu Uyên':'heroes/ha-hau-uyen.png'};
+const HERO_IMG={'Lưu Bị':'heroes/luu-bi.png','Quan Vũ':'heroes/quan-vu.png','Trương Phi':'heroes/truong-phi.png','Triệu Vân':'heroes/trieu-van.png','Gia Cát Lượng':'heroes/gia-cat-luong.png','Tào Tháo':'heroes/tao-thao.png','Hạ Hầu Đôn':'heroes/ha-hau-don.png','Trương Liêu':'heroes/truong-lieu.png','Hứa Chử':'heroes/hua-chu.png','Từ Hoảng':'heroes/tu-hoang.png','Lữ Bố':'heroes/lu-bo.png','Bàng Thống':'heroes/bang-thong.png','Pháp Chính':'heroes/phap-chinh.png','Trình Dục':'heroes/trinh-duc.png','Chu Du':'heroes/chu-du.png','Lỗ Túc':'heroes/lo-tuc.png','Thái Sử Từ':'heroes/thai-su-tu.png','Tôn Quyền':'heroes/ton-quyen.png','Hoàng Trung':'heroes/hoang-trung.png','Mã Siêu':'heroes/ma-sieu.png','Hoa Hâm':'heroes/hoa-ham.png','Trần Võ':'heroes/tran-vo.png','Cao Lãm':'heroes/cao-lam.png','Lữ Khoáng':'heroes/lu-khoang.png','Mao Giới':'heroes/mao-gioi.png','Y Tịch':'heroes/y-tich.png','Châu Thương':'heroes/chau-thuong.png','Cam Ninh':'heroes/cam-ninh.png','Ngụy Diên':'heroes/nguy-dien.png','Hạ Hầu Uyên':'heroes/ha-hau-uyen.png',
+ // v22: the last 18 officers get their OWN chibi faces — no more identical stand-ins
+ 'Quách Gia':'heroes/quach-gia.png','Tuân Úc':'heroes/tuan-uc.png','Tào Nhân':'heroes/tao-nhan.png','Vu Cấm':'heroes/vu-cam.png','Lý Điển':'heroes/ly-dien.png','Nhan Lương':'heroes/nhan-luong.png','Văn Sửu':'heroes/van-suu.png','Lữ Mông':'heroes/lu-mong.png','Lục Tốn':'heroes/luc-ton.png','Trình Phổ':'heroes/trinh-pho.png','Từ Thịnh':'heroes/tu-thinh.png','Quan Bình':'heroes/quan-binh.png','Liêu Hóa':'heroes/lieu-hoa.png','Mã Lương':'heroes/ma-luong.png','Vương Bình':'heroes/vuong-binh.png','Trương Dực':'heroes/truong-duc.png','Từ Thứ':'heroes/tu-thu.png','Hoàng Cái':'heroes/hoang-cai.png'};
 const TROOP_IMG={'Giáo':'troops/giao.png','Kiếm':'troops/kiem.png','Quân sư':'troops/muu.png'};
 function troopImgFor(u){ if(u.type==='Kỵ') return u.name==='Triệu Vân'?'troops/ky-trang.png':'troops/ky.png'; return TROOP_IMG[u.type]||TROOP_IMG['Kiếm']; }
 const FACE_VEC={E:[1,0],W:[-1,0],N:[0,-1],S:[0,1]};
@@ -1152,6 +1162,15 @@ function saveCamp(){ try{ localStorage.setItem('dynasty_camp_v14',JSON.stringify
 function loadCamp(){ try{ const s=localStorage.getItem('dynasty_camp_v14'); if(s){ CAMP=JSON.parse(s); return true; } }catch(e){} return false; }
 function campLog(msg){ const el=$('campLog'); if(!el) return; const d=document.createElement('div'); d.innerHTML=msg; el.prepend(d); }
 function setBattleUI(v){ const d=v?'':'none'; const h1=document.querySelector('h1'); if(h1)h1.style.display=d; const sub=document.querySelector('.sub'); if(sub)sub.style.display=d; const tb=$('topbar'); if(tb)tb.style.display=d; const wr=$('wrap'); if(wr)wr.style.display=d; const hp=document.querySelector('.help'); if(hp)hp.style.display=d; }
+// v22: world-map zoom for phones — CSS width only; the click handler maps by rect ratio, so taps stay accurate at any zoom
+const ZOOMS=[1,1.5,2,2.6,3.4]; let mapZoomIdx=0;
+function setMapZoom(z){
+ const cv=$('mapCv'); if(!cv) return;
+ const i=ZOOMS.indexOf(z); if(i>=0) mapZoomIdx=i;
+ cv.style.width=(980*z)+'px'; cv.style.height='auto';
+ const lbl=$('mapZoomLbl'); if(lbl) lbl.textContent=Math.round(z*100)+'%';
+}
+function mapZoomStep(d){ const i=Math.min(ZOOMS.length-1,Math.max(0,mapZoomIdx+d)); setMapZoom(ZOOMS[i]); }
 function backfillOfficers(){ // v21: officers added in later versions join old saves as civilians in their home cities
  if(!CAMP||!CAMP.off) return;
  for(const o of OFFICERS) if(!CAMP.off[o.n]) CAMP.off[o.n]={troops:Math.round(maxTroopsOf(o)*0.85),dead:false,acted:0};
@@ -1166,6 +1185,7 @@ function bootCampaign(){
  const fresh=!loadCamp();
  if(fresh){ newCampaign(); saveCamp(); }
  backfillOfficers();
+ if(typeof window!=='undefined'&&window.innerWidth&&window.innerWidth<760) setMapZoom(2); // phones start zoomed in: cities big enough to see and tap
  $('strat').style.display='block';
  campLog(fresh?'🗺️ Chiến dịch mới: Lưu Bị khởi binh ở <b>Tân Dã</b>.':'🗺️ Đã nạp chiến dịch đang chơi dở.');
  drawMap(); checkStory();
@@ -1443,7 +1463,7 @@ window.addEventListener('load',()=>{
  const mc=$('mapCv'); if(mc) mc.addEventListener('click',ev=>{ const r=mc.getBoundingClientRect();
    const x=(ev.clientX-r.left)/r.width*980, y=(ev.clientY-r.top)/r.height*720;
    let best=null,bd=1e9; for(const c of CITIES){ const d=(c.x-x)**2+(c.y-y)**2; if(d<bd){bd=d;best=c;} }
-   if(best&&bd<32*32) selectCity(best.id);
+   if(best&&bd<42*42) selectCity(best.id); // v22: wider tap net for fingers on phones
  });
  const em=$('endMonthBtn'); if(em) em.onclick=()=>{ if(!battleCtx) endMonth(); };
  const nc=$('newCampBtn'); if(nc) nc.onclick=()=>{ if(confirm('Bỏ chiến dịch hiện tại và bắt đầu chiến dịch mới?')){ localStorage.removeItem('dynasty_camp_v14'); newCampaign(); selCity=null; saveCamp(); drawMap(); $('cityPanel').innerHTML='<i style="color:#9db08a">Chiến dịch mới — chạm vào một thành để bắt đầu.</i>'; checkStory(); } };
