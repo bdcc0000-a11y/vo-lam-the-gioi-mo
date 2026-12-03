@@ -106,7 +106,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v33 — bỏ HỤT: địch CHỐNG CỰ thì đòn chỉ còn 45% dame, mất hết hiệu ứng, người ra đòn bị bật lại mất 12% · giữ yên nút chiêu xem cách dùng v32 · viền phe ôm sát tướng v31</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v34 — sửa Flank/Pursue/Ám Sát: nút "cần áp sát" chỉ còn sáng ô đứng ĐÚNG vị trí (hông/lưng địch), sai vị trí thì báo rõ lý do, hết cảnh mở chọn mục tiêu mà không có ô đỏ · chống cự v33 · giữ yên nút chiêu xem cách dùng v32</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -1345,12 +1345,26 @@ function showActionMenu(u,view){
  positionMenu(u);
 }
 let armAfterMove=null;
-function targetsFrom(u,tacKey,x,y){ const t=TACTICS[tacKey]; const out=[]; for(const v of units){ if(!v.alive||v.side===u.side)continue; const d=Math.abs(v.x-x)+Math.abs(v.y-y); if(d>=t.range[0]&&d<=t.range[1]) out.push(v); } return out; }
+function targetsFrom(u,tacKey,x,y){ // v34 FIX: judge a hypothetical cell by the SAME condition gates as targetsFor — distance-only made Flank/Pursue/Am Sat promise cells they can never fire from (dead-end targeting). Only the attacker's own facing is skipped: the unit may still turn.
+ const t=TACTICS[tacKey]; const out=[];
+ if(t.kind) return out;
+ for(const v of units){ if(!v.alive||v.side===u.side)continue; const d=Math.abs(v.x-x)+Math.abs(v.y-y); if(!(d>=t.range[0]&&d<=t.range[1])) continue;
+   if(t.ambush){ const fv=FACE_VEC[v.face]||[1,0]; const rear=(x-v.x===-fv[0]&&y-v.y===-fv[1]); if(!v.confused&&!rear) continue; }
+   if(t.needsFoeAlly){ if(!units.some(a=>a.alive&&a.side===v.side&&a!==v&&dist(a,v)===1)) continue; }
+   if(t.rearOnly){ const fv=FACE_VEC[v.face]||[1,0]; if(!(x-v.x===-fv[0]&&y-v.y===-fv[1])) continue; }
+   if(t.sideOnly){ const fv=FACE_VEC[v.face]||[1,0]; const rx=x-v.x, ry=y-v.y; if(!((rx===fv[1]&&ry===fv[0])||(rx===-fv[1]&&ry===-fv[0]))) continue; }
+   if(tacKey==='Fire'){ const tt=terrAt(v.x,v.y); if(tt!=='F'&&tt!=='.') continue; }
+   if(t.needsAlly){ if(!units.some(a=>a.alive&&a.side===u.side&&a!==u&&dist(a,v)===1)) continue; }
+   out.push(v); }
+ return out;
+}
+const GATE_WHY={'Flank':'chỉ tung được từ ô BÊN HÔNG địch — trong tầm đi không có ô hông nào trống để đứng.','Pursue':'chỉ tung được từ ô NGAY SAU LƯNG địch — trong tầm đi không vòng ra sau lưng địch được.','AmSat':'chỉ tung được khi địch đang CHOÁNG hoặc quay lưng lại — lúc này chưa có khoảnh khắc nào hợp lệ.','All Attack':'cần một đồng minh khác đang kề bên địch mới hợp công được.','Fire':'địch phải đứng trên đất trống hoặc trong rừng mới bắt lửa được.','PhanGian':'cần địch có đồng đội của hắn đứng kề bên để xúi đánh lẫn nhau.'};
 function armSkillMove(u,k){
  clearMenu(); // v30: panel lowers while picking the charge destination
  if(targetsFrom(u,k,u.x,u.y).length){ startTargeting(u,k); return; } // already in range (maybe just facing) — go straight to targeting
  const tiles=[...reachable(u)].filter(t=>targetsFrom(u,k,t.x,t.y).length);
- if(!tiles.length){ log(`🚫 ${TACTICS[k].name}: trong tầm di chuyển không có vị trí nào đánh tới địch — địch quá xa.`); return; }
+ if(!tiles.length){ const tt=TACTICS[k]; const near=[...reachable(u)].some(c=>units.some(v=>v.alive&&v.side!==u.side&&Math.abs(v.x-c.x)+Math.abs(v.y-c.y)>=tt.range[0]&&Math.abs(v.x-c.x)+Math.abs(v.y-c.y)<=tt.range[1]));
+   log(near?`🚫 ${TACTICS[k].name}: ${GATE_WHY[k]||'không có vị trí nào thỏa điều kiện của chiêu trong tầm di chuyển.'}`:`🚫 ${TACTICS[k].name}: trong tầm di chuyển không có vị trí nào đánh tới địch — địch quá xa.`); return; }
  armAfterMove={unit:u,tacKey:k}; selected=u; highlightMove=tiles; highlightAtk=[];
  log(`🎯 ${TACTICS[k].name}: chạm một ô sáng để ${u.name} lao tới đúng vị trí tung chiêu.`);
  render();
