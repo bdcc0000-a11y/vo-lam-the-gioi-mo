@@ -7,12 +7,12 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:#101410;color:#e8e4d4;font-family:Georgia,'Times New Roman',serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:6px}
-h1{font-size:17px;letter-spacing:1px;color:#f0c75e;text-align:center;margin:2px 0}
-.sub{font-size:11px;color:#9db08a;text-align:center;margin-bottom:6px}
-#topbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:6px;font-size:13px}
-.badge{background:#22301e;border:1px solid #5a7048;border-radius:6px;padding:3px 10px}
+h1{font-size:13px;letter-spacing:1px;color:#f0c75e;text-align:center;margin:1px 0}
+.sub{font-size:9.5px;color:#9db08a;text-align:center;margin-bottom:4px}
+#topbar{display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:4px;font-size:11px}
+.badge{background:#22301e;border:1px solid #5a7048;border-radius:6px;padding:2px 7px}
 .badge.enemy{border-color:#8a4a3a;background:#33201b}
-button{background:#2e4225;color:#f5eeda;border:1px solid #7a9a58;border-radius:6px;padding:7px 14px;font-size:14px;font-family:inherit;cursor:pointer}
+button{background:#2e4225;color:#f5eeda;border:1px solid #7a9a58;border-radius:6px;padding:4px 9px;font-size:12px;font-family:inherit;cursor:pointer}
 button:active{transform:scale(.96)}
 button:disabled{opacity:.4}
 button.danger{background:#5a2a20;border-color:#a05a48}
@@ -27,16 +27,16 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 .dmgfloat.chain{color:#ff9f2e;font-size:clamp(17px,4vw,27px)}
 @keyframes floatup{to{transform:translate(-50%,-160%);opacity:0}}
 #side{width:min(96vw,380px);display:flex;flex-direction:column;gap:8px}
-#info{background:#1c2417;border:1px solid #5a7048;border-radius:8px;padding:10px;min-height:118px;line-height:normal}
-#info .row{display:flex;gap:10px;align-items:center}
-.portrait{width:56px;height:56px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;flex:none;border:2px solid #c9b269;background:#3d6fb8}
+#info{background:#1c2417;border:1px solid #5a7048;border-radius:8px;padding:7px;min-height:84px;line-height:normal;font-size:12px}
+#info .row{display:flex;gap:8px;align-items:center}
+.portrait{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:21px;color:#fff;flex:none;border:2px solid #c9b269;background:#3d6fb8}
 .portrait.e{background:#b84a3d}
 .bar{height:9px;background:#000;border-radius:4px;overflow:hidden;margin:3px 0}
 .bar>i{display:block;height:100%;background:#7ec850}
 .bar.mor>i{background:#f0c75e}
-#menu{position:absolute;z-index:45;width:218px;max-height:84%;overflow-y:auto;display:none;flex-direction:column;gap:6px;background:rgba(18,15,6,.94);border:2px solid #c9a94e;border-radius:10px;padding:8px;line-height:1.3;box-shadow:0 12px 30px rgba(0,0,0,.65)}
+#menu{position:absolute;z-index:45;width:178px;max-height:84%;overflow-y:auto;display:none;flex-direction:column;gap:4px;background:rgba(18,15,6,.94);border:2px solid #c9a94e;border-radius:9px;padding:6px;line-height:1.3;box-shadow:0 12px 30px rgba(0,0,0,.65)}
 #menu:not(:empty){display:flex}
-#menu button{width:100%;min-width:0;text-align:left;font-size:13.5px;padding:8px 10px}
+#menu button{width:100%;min-width:0;text-align:left;font-size:12px;padding:5px 8px}
 #guidePanel{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(96vw,680px);max-height:74vh;overflow-y:auto;background:rgba(20,17,8,.97);border:2px solid #c9a94e;border-bottom:none;border-radius:12px 12px 0 0;z-index:90;display:none;padding:12px 16px 22px;line-height:1.5;color:#e8e0c8}
 #guidePanel.open{display:block}
 #guideHead{display:flex;justify-content:space-between;align-items:center;color:#f0c75e;font-size:16px;margin-bottom:4px}
@@ -45,7 +45,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 #guideBody .sk b{color:#ffeeb8}
 #guideBody .meta{color:#9db08a;font-size:12.5px}
 #menu button.tac{background:#54431c;border-color:#c9a94e}
-#log{background:#141a11;border:1px solid #43543a;border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.55;height:172px;overflow-y:auto}
+#log{background:#141a11;border:1px solid #43543a;border-radius:8px;padding:6px 8px;font-size:11px;line-height:1.5;height:110px;overflow-y:auto}
 #log .chainlog{color:#ff9f2e;font-weight:bold}
 #log .good{color:#9fe08a}
 #log .bad{color:#ff9a8a}
@@ -106,7 +106,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v29 — bảng hành động HIỆN NGAY CẠNH TƯỚNG trên bàn cờ sau khi đi · bỏ hẳn mục hướng dẫn dài · 1 tab 📖 Hướng dẫn chiêu tra rõ từng chiêu · bàn cờ sạch v28 · 20 chiêu v27 · 48/48 chibi</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v30 — menu 2 tầng: chọn tướng chỉ hiện Di chuyển / Đánh thường / Chiêu / Chờ · bấm Di chuyển là bảng hạ xuống cho thoáng bàn cờ · chữ và các thanh tab thu nhỏ một nửa · 1 tab 📖 tra chiêu · bàn cờ sạch v28</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -1172,6 +1172,7 @@ async function checkTrap(u){
  render();
 }
 function startAllyTargeting(u,k){
+ clearMenu(); // v30: panel lowers while picking the ally
  const tg=allyTargetsFor(u,k); if(!tg.length) return;
  highlightMove=[]; highlightAtk=tg.map(a=>({x:a.x,y:a.y}));
  pendingAction={unit:u,tacKey:k,ally:true};
@@ -1179,6 +1180,7 @@ function startAllyTargeting(u,k){
  render();
 }
 function startTrapTargeting(u){
+ clearMenu(); // v30: panel lowers while picking the trap tile
  const tiles=trapTilesFor(u); if(!tiles.length) return;
  highlightMove=[]; highlightAtk=tiles;
  pendingAction={unit:u,tacKey:'PhucBinh',tile:true};
@@ -1246,42 +1248,52 @@ function toggleGuide(){ buildGuide(); const p=$('guidePanel'); if(p&&p.classList
 function positionMenu(u){ // v29 (TINA): the action panel floats ON the board, right beside the acting general — no more hunting in the side column
  const m=$('menu'), bw=$('boardWrap'); if(!m||!bw||!u) return;
  const W=bw.clientWidth, H=bw.clientHeight; if(!W||!H) return;
- const cw=W/10, ch=H/8, mw=m.offsetWidth||218, mh=m.offsetHeight||220;
+ const cw=W/10, ch=H/8, mw=m.offsetWidth||178, mh=m.offsetHeight||200;
  let left=(u.x+1)*cw+8; if(left+mw>W-4) left=u.x*cw-mw-8; if(left<4) left=4;
  let top=u.y*ch-8; if(top+mh>H-4) top=H-mh-4; if(top<4) top=4;
  m.style.left=left+'px'; m.style.top=top+'px';
 }
-function showActionMenu(u){
+let menuView='top';
+function showActionMenu(u,view){
+ menuView=view||'top';
  clearMenu(); const m=$('menu');
  const addBtn=(txt,cls,fn)=>{ const b=document.createElement('button'); b.textContent=txt; if(cls)b.className=cls; b.onclick=fn; m.appendChild(b); };
- if(anyAttackTarget(u)) addBtn('⚔️ Đánh thường','',()=>startTargeting(u,null));
+ const hasMoved=movedFrom&&(movedFrom.x!==u.x||movedFrom.y!==u.y);
+ if(menuView==='top'){
+   // v30 (TINA): top level shows ONLY the big choices — picking Move LOWERS the panel so the board is clear to tap a destination
+   if(!hasMoved) addBtn('🚶 Di chuyển','',()=>{ clearMenu(); selected=u; highlightMove=reachable(u); highlightAtk=[]; log(`🚶 <b>${u.name}</b> — chạm ô vàng để di chuyển.`); render(); });
+   if(anyAttackTarget(u)) addBtn('⚔️ Đánh thường','',()=>startTargeting(u,null));
+   if(u.tactics.length) addBtn('🌟 Chiêu ▸','tac',()=>showActionMenu(u,'skills'));
+   addBtn('⏸️ Chờ + quay mặt','',()=>{ showFacingMenu(u); });
+   if(hasMoved){ const back=document.createElement('button'); back.textContent='↩️ Hủy di chuyển'; back.onclick=()=>{ u.x=movedFrom.x; u.y=movedFrom.y; selected=u; highlightMove=reachable(u); highlightAtk=[]; showInfo(u); log(`${u.name} quay lại vị trí cũ.`); showActionMenu(u); render(); }; m.appendChild(back); }
+   positionMenu(u); return;
+ }
+ addBtn('↩️ Quay lại','',()=>showActionMenu(u,'top'));
  for(const k of u.tactics){ if(u.cdTac&&u.cdTac[k]>0) addBtn(TACTICS[k].name+` — ⏳ hồi chiêu còn ${u.cdTac[k]} lượt`,'warn',()=>log(`⏳ ${TACTICS[k].name} còn ${u.cdTac[k]} lượt nữa mới hồi — hạ tướng địch sẽ hồi nhanh hơn 1 lượt.`)); }
  for(const k of u.tactics){ if(u.cdTac&&u.cdTac[k]>0) continue; if(targetsFor(u,k).length) addBtn(TACTICS[k].name+` · trúng ${TACTICS[k].rate}%`,'tac',()=>startTargeting(u,k)); }
  for(const k of u.tactics){ const t=TACTICS[k]; if(!t.kind) continue; if(u.cdTac&&u.cdTac[k]>0) continue; // v27: buff / support / trap / strategist skills get their own buttons (greyed hint when the condition is not met yet, so the skill never silently vanishes)
    if(t.kind==='buff'){ if(k==='ChinhQuan'&&!units.some(a=>a.alive&&a.side===u.side&&dist(a,u)<=1&&a.troops<a.maxTroops)) addBtn(t.name+' — chưa có đồng minh bị thương kề bên','warn',()=>log('✚ Chỉnh Quân chỉ tung được khi bản thân hoặc đồng minh kề bên đang thiếu quân.'));
-     else addBtn(t.name+' · tung ngay (không tốn lượt)','tac',()=>{ castBuff(u,k); showActionMenu(u); }); }
+     else addBtn(t.name+' · tung ngay (không tốn lượt)','tac',()=>{ castBuff(u,k); showActionMenu(u,'skills'); }); }
    else if(t.kind==='ally'){ if(allyTargetsFor(u,k).length) addBtn(t.name+(t.rate?` · trúng ${t.rate}%`:''),'tac',()=>startAllyTargeting(u,k));
      else addBtn(t.name+' — chưa có đồng minh phù hợp','warn',()=>log(`${t.name}: chưa có đồng minh nào quanh đây thỏa điều kiện của chiêu này.`)); }
    else if(t.kind==='trap'){ if(trapTilesFor(u).length) addBtn(t.name+' · gài bẫy','tac',()=>startTrapTargeting(u)); }
-   else if(t.kind==='aoe'){ if(units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2)) addBtn(t.name+' · mưu diện rộng','tac',async()=>{ busy=true; clearMenu(); await castKhongThanh(u); busy=false; if(!gameOver) showActionMenu(u); render(); });
+   else if(t.kind==='aoe'){ if(units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2)) addBtn(t.name+' · mưu diện rộng','tac',async()=>{ busy=true; clearMenu(); await castKhongThanh(u); busy=false; if(!gameOver) showActionMenu(u,'skills'); render(); });
      else addBtn(t.name+' — cần địch trong vòng 2 ô','warn',()=>log('🏯 Không Thành Kế chỉ dọa được địch đang đứng trong vòng 2 ô quanh quân sư.')); }
-   else if(t.kind==='order'){ if(hieuLenhReady(u)) addBtn(t.name+' · lệnh toàn quân','tac',async()=>{ busy=true; clearMenu(); await castHieuLenh(u); busy=false; if(!gameOver) showActionMenu(u); render(); });
+   else if(t.kind==='order'){ if(hieuLenhReady(u)) addBtn(t.name+' · lệnh toàn quân','tac',async()=>{ busy=true; clearMenu(); await castHieuLenh(u); busy=false; if(!gameOver) showActionMenu(u,'skills'); render(); });
      else addBtn(t.name+' — chưa có đồng minh sẵn chiêu trong tầm','warn',()=>log('📯 Hiệu Lệnh cần ít nhất một đồng minh đứng trong tầm Trí của quân sư, đang sẵn chiêu và có địch trong tầm đánh của họ.')); }
  }
  for(const k of u.tactics){ if(TACTICS[k].kind) continue; if(u.cdTac&&u.cdTac[k]>0) continue; if(!targetsFor(u,k).length) addBtn(TACTICS[k].name+' — cần áp sát','warn',()=>armSkillMove(u,k)); } // out of reach ≠ unusable: tap to charge into a firing position
  if(!anyAttackTarget(u)&&!u.tactics.some(k=>targetsFor(u,k).length)&&units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2&&isBehind(u,v))){
-   const note=document.createElement('div'); note.style.cssText='width:100%;font-size:12.5px;color:#ff9d5c;line-height:1.45';
+   const note=document.createElement('div'); note.style.cssText='width:100%;font-size:12px;color:#ff9d5c;line-height:1.45';
    note.innerHTML=`🚫 Địch đang ở <b>sau lưng</b> ${u.name} (đang quay mặt ${FACE_TXT[u.face]}) — quay lưng thì <b>không đánh, không ASSIST/chain được</b>. Di chuyển vòng qua hoặc bấm Chờ để quay mặt lại.`;
    m.appendChild(note);
  }
- addBtn('⏸️ Chờ + quay mặt trên map','',()=>{ showFacingMenu(u); });
- if(movedFrom&&(movedFrom.x!==u.x||movedFrom.y!==u.y)){ const back=document.createElement('button'); back.textContent='↩️ Hủy di chuyển'; back.onclick=()=>{ u.x=movedFrom.x; u.y=movedFrom.y; selected=u; highlightMove=reachable(u); highlightAtk=[]; showInfo(u); clearMenu(); log(`${u.name} quay lại vị trí cũ.`); render(); }; m.appendChild(back); }
- log(`<b>${u.name}</b> — chạm ô sáng để di chuyển, hoặc chọn hành động ngay tại chỗ.`);
  positionMenu(u);
 }
 let armAfterMove=null;
 function targetsFrom(u,tacKey,x,y){ const t=TACTICS[tacKey]; const out=[]; for(const v of units){ if(!v.alive||v.side===u.side)continue; const d=Math.abs(v.x-x)+Math.abs(v.y-y); if(d>=t.range[0]&&d<=t.range[1]) out.push(v); } return out; }
 function armSkillMove(u,k){
+ clearMenu(); // v30: panel lowers while picking the charge destination
  if(targetsFrom(u,k,u.x,u.y).length){ startTargeting(u,k); return; } // already in range (maybe just facing) — go straight to targeting
  const tiles=[...reachable(u)].filter(t=>targetsFrom(u,k,t.x,t.y).length);
  if(!tiles.length){ log(`🚫 ${TACTICS[k].name}: trong tầm di chuyển không có vị trí nào đánh tới địch — địch quá xa.`); return; }
@@ -1290,6 +1302,7 @@ function armSkillMove(u,k){
  render();
 }
 function startTargeting(u,tacKey){
+ clearMenu(); // v30: panel lowers while picking the target — the board stays clear
  let tgts=tacKey?targetsFor(u,tacKey):units.filter(v=>v.alive&&v.side!==u.side&&dist(u,v)===1&&!isBehind(u,v));
  if(!tgts.length){ // enemy IS in range but behind the striker: the striker turns to face them (the main blow always auto-faces; only ASSIST/chain still demands true facing)
    const inR=tacKey?targetsFrom(u,tacKey,u.x,u.y):units.filter(v=>v.alive&&v.side!==u.side&&dist(u,v)===1);
@@ -1307,7 +1320,7 @@ function showFacingMenu(u){
  // facing is picked by tapping the MAP itself (no direction buttons): 4 gold arrows appear around the unit
  facingFor=u; selected=u; clearMenu(); showInfo(u); render();
  const m=$('menu');
- const note=document.createElement('div'); note.style.cssText='width:100%;font-size:13.5px;color:#f0c75e;line-height:1.5';
+ const note=document.createElement('div'); note.style.cssText='width:100%;font-size:12px;color:#f0c75e;line-height:1.45';
  note.innerHTML=`🧭 <b>${u.name}</b> dừng tại đây — <b>chạm vào phía ba muốn quay mặt ngay trên bản đồ</b> (theo 4 mũi tên vàng quanh tướng). Chạm lại vào chính tướng = giữ hướng cũ ${FACE_TXT[u.face]}.`;
  m.appendChild(note);
  log(`🧭 Chọn hướng mặt cho ${u.name}: chạm trực tiếp trên map, phía nào thì quay về phía đó.`);
@@ -1328,17 +1341,17 @@ async function onCell(x,y){
  const u=unitAt(x,y);
  if(pendingAction){
    if(pendingAction.tile){ // v27: placing a Phuc Binh trap on an empty tile
-     if(highlightAtk.some(h=>h.x===x&&h.y===y)){ const pu=pendingAction.unit; pendingAction=null; highlightAtk=[]; placeTrap(pu,x,y); showActionMenu(pu); }
-     else if(u===pendingAction.unit){ pendingAction=null; highlightAtk=[]; showActionMenu(u); render(); }
+     if(highlightAtk.some(h=>h.x===x&&h.y===y)){ const pu=pendingAction.unit; pendingAction=null; highlightAtk=[]; placeTrap(pu,x,y); showActionMenu(pu,'skills'); }
+     else if(u===pendingAction.unit){ pendingAction=null; highlightAtk=[]; showActionMenu(u,'skills'); render(); }
      return;
    }
    if(pendingAction.ally){ // v27: support skills target a FRIENDLY unit
      if(u&&u.side===pendingAction.unit.side&&u!==pendingAction.unit&&highlightAtk.some(h=>h.x===x&&h.y===y)){
        busy=true; clearMenu(); const pu=pendingAction.unit, pk=pendingAction.tacKey; pendingAction=null; highlightAtk=[];
        await applySupport(pu,pk,u); busy=false;
-       if(!gameOver) showActionMenu(pu); render(); return;
+       if(!gameOver) showActionMenu(pu,'skills'); render(); return;
      }
-     if(u===pendingAction.unit){ pendingAction=null; highlightAtk=[]; showActionMenu(u); render(); }
+     if(u===pendingAction.unit){ pendingAction=null; highlightAtk=[]; showActionMenu(u,'skills'); render(); }
      return;
    }
    if(u&&u.side==='e'&&highlightAtk.some(h=>h.x===x&&h.y===y)){
@@ -1349,7 +1362,7 @@ async function onCell(x,y){
      if(gameOver){ att.acted=true; selected=null; clearMenu(); render(); return; }
      showFacingMenu(att); return;
    }
-   if(u===pendingAction.unit){ pendingAction=null; highlightAtk=[]; showActionMenu(u); render(); return; }
+   if(u===pendingAction.unit){ const backView=pendingAction.tacKey?'skills':'top'; pendingAction=null; highlightAtk=[]; showActionMenu(u,backView); render(); return; }
    return;
  }
  if(selected){
