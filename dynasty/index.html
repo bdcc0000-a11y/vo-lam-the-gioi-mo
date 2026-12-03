@@ -106,7 +106,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v31.3 — bỏ hẳn ô ghi chú lúc quay mặt (chỉ còn 4 mũi tên vàng) · nền battle dịu xuống · mỗi tướng có VIỀN màu phe quanh người + đế phe dưới chân cho dễ nhìn · menu 2 tầng v30 · bàn cờ sạch v28</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v31.4 — bỏ hẳn ô ghi chú lúc quay mặt (chỉ còn 4 mũi tên vàng) · nền battle dịu xuống · mỗi tướng có VIỀN màu phe ôm sát người + đế phe dưới chân cho dễ nhìn · menu 2 tầng v30 · bàn cờ sạch v28</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -890,8 +890,8 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  // v28 (TINA: "lính nhìn choải nhau, không thấy gì cả"): NO troop minis, NO stage crowd — exactly ONE big general per cell, clean like a tactics board
  const sc=u._scale||1;
  const heroIm=spriteImg(HERO_IMG[u.name]);
- const sil=silhouetteFor(heroIm,u.side); // v31.2: solid faction rim behind the figure — two soft glows in a row were invisible on grass, a crisp outline cannot be missed
- if(sil) drawSpriteFit(ctx,sil,cx+ox,cy+oy+47,110*sc*1.16,126*sc*1.16,flip);
+ const sil=silhouetteFor(heroIm,u.side); // v31.4: the rim is the silhouette stamped at the SAME size in 9 positions (±3px) — a uniform 3px faction outline hugging body, head and weapon alike (a plain 1.16x scale bulged over the head and missed thin weapons)
+ if(sil){ const rd=3; for(const ro of [[0,0],[rd,0],[-rd,0],[0,rd],[0,-rd],[rd,rd],[rd,-rd],[-rd,rd],[-rd,-rd]]) drawSpriteFit(ctx,sil,cx+ox+ro[0],cy+oy+47+ro[1],110*sc,126*sc,flip); }
  if(!drawSpriteFit(ctx,heroIm,cx+ox,cy+oy+47,110*sc,126*sc,flip)) drawGeneral(ctx,cx+ox,cy+oy,u,face);
  ctx.restore();
  // BIG facing arrow at the cell edge the unit looks toward
