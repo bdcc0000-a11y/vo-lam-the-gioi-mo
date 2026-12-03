@@ -109,7 +109,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v37.2 — bộ hiệu ứng chiêu MỚI vẽ gốc (phượng lửa Fire, rồng lửa Charge II, rồng sét Dẫn Lôi, mỗi chiêu một hình riêng); hiệu ứng cận chiến nay NỔ CÙNG nhát chém cuối và sống ~1,6 giây trên sân</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v38 — SỬA LỖI HẾT LƯỢT: tung chiêu mưu/hỗ trợ/gài bẫy xong là hết hành động của tướng đó (chỉ buff mới miễn phí như cũ), chạm lại vào tướng đã đi không cho đi lần 2 nữa</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -1277,7 +1277,7 @@ function startTrapTargeting(u){
 async function aiSupport(e){ // the AI uses the same free-action buffs the player gets — one cast per turn, only when the moment is right
  const ready=k=>e.tactics.includes(k)&&!(e.cdTac&&e.cdTac[k]>0);
  const foes=units.filter(v=>v.alive&&v.side!==e.side);
- if(ready('KhongThanh')&&foes.filter(v=>dist(e,v)<=2).length>=2){ await castKhongThanh(e); return; }
+ if(ready('KhongThanh')&&foes.filter(v=>dist(e,v)<=2).length>=2){ await castKhongThanh(e); return true; } // v38: the Empty Fort spends the AI unit's turn too, same as the player
  if(ready('HuyetChien')&&foes.some(v=>dist(e,v)===1)){ castBuff(e,'HuyetChien'); return; }
  if(ready('ThietBich')&&foes.some(v=>dist(e,v)<=2)){ castBuff(e,'ThietBich'); return; }
  if(ready('CoVu')&&foes.some(v=>dist(e,v)<=5)){ castBuff(e,'CoVu'); return; }
@@ -1384,9 +1384,9 @@ function showActionMenu(u,view){
    else if(t.kind==='ally'){ if(allyTargetsFor(u,k).length) addBtn(t.name+(t.rate?` · trúng ${t.rate}%`:''),'tac',()=>startAllyTargeting(u,k),k);
      else addBtn(t.name+' — chưa có đồng minh phù hợp','warn',()=>log(`${t.name}: chưa có đồng minh nào quanh đây thỏa điều kiện của chiêu này.`),k); }
    else if(t.kind==='trap'){ if(trapTilesFor(u).length) addBtn(t.name+' · gài bẫy','tac',()=>startTrapTargeting(u),k); }
-   else if(t.kind==='aoe'){ if(units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2)) addBtn(t.name+' · mưu diện rộng','tac',async()=>{ busy=true; clearMenu(); await castKhongThanh(u); busy=false; if(!gameOver) showActionMenu(u,'skills'); render(); },k);
+   else if(t.kind==='aoe'){ if(units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2)) addBtn(t.name+' · mưu diện rộng','tac',async()=>{ busy=true; clearMenu(); await castKhongThanh(u); busy=false; if(!gameOver) showFacingMenu(u); render(); },k); // v38 FIX: a real tactic ENDS the unit's action (only buffs are free) — the menu returning made units demand a second action per turn
      else addBtn(t.name+' — cần địch trong vòng 2 ô','warn',()=>log('🏯 Không Thành Kế chỉ dọa được địch đang đứng trong vòng 2 ô quanh quân sư.'),k); }
-   else if(t.kind==='order'){ if(hieuLenhReady(u)) addBtn(t.name+' · lệnh toàn quân','tac',async()=>{ busy=true; clearMenu(); await castHieuLenh(u); busy=false; if(!gameOver) showActionMenu(u,'skills'); render(); },k);
+   else if(t.kind==='order'){ if(hieuLenhReady(u)) addBtn(t.name+' · lệnh toàn quân','tac',async()=>{ busy=true; clearMenu(); await castHieuLenh(u); busy=false; if(!gameOver) showFacingMenu(u); render(); },k); // v38 FIX: ends the action, like any other real tactic
      else addBtn(t.name+' — chưa có đồng minh sẵn chiêu trong tầm','warn',()=>log('📯 Hiệu Lệnh cần ít nhất một đồng minh đứng trong tầm Trí của quân sư, đang sẵn chiêu và có địch trong tầm đánh của họ.'),k); }
  }
  for(const k of u.tactics){ if(TACTICS[k].kind) continue; if(u.cdTac&&u.cdTac[k]>0) continue; if(!targetsFor(u,k).length) addBtn(TACTICS[k].name+' — cần áp sát','warn',()=>armSkillMove(u,k),k); } // out of reach ≠ unusable: tap to charge into a firing position
@@ -1458,7 +1458,7 @@ async function onCell(x,y){
  const u=unitAt(x,y);
  if(pendingAction){
    if(pendingAction.tile){ // v27: placing a Phuc Binh trap on an empty tile
-     if(highlightAtk.some(h=>h.x===x&&h.y===y)){ const pu=pendingAction.unit; pendingAction=null; highlightAtk=[]; placeTrap(pu,x,y); showActionMenu(pu,'skills'); }
+     if(highlightAtk.some(h=>h.x===x&&h.y===y)){ const pu=pendingAction.unit; pendingAction=null; highlightAtk=[]; placeTrap(pu,x,y); showFacingMenu(pu); } // v38 FIX: setting the ambush ends the unit's action
      else if(u===pendingAction.unit){ pendingAction=null; highlightAtk=[]; showActionMenu(u,'skills'); render(); }
      return;
    }
@@ -1466,7 +1466,7 @@ async function onCell(x,y){
      if(u&&u.side===pendingAction.unit.side&&u!==pendingAction.unit&&highlightAtk.some(h=>h.x===x&&h.y===y)){
        busy=true; clearMenu(); const pu=pendingAction.unit, pk=pendingAction.tacKey; pendingAction=null; highlightAtk=[];
        await applySupport(pu,pk,u); busy=false;
-       if(!gameOver) showActionMenu(pu,'skills'); render(); return;
+       if(!gameOver) showFacingMenu(pu); render(); return; // v38 FIX: support tactics end the caster's action too
      }
      if(u===pendingAction.unit){ pendingAction=null; highlightAtk=[]; showActionMenu(u,'skills'); render(); }
      return;
@@ -1493,8 +1493,8 @@ async function onCell(x,y){
      if(armAfterMove&&armAfterMove.unit===mv){ const k2=armAfterMove.tacKey; armAfterMove=null; startTargeting(mv,k2); render(); return; }
      showActionMenu(mv); return;
    }
-   if(u&&u.side==='p'&&!u.acted){ selected=u; movedFrom={x:u.x,y:u.y}; highlightMove=reachable(u); showInfo(u); showActionMenu(u); render(); return; }
-   if(u===selected){ movedFrom={x:u.x,y:u.y}; highlightMove=[]; render(); showActionMenu(u); return; }
+   if(u&&u.side==='p'&&!u.acted){ if(u!==selected) movedFrom={x:u.x,y:u.y}; selected=u; highlightMove=reachable(u); showInfo(u); showActionMenu(u); render(); return; } // v38 FIX: re-tapping the SAME unit after it moved reset movedFrom in this branch too — the true double-move path (the unit looked freshly selected and could move again)
+   if(u===selected){ highlightMove=[]; render(); showActionMenu(u); return; } // v38 FIX: do NOT reset movedFrom here — resetting it after a move made the game offer Di chuyen again (a literal second move) and destroyed the undo-move origin
    return;
  }
  if(u){ showInfo(u); if(u.side==='p'&&!u.acted){ selected=u; movedFrom={x:u.x,y:u.y}; highlightMove=reachable(u); showActionMenu(u); } render(); }
@@ -1519,7 +1519,7 @@ async function enemyPhase(){
    const foes=units.filter(u=>u.alive&&u.side==='p'); if(!foes.length)break;
    foes.sort((a,b)=>(dist(e,a)+(a.lord?-1.5:0))-(dist(e,b)+(b.lord?-1.5:0)));
    const target=foes[0];
-   await aiSupport(e); if(gameOver)break; if(!e.alive)continue; // v27: AI buffs / Empty Fort before it marches
+   const supActed=await aiSupport(e); if(gameOver)break; if(!e.alive)continue; if(supActed){ await sleep(200); continue; } // v27: AI buffs before it marches — v38: but an Empty Fort spends its turn
    const reach=reachable(e); reach.push({x:e.x,y:e.y});
    reach.sort((a,b)=>dist(a,target)-dist(b,target));
    const dest=reach[0];
