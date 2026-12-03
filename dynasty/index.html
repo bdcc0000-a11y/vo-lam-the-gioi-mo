@@ -105,17 +105,31 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 #storyOv .card,#overlay .card{background:#1d1710;border:2px solid #c9a94e;box-shadow:0 0 0 3px #241a08,0 18px 40px rgba(0,0,0,.7)}
 .sub{color:#b3a06a}
 .help{color:#9a8a5f}
+#mainMenu{position:fixed;inset:0;background:rgba(8,6,3,.88);display:none;align-items:center;justify-content:center;z-index:250}
+#mainMenu .card{background:#1d1710;border:2px solid #c9a94e;box-shadow:0 0 0 3px #241a08,0 18px 40px rgba(0,0,0,.7);border-radius:10px;padding:22px 26px;max-width:520px;width:92%;text-align:center}
+#mainMenu button{display:block;width:100%;margin:8px 0;padding:12px;font-size:15px}
+#storyPanel{display:none;background:radial-gradient(1200px 700px at 50% 0%,#201d14,#100e09 78%);padding:14px;min-height:100vh}
+.chrow{display:flex;align-items:center;gap:10px;background:#20180d;border:1px solid #5f4a20;border-radius:6px;padding:10px 12px;margin:8px 0}
+.chrow.cur{border-color:#ffd23f;box-shadow:0 0 8px rgba(255,210,63,.35)}
+.chrow .cht{flex:1;text-align:left}
+#dlgOv{position:fixed;inset:0;background:rgba(5,4,2,.45);display:none;align-items:flex-end;justify-content:center;z-index:300}
+#dlgOv .dlgCard{display:flex;gap:12px;background:#1d1710;border:2px solid #c9a94e;border-bottom:none;border-radius:10px 10px 0 0;padding:14px 16px;max-width:760px;width:96%;box-shadow:0 -8px 30px rgba(0,0,0,.6)}
+#dlgFace{width:86px;height:100px;object-fit:contain;align-self:flex-end}
+#dlgName{color:#ffd23f;font-weight:bold;margin-bottom:4px}
+#dlgText{color:#e8dcc0;line-height:1.5;min-height:44px}
+#dlgBtns{margin-top:8px;text-align:right}
 </style>
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v38 — SỬA LỖI HẾT LƯỢT: tung chiêu mưu/hỗ trợ/gài bẫy xong là hết hành động của tướng đó (chỉ buff mới miễn phí như cũ), chạm lại vào tướng đã đi không cho đi lần 2 nữa</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v39 — STORY LÀ CHÍNH: game chạy theo truyện Dynasty Tactics — 3 chương đầu (Tân Dã · Bác Vọng · Trường Bản) với thoại, mục tiêu riêng từng trận, sự kiện giữa trận và lựa chọn rẽ nhánh · chế độ đánh chiếm thành giữ làm mục phụ TỰ DO trong Menu</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
   <button id="endTurnBtn">Kết thúc lượt ⏭</button>
   <button id="guideBtn" onclick="toggleGuide()">📖 Hướng dẫn chiêu</button>
   <button id="restartBtn" class="danger">Chơi lại</button>
+  <button id="menuBtn" onclick="exitToMenu()">🏠 Menu</button>
 </div>
 <div id="wrap">
   <div id="boardWrap">
@@ -132,9 +146,22 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </div>
 <div id="cutin"><img id="cutinImg" alt=""><div><div id="cutinTac"></div><div id="cutinName"></div></div></div>
 <div id="guidePanel"><div id="guideHead"><b>📖 HƯỚNG DẪN CHIÊU</b><button onclick="toggleGuide()">✕ Đóng</button></div><div id="guideBody"></div></div>
+<div id="mainMenu"><div class="card">
+<h2 style="color:#ffd23f;margin:4px 0">⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h2>
+<p style="color:#b3a06a;margin:4px 0 10px">Kiểu Dynasty Tactics (PS2) — đánh ô theo lượt, CHAIN liên hoàn</p>
+<button onclick="showStoryScreen()">📖 STORY — Truyện Tam Quốc (chế độ chính)</button>
+<button onclick="enterFreeMode()">🏯 TỰ DO — Đánh chiếm thành thiên hạ</button>
+<button onclick="enterClassic()">⚔️ TRẬN CỔ ĐIỂN — Thục vs Ngụy một trận</button>
+<p style="color:#9a8a5f;font-size:12px;margin-top:10px">Story chạy theo cốt truyện viết sẵn như Dynasty Tactics: từng chương một trận riêng, có thoại, mục tiêu và lựa chọn rẽ nhánh đổi kết thúc.</p>
+</div></div>
+<div id="storyPanel">
+ <div id="stratHead"><h2>📖 TRUYỆN TAM QUỐC — Tuyến Lưu Bị</h2><button onclick="showMainMenu()">🏠 Menu chính</button> <span class="badge" id="storyProg"></span></div>
+ <p style="color:#9a8a5f;max-width:760px">Mỗi chương là một trận được viết sẵn: quân hai bên, bản đồ và mục tiêu cố định theo truyện. Giữa trận có sự kiện kịch bản, cuối chương có lựa chọn — chọn khác, chương sau sẽ khác.</p>
+ <div id="storyList" style="max-width:760px"></div>
+</div>
 <div id="strat">
   <div id="stratHead">
-    <h2>🗺️ THIÊN HẠ — Chiến dịch Dynasty Tactics</h2><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button> <button onclick="toggleGuide()">📖 Hướng dẫn chiêu</button>
+    <h2>🗺️ THIÊN HẠ — Chiến dịch Dynasty Tactics</h2><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button> <button onclick="toggleGuide()">📖 Hướng dẫn chiêu</button> <button onclick="showMainMenu()">🏠 Menu chính</button>
     <span class="badge" id="campBadge">Tháng 1</span>
     <button id="endMonthBtn">⏭ Kết thúc tháng</button>
     <button id="newCampBtn" class="danger">Chiến dịch mới</button>
@@ -149,6 +176,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
   <div id="campLog"></div>
 </div>
 <div id="storyOv"><div class="card"><h2 id="storyTitle"></h2><p id="storyText"></p><br><button id="storyBtn">Tiếp tục</button></div></div>
+<div id="dlgOv"><div class="dlgCard"><img id="dlgFace" alt=""><div style="flex:1"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgBtns"></div></div></div></div>
 <div id="overlay"><div class="card"><h2 id="ovTitle"></h2><p id="ovText"></p><br><button id="ovMapBtn" style="display:none">🗺️ Về bản đồ thiên hạ</button> <button onclick="location.reload()">Chơi ván mới</button></div></div>
 <script>
 'use strict';
@@ -234,7 +262,7 @@ function posMult(att,def){
  return 1.15;                                     // side / flank
 }
 let units, turn, phase, selected, movedFrom, busy, gameOver;
-function newGame(){
+function newGame(){ setTerrain(null); const _mb0=$('menuBtn'); if(_mb0)_mb0.style.display='';
  units=[
   mkUnit('Lưu Bị','👑','p',1,4,'Kiếm',78,82,7000,78,4,['Charge','Raid','CoVu']),
   mkUnit('Quan Vũ','🐉','p',1,3,'Giáo',97,75,9000,88,4,['Charge II','Repel','Raid','PhaTran']),
@@ -261,6 +289,8 @@ const $=id=>document.getElementById(id);
 const unitAt=(x,y)=>units.find(u=>u.alive&&u.x===x&&u.y===y);
 const inBoard=(x,y)=>x>=0&&x<COLS&&y>=0&&y<ROWS;
 const terrAt=(x,y)=>TERRAIN[y][x];
+const DEFAULT_TERRAIN=TERRAIN.slice();
+function setTerrain(m){ TERRAIN.length=0; for(const r of (m||DEFAULT_TERRAIN)) TERRAIN.push(r); terrCache=null; }
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 function log(msg,cls){ const el=$('log'); const d=document.createElement('div'); if(cls)d.className=cls; d.innerHTML=msg; el.prepend(d); }
 function reachable(u){
@@ -837,7 +867,7 @@ function drawSceneDressing(ctx){
    if(dockIm) drawSpriteFit(ctx,dockIm,5*CW-58,3*CH+104,190,128,false);
    if(boatIm) drawSpriteFit(ctx,boatIm,5*CW+CW/2,2*CH+114,168,94,false);
  }
- if(S.siege){ // the city behind the defence line: dust apron, stone wall strip, the castle itself, faction banners, the attackers' lookout
+ if(S.siege){ const _mir=S.wallSide==='p'; if(_mir){ ctx.save(); ctx.translate(1200,0); ctx.scale(-1,1); } // the city behind the defence line: dust apron, stone wall strip, the castle itself, faction banners, the attackers' lookout
    const stoneIm=spriteImg('bg/siege-stone.jpg'), castleIm=spriteImg('terrain/castle.png'), towerIm=spriteImg('terrain/tower.png');
    const dust=ctx.createLinearGradient(980,0,1200,0); dust.addColorStop(0,'rgba(150,124,80,0)'); dust.addColorStop(1,'rgba(150,124,80,.38)');
    ctx.fillStyle=dust; ctx.fillRect(980,0,220,960);
@@ -848,6 +878,7 @@ function drawSceneDressing(ctx){
    if(castleIm) drawSpriteFit(ctx,castleIm,1152,560,452,258,false);
    for(const by of [120,742]){ ctx.fillStyle='#3a332a'; ctx.fillRect(1100,by-16,4,18); ctx.fillStyle=S.wallCol; ctx.fillRect(1086,by,34,86); ctx.beginPath(); ctx.moveTo(1086,by+86); ctx.lineTo(1103,by+104); ctx.lineTo(1120,by+86); ctx.closePath(); ctx.fill(); }
    if(towerIm) drawSpriteFit(ctx,towerIm,64,928,118,158,false);
+   if(_mir) ctx.restore();
  }
 }
 const FAC={p:{main:'#3d6fb8',dark:'#274a7d',trim:'#9fc2ff',flag:'#2c5aa8',char:'蜀'},e:{main:'#b84a3d',dark:'#7d2e27',trim:'#ffb09f',flag:'#a33327',char:'魏'}};
@@ -1126,6 +1157,10 @@ function render(lungeUnit,hitUnit){
      ctx.save(); ctx.globalAlpha=1-p; ctx.fillStyle=pt.col;
      ctx.beginPath(); ctx.arc(pt.x+pt.vx*dt,pt.y+pt.vy*dt+0.03*dt*dt*8,pt.size*(1-p*0.5),0,7); ctx.fill(); ctx.restore();
    }
+ }
+ if(typeof STORY_BATTLE!=='undefined'&&STORY_BATTLE&&!gameOver){ const ob=STORY_BATTLE.ch.objective;
+   if(ob.type==='escape'){ const pl=0.55+0.35*Math.sin(Date.now()/300); ctx.save(); ctx.strokeStyle='rgba(255,210,63,'+pl+')'; ctx.lineWidth=4; ctx.strokeRect(9*CW+3,3,CW-6,ROWS*CH-6); ctx.font='30px serif'; ctx.textAlign='center'; for(let y=1;y<ROWS;y+=3) ctx.fillText('🏁',9*CW+CW/2,y*CH+CH/2+10); ctx.restore(); }
+   if(ob.type==='kill'){ const t=units.find(u=>u.alive&&u.side==='e'&&u.name===ob.target); if(t){ ctx.save(); ctx.font='26px serif'; ctx.textAlign='center'; ctx.fillText('🎯',t.x*CW+CW/2,t.y*CH+18); ctx.restore(); } }
  }
  const pAlive=units.filter(u=>u.alive&&u.side==='p').length, eAlive=units.filter(u=>u.alive&&u.side==='e').length;
  $('armyBadge').textContent=`Thục còn ${pAlive} tướng · Ngụy còn ${eAlive} tướng`;
@@ -1490,6 +1525,7 @@ async function onCell(x,y){
      await checkTrap(mv); // v27: stepping onto a hidden enemy trap hurts
      busy=false; selected=mv;
      if(!mv.alive){ selected=null; highlightMove=[]; clearMenu(); render(); checkEnd(); return; }
+     checkEnd(); if(gameOver) return;
      if(armAfterMove&&armAfterMove.unit===mv){ const k2=armAfterMove.tacKey; armAfterMove=null; startTargeting(mv,k2); render(); return; }
      showActionMenu(mv); return;
    }
@@ -1512,6 +1548,7 @@ window.addEventListener('load',()=>{
 async function enemyPhase(){
  if(gameOver)return; phase='enemy'; selected=null; highlightMove=[]; highlightAtk=[]; clearMenu(); render();
  tickCooldowns('e');
+ await storyEvents('enemyTurn'); if(gameOver)return;
  await sleep(600);
  for(const e of units.filter(u=>u.alive&&u.side==='e')){
    if(gameOver)break; if(!e.alive)continue;
@@ -1546,9 +1583,11 @@ async function enemyPhase(){
  for(const u of units) if(u.alive&&u.side==='p'&&u.confused){ u.confused=false; u.acted=true; floatDmg(u,'🌀 CHOÁNG — MẤT LƯỢT!','chain'); log(`🌀 <b>${u.name}</b> đang choáng — mất lượt này!`,'bad'); }
  for(const u of units) if(u.alive) u.morale=Math.min(95,u.morale+2);
  log(`— Lượt ${turn}: phe Thục —`,'good'); render();
+ await storyEvents('playerTurn'); storyCheckEnd();
 }
 function checkEnd(){
  if(gameOver)return;
+ if(typeof STORY_BATTLE!=='undefined'&&STORY_BATTLE){ storyCheckEnd(); return; }
  const pLord=units.find(u=>u.side==='p'&&u.lord)||units.find(u=>u.name==='Lưu Bị'), eLord=units.find(u=>u.side==='e'&&u.lord)||units.find(u=>u.name==='Tào Tháo');
  const pAlive=units.some(u=>u.alive&&u.side==='p'), eAlive=units.some(u=>u.alive&&u.side==='e');
  let win=null, text='';
@@ -1835,7 +1874,7 @@ window.recruit=function(cityId,name){
  saveCamp(); drawMap(); selectCity(cityId);
 };
 // ---------- battle bridge ----------
-function startBattle(ctx){
+function startBattle(ctx){ setTerrain(null); const _mb1=$('menuBtn'); if(_mb1)_mb1.style.display='none';
  for(const f of ['terrain/grass.jpg','terrain/water.jpg','terrain/pine.png','terrain/broad.png','terrain/rock.png','terrain/bush.png','terrain/tuft.png','terrain/dead.png']) spriteImg(f); // v20: warm the terrain art cache
  battleCtx=ctx; CAMP.battleResult=null;
  BATTLE_SCENE={biome:CITY_SCENE[ctx.to]||'field', siege:true, wallCol:FAC_COL[ctx.playerAtk?CAMP.cities[ctx.to].owner:'p']||'#8a7c55', city:CITY[ctx.to].n};
@@ -1979,7 +2018,158 @@ window.addEventListener('load',()=>{
  const mb=$('ovMapBtn'); if(mb) mb.onclick=()=>{ $('overlay').style.display='none'; mb.style.display='none'; resolveBattle(); };
 });
 
-bootCampaign();
+// ================= v39: STORY MODE — the game runs on a written storyline (Dynasty Tactics style) =================
+// Chapters are fixed missions: fixed map, fixed rosters, per-mission objectives, scripted mid-battle events,
+// dialogue before/after, and choices that set flags the later chapters read. The conquest campaign stays as the 'Tự do' side mode.
+let STORY_BATTLE=null;
+let storySave={next:0,flags:{},done:[]};
+function loadStory(){ try{ const s=JSON.parse(localStorage.getItem('dynasty_story_v1')); if(s&&typeof s.next==='number') storySave=s; }catch(e){} }
+function saveStory(){ try{ localStorage.setItem('dynasty_story_v1',JSON.stringify(storySave)); }catch(e){} }
+loadStory();
+const CHAPTERS=[
+ { id:'c1', title:'Chương 1 — Tân Dã Cự Địch', place:'Tân Dã', biome:'field', siege:true, wallSide:'p', wallCol:'#3f7de0',
+   objective:{type:'kill', target:'Hạ Hầu Đôn', label:'Hạ chủ tướng Hạ Hầu Đôn — quân Ngụy tự tan'},
+   pMul:0.85, eMul:0.9,
+   player:[['Lưu Bị',1,4],['Quan Vũ',2,3],['Trương Phi',2,5],['Triệu Vân',1,2]],
+   enemies:[['Hạ Hầu Đôn',7,3],['Lý Điển',7,5],['Vu Cấm',8,4],['Lữ Khoáng',8,2]],
+   intro:[
+    ['Hạ Hầu Đôn','Lưu Bị! Tào thừa tướng đích thân lo việc phương Nam, một tòa Tân Dã cỏn con mà dám chống cự? Hôm nay ta san bằng thành này!'],
+    ['Lưu Bị','Quân Tào đông gấp bội… Quan, Trương, Triệu — trận này lấy ít địch nhiều, phải nhờ mưu của tiên sinh.'],
+    ['Từ Thứ','Chúa công yên tâm. Hạ Hầu Đôn kiêu căng khinh địch, tất xua quân vào thẳng. Ta giữ vững cổng thành, chờ hắn mệt rồi phản công — mục tiêu chỉ một: <b>hạ chính Hạ Hầu Đôn</b>, quân Ngụy tự khắc tan.'],
+    ['Quan Vũ','Đại ca cứ giao cho mỗ. Đao này sẽ hỏi thăm viên tướng một mắt ấy.'],
+   ],
+   events:[
+    {when:'enemyTurn', turn:2, say:[['Hạ Hầu Đôn','Đứng sau tường mà run à? Toàn quân — XÔNG LÊN!']]},
+    {when:'playerTurn', turn:2, say:[['Từ Thứ','Địch đã vào sâu và bắt đầu rối đội hình. Chúa công, phản công ngay bây giờ!']]},
+   ],
+   outro:[
+    ['Hạ Hầu Đôn','Mắt ta…! Truyền lệnh: RÚT QUÂN! Tân Dã này… ta nhớ đấy!'],
+    ['Từ Thứ','Thắng rồi! Nhưng chúa công — tại hạ có điều khó nói. Mẫu thân tại hạ đang ở Hứa Xương, Tào Tháo đã cho người tới đón… Tại hạ e rằng không thể ở lại Tân Dã lâu dài.'],
+    {choice:[
+      {label:'🎓 "Tiên sinh cứ ở lại — ta sẽ cho người đón lệnh đường về Tân Dã."', set:{tuThu:true}, say:['Từ Thứ','Chúa công vì tại hạ mà lo tới mẫu thân… Ơn này, Từ Thứ nguyện ở lại phò tá đến cùng!']},
+      {label:'🧧 "Hiếu đạo làm đầu — ta tiễn tiên sinh, và cho bách tính Tân Dã hay tin thắng trận."', set:{tuThu:false, danTam:true}, say:['Từ Thứ','Chúa công nhân đức như vậy, thiên hạ ai không phục… Trước khi đi, tại hạ tiến cử một người: ở Long Trung có Ngọa Long tiên sinh, tài gấp mười lần tại hạ!']},
+    ]},
+   ],
+ },
+ { id:'c2', title:'Chương 2 — Bác Vọng Thiêu Doanh', place:'Bác Vọng Pha', biome:'forest',
+   map:['..........','.FF....FF.','.FFFFFFFF.','..FFFFFF..','..........','..FFFFFF..','.FFFFFFFF.','.FF....FF.'],
+   objective:{type:'wipe', label:'Quét sạch quân Ngụy trong rừng Bác Vọng'},
+   pMul:0.95, eMul:0.95,
+   player:[['Lưu Bị',1,4],['Gia Cát Lượng',0,4],['Quan Vũ',2,2],['Trương Phi',2,6],['Triệu Vân',1,3]],
+   enemies:[['Hạ Hầu Đôn',7,3],['Cao Lãm',6,4],['Vu Cấm',7,5],['Lý Điển',8,4],['Lữ Khoáng',8,6]],
+   intro:[
+    ['','Ba lần tới lều tranh, Ngọa Long Gia Cát Lượng cuối cùng cũng xuống núi. Hạ Hầu Đôn dẫn đại quân kéo xuống báo thù — Khổng Minh xin ra mắt chúa công bằng một trận hỏa công ở Bác Vọng Pha.'],
+    ['Gia Cát Lượng','Rừng Bác Vọng cây khô cỏ rậm, gió đông nam đang lên. Ta đã cho quân mai phục hai bên. Chỉ cần dụ địch vào sâu giữa rừng…'],
+    ['Trương Phi','Quân sư mới tới mà đã bày trò đốt rừng? Để xem bản lĩnh thật tới đâu!'],
+    ['Gia Cát Lượng','Trương tướng quân cứ chờ tới <b>lượt 2</b> — khi địch lọt hẳn vào rừng, Lượng sẽ cho phóng hỏa. Lúc đó ai đứng trong rừng cũng cháy!'],
+   ],
+   events:[
+    {when:'playerTurn', turn:2, fireTrap:true, say:[['Gia Cát Lượng','Địch đã vào sâu giữa rừng khô… Gió đông nam nổi — PHÓNG HỎA! 🔥']]},
+    {when:'enemyTurn', turn:3, say:[['Hạ Hầu Đôn','Khói lửa khắp nơi… Lại là mưu của tên thư sinh ấy! Rút — rút mau!']]},
+   ],
+   outro:[
+    ['Trương Phi','Ha ha ha! Cháy như đuốc! Quân sư — mỗ phục rồi, từ nay ai bày kế mỗ nghe hết!'],
+    ['Gia Cát Lượng','Chúa công, lửa Bác Vọng chỉ là bắt đầu. Tào Tháo thua hai trận nhỏ, tất sẽ đích thân dẫn đại quân phương Bắc xuống. Tân Dã nhỏ bé không giữ nổi nữa — ta phải tính đường dài về Giang Hạ.'],
+    ['Lưu Bị','Được. Toàn quân chuẩn bị — bách tính Tân Dã ai muốn theo, ta quyết không bỏ một người.'],
+   ],
+ },
+ { id:'c3', title:'Chương 3 — Trường Bản Hộ Dân', place:'Trường Bản', biome:'river',
+   objective:{type:'escape', label:'Đưa Lưu Bị thoát sang bờ đông (cột 🏁 ở mép phải) — Lưu Bị không được gục ngã'},
+   pMul:0.9, eMul:0.95,
+   player:[['Lưu Bị',0,4],['Gia Cát Lượng',0,2],['Triệu Vân',1,3],['Trương Phi',1,5],['Quan Bình',0,6]],
+   enemies:[['Trương Liêu',4,1],['Hứa Chử',3,3],['Từ Hoảng',4,6],['Cao Lãm',3,5]],
+   intro:[
+    ['','Năm 208 — Tào Tháo đích thân dẫn đại quân nam hạ. Lưu Bị dẫn hơn mười vạn bách tính Tân Dã chạy về Giang Hạ, quân Tào đuổi sát sau lưng. Tại cầu Trường Bản, đội quân nhỏ bé phải mở đường máu cho chúa công thoát sang bờ đông.'],
+    ['Gia Cát Lượng','Chúa công cứ thẳng đường sang bờ đông — tới được <b>mép phải (cột 🏁)</b> là thoát. Hậu quân sẽ chặn địch cho người.'],
+    ['Trương Phi','Đại ca đi đi! Có mỗ ở cầu này, một người cũng địch vạn quân!'],
+    ['Triệu Vân','Phu nhân và A Đẩu còn lẫn trong đám bách tính… Chúa công đi trước, Vân quay lại tìm — dù chết cũng đưa được tiểu chủ về!'],
+   ],
+   events:[
+    {when:'playerTurn', turn:2, buffs:[{name:'Triệu Vân', morale:25}], say:[['Triệu Vân','Thấy rồi — A Đẩu ở phía trước! Thường Sơn Triệu Tử Long tới đây!']]},
+    {when:'enemyTurn', turn:3, spawnE:[['Hạ Hầu Đôn',0,0,0.9],['Lý Điển',0,7,0.9]], say:[['Tào Tháo','Lưu Bị ở ngay trước mắt — truy! Tuyệt đối không để hắn qua sông!']]},
+   ],
+   outro:[
+    ['','Triệu Vân mình đầy thương tích, ôm A Đẩu giao lại cho Lưu Bị. Trương Phi đứng một mình trên cầu Trường Bản, trừng mắt quát lớn — quân Tào không một ai dám qua. Đại quân rút về Hán Tân an toàn.'],
+    ['Gia Cát Lượng','Chúa công, Giang Đông có Tôn Quyền hùng cứ, thủy quân tinh nhuệ. Muốn chống Tào, chỉ còn đường liên minh Tôn — Lưu. Lượng nguyện một mình qua sông, thuyết phục Tôn Quyền cùng đánh trận Xích Bích!'],
+    ['Lưu Bị','Vậy thì — thiên hạ từ đây chia ba hay Tào Tháo nuốt trọn, đều trông vào trận Xích Bích sắp tới. (Chương 4 — Xích Bích Liên Ngô: sẽ ra mắt ở bản sau!)'],
+   ],
+ },
+];
+function storyObjectiveText(ch){ return '🎯 Mục tiêu: '+ch.objective.label; }
+function dlgPlay(lines){ return new Promise(res=>{ const q=lines.slice(); let act=null;
+ const ov=$('dlgOv'), nm=$('dlgName'), tx=$('dlgText'), im=$('dlgFace'), btns=$('dlgBtns'); ov.style.display='flex';
+ const step=()=>{ const it=q.shift();
+   if(!it){ ov.style.display='none'; res(act); return; }
+   if(it.choice){ nm.textContent='⚖️ Ngã rẽ của lịch sử'; tx.innerHTML='Chúa công quyết định thế nào?'; im.style.display='none'; btns.innerHTML='';
+     for(const c of it.choice){ const b=document.createElement('button'); b.textContent=c.label; b.style.cssText='display:block;width:100%;margin:5px 0;text-align:left;white-space:normal';
+       b.onclick=()=>{ if(c.set) Object.assign(storySave.flags,c.set); if(c.act) act=c.act; saveStory(); if(c.say) q.unshift(c.say); step(); }; btns.appendChild(b); }
+     return; }
+   const who=it[0], text=it[1]; nm.textContent=who||'— — —'; tx.innerHTML=text;
+   if(who&&HERO_IMG[who]){ im.style.display='block'; im.src='assets/'+HERO_IMG[who]; } else im.style.display='none';
+   btns.innerHTML=''; const nb=document.createElement('button'); nb.textContent='Tiếp ▸'; nb.onclick=step; btns.appendChild(nb);
+ };
+ step(); }); }
+function mkStoryUnit(nm,x,y,side,mul){ const o=OFF[nm]; if(!o) return null;
+ const u=mkUnit(nm,o.n.split(' ').pop()[0],side,x,y,o.t,o.s,o.i,Math.round((3000+o.l*45)*(mul||1)),Math.round(58+o.l/3),MOVE_BY_TYPE[o.t],(o.tac||[]).slice());
+ if(nm==='Lưu Bị') u.lord=true; units.push(u); return u; }
+function spawnStory(list,side){ for(const it of list){ const [nm,x,y,mul]=it; if(units.some(u=>u.alive&&u.x===x&&u.y===y)) continue; const u=mkStoryUnit(nm,x,y,side,mul||0.9); if(u) floatDmg(u,'⚑ Viện quân!','chain'); } }
+async function storyFireTrap(){ for(const e of units.filter(u=>u.alive&&u.side==='e'&&terrAt(u.x,u.y)==='F')){ const d=Math.round(e.troops*0.30); e.troops=Math.max(1,e.troops-d); e.confused=true; fxState={x:e.x,y:e.y,kind:'Fire',t0:performance.now(),dur:1300}; floatDmg(e,'🔥 -'+d.toLocaleString('vi-VN'),'bad'); spawnBurst(e.x,e.y,'#ff8c3a',16); sfx('fire'); render(); await sleep(540); } fxState=null; log('🔥 <b>LỬA BỐC GIỮA RỪNG BÁC VỌNG!</b> Quân Ngụy đứng trong rừng mất 30% quân và hoảng loạn (choáng mất lượt)!','good'); render(); }
+async function storyEvents(kind){ if(!STORY_BATTLE) return; const evs=STORY_BATTLE.events.filter(e=>!e.fired&&e.when===kind&&(!e.turn||e.turn===turn));
+ for(const ev of evs){ ev.fired=true;
+   if(ev.say){ busy=true; await dlgPlay(ev.say); busy=false; }
+   if(ev.spawnE) spawnStory(ev.spawnE,'e'); if(ev.spawnP) spawnStory(ev.spawnP,'p');
+   if(ev.buffs) for(const b of ev.buffs){ const u=units.find(x=>x.alive&&x.name===b.name); if(u){ u.morale=Math.min(100,u.morale+(b.morale||0)); floatDmg(u,'💪 Sĩ khí +'+(b.morale||0),'good'); } }
+   if(ev.fireTrap) await storyFireTrap();
+   render(); } }
+function storyCheckEnd(){ if(!STORY_BATTLE||gameOver) return; const ch=STORY_BATTLE.ch, ob=ch.objective;
+ const lb=units.find(u=>u.side==='p'&&u.name==='Lưu Bị');
+ const pAlive=units.some(u=>u.alive&&u.side==='p'), eAlive=units.some(u=>u.alive&&u.side==='e');
+ if(!pAlive||(lb&&!lb.alive)) return storyFinish(false,'Lưu Bị gục ngã giữa trận tiền… Câu chuyện kết thúc tại đây — nhưng lịch sử cho phép ta viết lại.');
+ if(ob.type==='kill'){ const t=units.find(u=>u.side==='e'&&u.name===ob.target); if((t&&!t.alive)||!eAlive) return storyFinish(true,'Chủ tướng '+ob.target+' bại trận — quân Ngụy tan vỡ, rút chạy khỏi '+ch.place+'!'); }
+ else if(ob.type==='wipe'){ if(!eAlive) return storyFinish(true,'Quân Ngụy bị quét sạch khỏi '+ch.place+'!'); }
+ else if(ob.type==='survive'){ if(turn>ob.turns) return storyFinish(true,'Đã cầm cự đủ '+ob.turns+' lượt — quân địch kiệt sức rút lui!'); }
+ else if(ob.type==='escape'){ if(lb&&lb.alive&&lb.x>=COLS-1) return storyFinish(true,'Lưu Bị đã thoát sang bờ đông an toàn!'); }
+}
+function storyFinish(win,text){ if(gameOver) return; gameOver=true; render(); const sb=STORY_BATTLE; if(!sb) return;
+ log(win?'🏆 <b>HOÀN THÀNH '+sb.ch.title.toUpperCase()+'!</b>':'💀 <b>BẠI TRẬN…</b>', win?'good':'bad');
+ (async()=>{ busy=true;
+  if(win){ if(!storySave.done.includes(sb.ch.id)) storySave.done.push(sb.ch.id); storySave.next=Math.max(storySave.next,sb.idx+1); saveStory();
+   await dlgPlay([['',text]].concat(sb.ch.outro||[])); STORY_BATTLE=null; busy=false; showStoryScreen(); }
+  else { const act=await dlgPlay([['',text],{choice:[{label:'↻ Chơi lại chương này',act:'retry'},{label:'🏠 Về màn hình truyện',act:'menu'}]}]);
+   STORY_BATTLE=null; busy=false; if(act==='retry') startChapter(sb.idx); else showStoryScreen(); }
+ })(); }
+function startChapter(idx){ const ch=CHAPTERS[idx]; if(!ch) return;
+ STORY_BATTLE={ch, idx, events:(ch.events||[]).map(e=>({...e}))};
+ battleCtx=null; setTerrain(ch.map||null);
+ BATTLE_SCENE={biome:ch.biome||'field', siege:!!ch.siege, wallSide:ch.wallSide||'e', wallCol:ch.wallCol||'#d84a3a', city:ch.place||''}; terrCache=null;
+ units=[]; parts=[]; traps=[]; turn=1; phase='player'; gameOver=false; busy=false; selected=null; pendingAction=null; armAfterMove=null; facingFor=null; highlightMove=[]; highlightAtk=[]; comboHits=0; comboDmg=0; fxState=null; slashState=null; projState=null; ringState=null;
+ let pMul=ch.pMul||1; if(ch.id==='c2'&&storySave.flags.danTam) pMul*=1.12;
+ for(const [nm,x,y] of ch.player) mkStoryUnit(nm,x,y,'p',pMul);
+ if(ch.id==='c2'&&storySave.flags.tuThu) mkStoryUnit('Từ Thứ',1,5,'p',pMul);
+ for(const [nm,x,y] of ch.enemies) mkStoryUnit(nm,x,y,'e',ch.eMul||1);
+ setBattleUI(true); $('strat').style.display='none'; $('storyPanel').style.display='none'; $('mainMenu').style.display='none'; $('overlay').style.display='none';
+ const mb=$('menuBtn'); if(mb) mb.style.display='';
+ $('log').innerHTML=''; log('📖 <b>'+ch.title+'</b> — tại '+ch.place+'.','story'); log(storyObjectiveText(ch),'story');
+ if(ch.id==='c1') log('🏯 Quân ta thủ trong thành Tân Dã — tường thành ở phía sau (mép trái).','story');
+ render();
+ (async()=>{ busy=true; await dlgPlay(ch.intro); await storyEvents('battleStart'); await storyEvents('playerTurn'); busy=false; render(); })();
+}
+function showStoryScreen(){ setBattleUI(false); $('strat').style.display='none'; $('mainMenu').style.display='none'; $('overlay').style.display='none';
+ const pn=$('storyPanel'); pn.style.display='block'; const list=$('storyList'); list.innerHTML='';
+ CHAPTERS.forEach((ch,i)=>{ const done=storySave.done.includes(ch.id), cur=i===storySave.next, locked=i>storySave.next;
+  const row=document.createElement('div'); row.className='chrow'+(done?' done':cur?' cur':'');
+  row.innerHTML='<div class="cht"><b>'+ch.title+'</b> <span style="color:#9a8a5f">· '+ch.place+'</span><br><span style="color:#b3a06a;font-size:12px">'+ch.objective.label+'</span></div>';
+  const b=document.createElement('button'); b.textContent=done?'↻ Chơi lại':locked?'🔒 Chưa mở':'▶ Vào trận'; b.disabled=locked;
+  b.onclick=()=>startChapter(i); row.appendChild(b); list.appendChild(row); });
+ const t=document.createElement('div'); t.className='chrow'; t.innerHTML='<div class="cht"><b>Chương 4 — Xích Bích Liên Ngô</b> <span style="color:#9a8a5f">· Sông Trường Giang</span><br><span style="color:#b3a06a;font-size:12px">✍️ Đang viết — sẽ ra mắt ở bản sau…</span></div>'; list.appendChild(t);
+ const pr=$('storyProg'); if(pr) pr.textContent='Đã qua '+storySave.done.length+'/'+CHAPTERS.length+' chương'+(storySave.flags.tuThu?' · 🎓 Từ Thứ đang phò tá':storySave.flags.danTam?' · 🧧 Dân tâm quy phục (+12% quân ở Bác Vọng)':'');
+}
+function showMainMenu(){ setBattleUI(false); const st=$('strat'); if(st) st.style.display='none'; const sp=$('storyPanel'); if(sp) sp.style.display='none'; $('overlay').style.display='none'; $('mainMenu').style.display='flex'; }
+function enterFreeMode(){ $('mainMenu').style.display='none'; bootCampaign(); }
+function enterClassic(){ $('mainMenu').style.display='none'; $('storyPanel').style.display='none'; setBattleUI(true); newGame(); }
+function exitToMenu(){ if(STORY_BATTLE){ STORY_BATTLE=null; gameOver=true; busy=false; showStoryScreen(); } else showMainMenu(); }
+
+showMainMenu();
 </script>
 </body>
 </html>
