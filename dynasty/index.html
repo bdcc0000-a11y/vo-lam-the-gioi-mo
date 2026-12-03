@@ -106,7 +106,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v32 — GIỮ YÊN một nút chiêu để xem cách dùng chiêu đó ngay tại chỗ · viền phe ôm sát tướng + nền dịu v31 · menu 2 tầng v30 · bàn cờ sạch v28</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v33 — bỏ HỤT: địch CHỐNG CỰ thì đòn chỉ còn 45% dame, mất hết hiệu ứng, người ra đòn bị bật lại mất 12% · giữ yên nút chiêu xem cách dùng v32 · viền phe ôm sát tướng v31</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -361,11 +361,12 @@ function floatDmg(u,text,cls,col){
 function showChain(n){
  const b=$('chainBanner'); b.textContent='⛓️ CHAIN ×'+n+' LIÊN HOÀN!'; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
 }
+let RESISTING=false; // v33: true only while a resisted blow is landing (read by applyDamage)
 function applyDamage(att,def,dmg,tacKey){
  def.troops-=dmg;
  def.morale=Math.max(5,def.morale-Math.round(dmg/def.maxTroops*55));
  floatDmg(def,'-'+dmg.toLocaleString('vi-VN'));
- if(tacKey&&TACTICS[tacKey].moraleHit) def.morale=Math.max(5,def.morale-TACTICS[tacKey].moraleHit);
+ if(tacKey&&TACTICS[tacKey].moraleHit) def.morale=Math.max(5,def.morale-(RESISTING?Math.round(TACTICS[tacKey].moraleHit/2):TACTICS[tacKey].moraleHit)); // v33: a resisted blow also halves the morale hit
  if(def.troops<=0){ def.troops=0; def.alive=false;
    log(`💀 <b>${def.name}</b> bị hạ!`, def.side==='e'?'good':'bad');
    if(att&&att.cdTac){ let cut=false; for(const k in att.cdTac) if(att.cdTac[k]>0){ att.cdTac[k]--; cut=true; } // v25: a kill hastens every cooldown by 1 turn
@@ -536,13 +537,18 @@ function stageOff(att,def){
 }
 async function performAction(att,def,tacKey,chainLv,chainedSet){
  const tac=tacKey?TACTICS[tacKey]:null;
- if(tac){ // ORIGINAL RULE: every tactic has a success rate (combos raise it); a miss ends the action but the tactic is NOT spent
+ let resisted=false, fullDmg=0; // v33 (TINA): no more clean misses — a failed roll means the defender RESISTS
+ if(tac){ // every tactic has a full-effect rate (combos raise it); below it, the defender braces: glancing damage only, no side effects, and the attacker bleeds a little too
    const rate=Math.min(95,tac.rate+chainLv*10);
    if(Math.random()*100>=rate){
-     floatDmg(att,'💨 HỤT!','chain'); sfx('sw2',0.22,1.5);
-     log(`💨 <b>${att.name}</b> dùng ${tac.name} — <b>HỤT!</b> (tỉ lệ trúng ${rate}%) — chiêu chưa mất, lần sau dùng lại được.`, att.side==='p'?'bad':'good');
-     render(att,def); await sleep(430);
-     return false;
+     if(tacKey==='PhanGian'){ // a resisted mind trick simply fails — there is no blow to glance off
+       floatDmg(def,'🛡️ CHỐNG CỰ!','chain'); sfx('armor',0.3);
+       log(`🛡️ <b>${def.name}</b> phát hiện và CHỐNG CỰ lại ${tac.name} của <b>${att.name}</b> — kế không thành, chiêu chưa mất.`, att.side==='p'?'bad':'good');
+       render(att,def); await sleep(430);
+       return false;
+     }
+     resisted=true;
+     floatDmg(def,'🛡️ CHỐNG CỰ!','chain'); sfx('armor',0.35);
    }
    if(!att.cdTac) att.cdTac={};
  }
@@ -560,32 +566,41 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
    render(); await sleep(250);
    return true;
  }
- const dmg=calcDamage(att,def,tacKey,chainLv);
+ fullDmg=calcDamage(att,def,tacKey,chainLv);
+ const dmg=resisted?Math.round(fullDmg*0.45):fullDmg;
  if(chainLv===0){ att.face=faceToward(att,def); } // the striker turns to face their target — arrow, strip and sprite always match the blow
  if(chainLv>0){ floatDmg(att,'💥 ASSIST!','chain'); sfx('pop',0.3); }
  // the whole fight plays out on the board: approach, swings, recoils, falls (damage lands strike by strike)
+ RESISTING=resisted;
  const staged=tacKey&&chainLv===0;
  if(staged) await stageOn(att,def,tacKey);
  const died=await fightScene(att,def,tacKey,dmg,chainLv);
  if(staged){ await sleep(240); stageOff(att,def); render(); }
+ RESISTING=false;
+ if(resisted&&att.alive){ // v33: the struggle bites back — the attacker also loses a few troops (never lethal, same house rule as Cuong Kich recoil)
+   const bl=Math.min(Math.round(fullDmg*0.12), Math.max(0,att.troops-100));
+   if(bl>0){ att.troops-=bl; floatDmg(att,'-'+bl.toLocaleString('vi-VN')+' bật lại','', '#ffb03a'); sfx('thud2',0.2);
+     log(`↳ 🛡️ Chống cự bật lại: <b>${att.name}</b> cũng mất <b>${bl.toLocaleString('vi-VN')}</b> quân trong lúc giằng co.`); }
+ }
  if(tac) att.cdTac[tacKey]=tac.cd; // v25: a landed tactic cools down for tac.cd turns (a miss costs nothing)
- if(tacKey==='CuongKich'&&att.alive){ // v27: the berserk blow kicks back — 30% of the damage dealt returns to the attacker (never lethal)
+ if(tacKey==='CuongKich'&&att.alive&&!resisted){ // v27: the berserk blow kicks back — 30% of the damage dealt returns to the attacker (never lethal)
    const rec=Math.min(Math.round(dmg*0.3), Math.max(0,att.troops-100));
    if(rec>0){ att.troops-=rec; floatDmg(att,'-'+rec.toLocaleString('vi-VN')+' phản chấn','', '#ff9a9a'); sfx('thud2',0.25);
      log(`↳ 💢 Cuồng Kích phản chấn: <b>${att.name}</b> tự mất <b>${rec.toLocaleString('vi-VN')}</b> quân vì dùng sức quá đà.`); }
  }
- if(tacKey==='Confuse'&&def.alive){ def.confused=true; floatDmg(def,'🌀 CHOÁNG!','chain'); }
- if(tacKey==='Fire'&&!died&&def.alive){ def.confused=true; floatDmg(def,'🌀 CHÁY + CHOÁNG!','chain'); }
+ if(tacKey==='Confuse'&&def.alive&&!resisted){ def.confused=true; floatDmg(def,'🌀 CHOÁNG!','chain'); }
+ if(tacKey==='Fire'&&!died&&def.alive&&!resisted){ def.confused=true; floatDmg(def,'🌀 CHÁY + CHOÁNG!','chain'); }
  const label=tac?tac.name:'Đánh thường';
+ if(resisted) log(`🛡️ <b>${def.name}</b> CHỐNG CỰ đòn ${tac.name} của <b>${att.name}</b> — chỉ còn 45% dame, mất hết hiệu ứng, chiêu vẫn tính hồi.`, att.side==='p'?'bad':'good');
  log(`${chainLv>0?'⛓️ ':''}<b>${att.name}</b> dùng ${label} lên <b>${def.name}</b>: <b>${dmg.toLocaleString('vi-VN')}</b> dame${posMult(att,def)>=1.3?' 🎯 <b>ĐÁNH SAU LƯNG ×1,3!</b>':posMult(att,def)>=1.15?' ↪️ đánh hông ×1,15':''}${chainLv>0?` (Chain ×${chainLv+1}: +${chainLv*25}%)`:''}`, att.side==='p'?'good':'bad');
- if(tac&&tac.splash&&!died){
+ if(tac&&tac.splash&&!died&&!resisted){
    for(const v of units){ if(v.alive&&v.side===def.side&&v!==def&&dist(v,def)===1){
      const sd=Math.round(dmg*tac.splash); log(`↳ cháy lan / dư chấn trúng ${v.name}: ${sd.toLocaleString('vi-VN')}`);
      if(tacKey==='Fire'){ multiFx.push({x:v.x,y:v.y,path:'fx2/fire.png',t0:Date.now(),dur:720,size:1.8}); v._hitUntil=Date.now()+600; spawnBurst(v.x*CW+CW/2,v.y*CH+CH/2,['#ffb03a','#ff6a2a'],8,1); v.confused=true; }
      if(tacKey==='PhaTran'){ multiFx.push({x:v.x,y:v.y,path:FX_FOR['PhaTran'],t0:Date.now(),dur:720,size:1.8}); v._hitUntil=Date.now()+600; spawnBurst(v.x*CW+CW/2,v.y*CH+CH/2,['#ffb03a','#ffffff'],8,1); }
      applyDamage(att,v,sd,null); } }
  }
- if(tacKey==='All Attack'&&def.alive){ // ORIGINAL: every ally in contact AND facing the enemy strikes it for REAL damage, then the enemy is pulled forward
+ if(tacKey==='All Attack'&&def.alive&&!resisted){ // ORIGINAL: every ally in contact AND facing the enemy strikes it for REAL damage, then the enemy is pulled forward
    for(const al of units){ if(!al.alive||al.side!==att.side||al===att||dist(al,def)!==1||frontDot(al,def)<=0) continue;
      slashState={x:def.x,y:def.y,ang:Math.atan2(def.y-al.y,def.x-al.x)+(Math.random()<0.5?0.7:-0.7),t0:Date.now(),dur:240,col:'#ffd76a',thrust:al.type==='Giáo'};
      sfx('sw2',0.25);
@@ -600,7 +615,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
      if(inBoard(nx,ny)&&terrAt(nx,ny)!=='W'&&!unitAt(nx,ny)){ const ox=def.x, oy=def.y; def.x=nx; def.y=ny;
        await animate(240,t=>{ def._ox=(ox-def.x)*CW*(1-t); def._oy=(oy-def.y)*CH*(1-t); }); def._ox=0; def._oy=0; } }
  }
- if(tacKey==='Raid'){ // ORIGINAL Raid: the blow carries through EVERY enemy lined up behind the target; everyone struck is carried 1 step in the direction THEY face
+ if(tacKey==='Raid'&&!resisted){ // ORIGINAL Raid: the blow carries through EVERY enemy lined up behind the target; everyone struck is carried 1 step in the direction THEY face
    const dx=Math.sign(def.x-att.x), dy=Math.sign(def.y-att.y);
    const victims=[]; let cx=def.x+dx, cy=def.y+dy;
    while(inBoard(cx,cy)){ const v=unitAt(cx,cy); if(v&&v.alive&&v.side===def.side) victims.push(v); else break; cx+=dx; cy+=dy; }
@@ -617,7 +632,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
      if(inBoard(nx,ny)&&terrAt(nx,ny)!=='W'&&!unitAt(nx,ny)){ v.x=nx; v.y=ny; } }
  }
  let pushed=false;
- if(tac&&tac.push&&def.alive){
+ if(tac&&tac.push&&def.alive&&!resisted){
    if(tac.domino){ // Charge II: the blow shoves the WHOLE line, domino-style, as in the original
      const res=pushLine(att,def,tac.push);
      if(res){ pushed=true; sfx('thud2',0.22);
@@ -645,13 +660,13 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
    }
    if(tacKey==='Repel') def.face=faceToward(def,att); // Repel spins its victim to face the attacker — combo setup, as in the original
  }
- if(tacKey==='Flank'&&def.alive){ // ORIGINAL Flank: the struck enemy stumbles 1 step in the direction IT is facing
+ if(tacKey==='Flank'&&def.alive&&!resisted){ // ORIGINAL Flank: the struck enemy stumbles 1 step in the direction IT is facing
    const fv=FACE_VEC[def.face]||[1,0]; const nx=def.x+fv[0], ny=def.y+fv[1];
    if(inBoard(nx,ny)&&terrAt(nx,ny)!=='W'&&!unitAt(nx,ny)){ const ox=def.x, oy=def.y; def.x=nx; def.y=ny;
      await animate(260,t=>{ def._ox=(ox-def.x)*CW*(1-t); def._oy=(oy-def.y)*CH*(1-t); }); def._ox=0; def._oy=0;
      log(`↳ ${def.name} bị đánh hông, loạng choạng bước tới ô (${def.x+1},${def.y+1})`); }
  }
- if(tacKey==='Repel'&&def.alive){ // Repel sweeps EVERY enemy standing next to the attacker, not just the chosen target
+ if(tacKey==='Repel'&&def.alive&&!resisted){ // Repel sweeps EVERY enemy standing next to the attacker, not just the chosen target
    for(const v of units){ if(!v.alive||v.side!==def.side||v===def||dist(att,v)!==1) continue;
      const sd=calcDamage(att,v,'Repel',chainLv);
      v._hitUntil=Date.now()+650; v._fallenN=2; v._fallenUntil=Date.now()+2400;
@@ -666,7 +681,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  }
  render(att,def);
  await sleep(400);
- if(tacKey==='LienHoan'&&def.alive&&att.alive){ // v27: the second cut lands right after the first — 60% of a full Lien Hoan blow
+ if(tacKey==='LienHoan'&&def.alive&&att.alive&&!resisted){ // v27: the second cut lands right after the first — 60% of a full Lien Hoan blow
    const d2=Math.round(calcDamage(att,def,'LienHoan',chainLv)*0.6);
    log(`↳ ⚔️ Liên Hoàn — nhát hai chém tiếp: <b>${d2.toLocaleString('vi-VN')}</b> dame`);
    await fightScene(att,def,'LienHoan',d2,chainLv);
@@ -674,7 +689,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  }
  // CHAIN SKILL (widened, like the original): after ANY tactic, an ally next to the target
  // whose own tactic can reach the target links in — push or not. Max 4 links total.
- if(def.alive&&tac&&chainLv<3){
+ if(def.alive&&tac&&chainLv<3&&!resisted){
    const cands=[]; const blocked=[];
    for(const u of units){
      if(!u.alive||u.side!==att.side||u===att||chainedSet.has(u.name)) continue;
@@ -1253,7 +1268,8 @@ function buildGuide(){
  const gb=$('guideBody'); if(!gb||gb.dataset.built) return; gb.dataset.built='1';
  let h='<div class="sk"><b>🧭 Hướng mặt:</b> đánh sau lưng ×1,3 dame · hông ×1,15 · chính diện ×1,0. Quay lưng thì không đánh được địch ở sau lưng.</div>'
  +'<div class="sk"><b>⛓️ Chain:</b> sau một đòn chiến thuật, đồng minh kề bên địch và ĐÃ đối mặt địch sẽ tự nối chiêu — tối đa 4 mắt, mỗi mắt +25% dame, +10% tỉ lệ trúng.</div>'
- +'<div class="sk"><b>⏳ Hồi chiêu:</b> chiêu trúng mới tính hồi — hụt thì không mất hồi. Hạ 1 tướng địch: mọi chiêu của người hạ hồi nhanh hơn 1 lượt.</div>'
+ +'<div class="sk"><b>🛡️ Chống cự:</b> không còn đòn hụt — địch chống cự theo tỉ lệ (100% trừ tỉ lệ trúng của chiêu): đòn chỉ còn 45% dame, mất hết hiệu ứng (đẩy lùi, choáng, cháy lan, nối chain), chiêu vẫn tính hồi, và người ra đòn bị bật lại mất 12% dame của đòn đó.</div>'
+ +'<div class="sk"><b>⏳ Hồi chiêu:</b> chiêu đã tung là tính hồi, kể cả khi bị chống cự. Hạ 1 tướng địch: mọi chiêu của người hạ hồi nhanh hơn 1 lượt.</div>'
  +'<div class="sk"><b>🌲 Địa hình:</b> rừng/đồi tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</div>';
  for(const [title,keys] of GUIDE_GROUPS){ h+='<h3>'+title+'</h3>';
    for(const k of keys){ const t=TACTICS[k]; if(!t) continue;
