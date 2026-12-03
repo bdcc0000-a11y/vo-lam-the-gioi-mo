@@ -98,7 +98,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v27 — THÊM 20 CHIÊU MỚI: 5 buff (Cổ Vũ/Huyết Chiến/Thiết Bích/Tật Phong/Chỉnh Quân) · 5 hỗ trợ (Tái Chiến/Thanh Tâm/Tiếp Sức/Hoán Vị/Đoạn Hậu) · 5 công (Ám Sát/Liên Hoàn/Xạ Kích/Cuồng Kích/Phá Trận) · 5 mưu (Dẫn Lôi/Không Thành Kế/Phản Gián/Phục Binh/Hiệu Lệnh) · 48/48 chibi v26 · hồi chiêu theo lượt v25 · CHIẾN DỊCH THIÊN HẠ v14</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v28 — BÀN CỜ SẠCH: bỏ hết lính con chen chúc, mỗi ô đúng 1 tướng chibi TO RÕ · hiệu ứng chiêu TO HƠN + CHẬM LẠI cho dễ nhìn · 20 chiêu mới v27 · 48/48 chibi v26 · hồi chiêu theo lượt v25 · CHIẾN DỊCH THIÊN HẠ v14</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -411,16 +411,16 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
  if(ranged){
    // caster gathers power, then the projectile FLIES across the board and explodes on the target
    if(tacKey==='Fire'||tacKey==='Confuse') sfx('cast',0.35); else sfx('arrow',0.35);
-   await animate(260*sp,t=>{ att._scale=1+Math.sin(t*Math.PI)*0.3; }); att._scale=1;
-   projState={x0:att.x*CW+CW/2,y0:att.y*CH+CH/2,x1:def.x*CW+CW/2,y1:def.y*CH+CH/2,t0:Date.now(),dur:470*sp,path:tac?FX_FOR[tacKey]:'fx2/bolt.png'};
-   await animate(470*sp,()=>{}); projState=null;
-   fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx2/bolt.png',t0:Date.now(),dur:620};
+   await animate(330*sp,t=>{ att._scale=1+Math.sin(t*Math.PI)*0.3; }); att._scale=1; // v28: slower gather — the cast reads before it flies
+   projState={x0:att.x*CW+CW/2,y0:att.y*CH+CH/2,x1:def.x*CW+CW/2,y1:def.y*CH+CH/2,t0:Date.now(),dur:640*sp,path:tac?FX_FOR[tacKey]:'fx2/bolt.png'};
+   await animate(640*sp,()=>{}); projState=null;
+   fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx2/bolt.png',t0:Date.now(),dur:950};
    if(tacKey==='Fire'){ // staggered fire pillars erupting one after another on the target cell
-     multiFx.push({x:def.x,y:def.y,path:'fx2/fire.png',t0:Date.now()+130,dur:430,size:1.5});
-     multiFx.push({x:def.x,y:def.y,path:'fx2/fire.png',t0:Date.now()+260,dur:430,size:1.8});
+     multiFx.push({x:def.x,y:def.y,path:'fx2/fire.png',t0:Date.now()+130,dur:680,size:1.9});
+     multiFx.push({x:def.x,y:def.y,path:'fx2/fire.png',t0:Date.now()+260,dur:680,size:2.2});
    }
    if(tacKey==='Confuse'){ // purple vortex + dizzy stars over the victim
-     multiFx.push({x:def.x,y:def.y,path:'fx2/confuse.png',t0:Date.now()+120,dur:480,size:1.7});
+     multiFx.push({x:def.x,y:def.y,path:'fx2/confuse.png',t0:Date.now()+120,dur:760,size:2.1});
      floatDmg(def,'🌀 CHOÁNG!','chain');
      spawnBurst(def.x*CW+CW/2,def.y*CH+CH/2-20,['#c07bff','#e6ccff','#ffffff'],12,0.9);
    }
@@ -430,7 +430,7 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
    shakeBoard(totalDmg>=1600?7:4); render(att,def); await sleep(120); // hit-stop
    died=applyDamage(att,def,totalDmg,tacKey);
    if(died){ sfx('fall',0.5); sfx('thud2',0.35); }
-   await sleep(480*sp); fxState=null;
+   await sleep(640*sp); fxState=null; // v28: let the burst linger so the eye can actually take it in
    return died;
  }
  // melee: weights per binh chủng — sword slashes 3 times, spear thrusts twice, cavalry charges through once
@@ -454,7 +454,7 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
  const sideSign=(tacKey==='Raid'||tacKey==='Flank')?(((att.x+att.y)%2===0)?1:-1):0;
  const sideOffX=-ldy*sideSign*CW*0.42, sideOffY=ldx*sideSign*CH*0.42;
  if(style==='charge') sfx('gallop',0.35);
- await animate((style==='charge'?260:300)*sp,t=>{ const e=t*t*(3-2*t); att._ox=(gapX+sideOffX+ldx*over*CW)*e; att._oy=(gapY+sideOffY+ldy*over*CH)*e; att._scale=1+0.18*e;
+ await animate((style==='charge'?330:380)*sp,t=>{ const e=t*t*(3-2*t); att._ox=(gapX+sideOffX+ldx*over*CW)*e; att._oy=(gapY+sideOffY+ldy*over*CH)*e; att._scale=1+0.18*e;
    if(tacKey==='Charge II'&&Math.random()<0.75) ghosts.push({path:HERO_IMG[att.name],x:att.x*CW+CW/2+(att._ox||0),feetY:att.y*CH+47+(att._oy||0),flip:ldx<0,t0:Date.now(),dur:320});
    if((tacKey==='Charge'||tacKey==='Charge II')&&Math.random()<0.6) spawnBurst(att.x*CW+CW/2+(att._ox||0),att.y*CH+CH-8,['#b09a72','#8a744f'],2,0.5); // dust kicked up by the charge
  });
@@ -462,7 +462,7 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
    if(!def.alive) break;
    const last=i===portions.length-1;
    // SWING: slash arc sweeps across the target while the attacker lunges the last few pixels
-   const swingDur=(tacKey==='Raid'?235:340)*sp; // v21 polish: slower, weightier swings — easier to watch
+   const swingDur=(tacKey==='Raid'?330:440)*sp; // v28 (TINA: skills felt cheap/fast): big slow swings — every cut is readable
    slashState={x:def.x,y:def.y,ang:Math.atan2(ldy,ldx)+(sideSign?sideSign*1.85:(i%2?0.8:-0.8)),t0:Date.now(),dur:swingDur,col:fxCol,thrust:style==='thrust',wide:tacKey==='Repel'};
    if(style==='slash') sfx(SW_SWORDS[Math.floor(Math.random()*SW_SWORDS.length)],0.3,0.95+Math.random()*0.15);
    else if(style==='charge') sfx('gswipe',0.4); else sfx('swing',0.3);
@@ -479,18 +479,18 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
    def._fallenN=Math.min(3,(def._fallenN&&Date.now()<def._fallenUntil?def._fallenN:0)+Math.max(1,Math.round(portions[i]/def.maxTroops*7)));
    def._fallenUntil=Date.now()+2400;
    spawnBurst(def.x*CW+CW/2,def.y*CH+CH/2,['#ffe9a8','#ffb03a','#ffffff'],last?14:9,last?1.3:0.9);
-   if(last){ fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx2/hit.png',t0:Date.now(),dur:520}; }
+   if(last){ fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx2/hit.png',t0:Date.now(),dur:880}; }
    if(portions[i]>=850||last){ shakeBoard(portions[i]>=1600?7:4); }
    const rx=ldx*13, ry=ldy*13, fx0=def._ox||0, fy0=def._oy||0;
-   await animate(260*sp,t=>{ const d=Math.sin(Math.min(1,t)*Math.PI); def._ox=fx0+rx*d; def._oy=fy0+ry*d; });
+   await animate(330*sp,t=>{ const d=Math.sin(Math.min(1,t)*Math.PI); def._ox=fx0+rx*d; def._oy=fy0+ry*d; });
    def._ox=fx0; def._oy=fy0;
-   if(last||portions[i]>=850) await sleep(110); // hit-stop on the heavy beat
+   if(last||portions[i]>=850) await sleep(180); // hit-stop on the heavy beat
    if(died) break;
  }
  fxState=null;
  // RETURN: dash back to the home cell
  const hx=att._ox, hy=att._oy;
- await animate(240*sp,t=>{ att._ox=hx*(1-t); att._oy=hy*(1-t); att._scale=1+0.18*(1-t); });
+ await animate(300*sp,t=>{ att._ox=hx*(1-t); att._oy=hy*(1-t); att._scale=1+0.18*(1-t); });
  att._ox=0; att._oy=0; att._scale=1; render();
  return died;
 }
@@ -513,7 +513,7 @@ async function stageOn(att,def,tacKey){
    if(vin) vin.classList.add('on');
    wrap.classList.add('stageZoom'); cut.classList.add('on');
    render();
-   await sleep(720); // the DT2 beat: portrait slides in, the board leans in, THEN the blow lands
+   await sleep(850); // the DT2 beat: portrait slides in, the board leans in, THEN the blow lands
    cut.classList.remove('on');
  }catch(e){}
 }
@@ -558,7 +558,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  const staged=tacKey&&chainLv===0;
  if(staged) await stageOn(att,def,tacKey);
  const died=await fightScene(att,def,tacKey,dmg,chainLv);
- if(staged){ await sleep(170); stageOff(att,def); render(); }
+ if(staged){ await sleep(240); stageOff(att,def); render(); }
  if(tac) att.cdTac[tacKey]=tac.cd; // v25: a landed tactic cools down for tac.cd turns (a miss costs nothing)
  if(tacKey==='CuongKich'&&att.alive){ // v27: the berserk blow kicks back — 30% of the damage dealt returns to the attacker (never lethal)
    const rec=Math.min(Math.round(dmg*0.3), Math.max(0,att.troops-100));
@@ -572,8 +572,8 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  if(tac&&tac.splash&&!died){
    for(const v of units){ if(v.alive&&v.side===def.side&&v!==def&&dist(v,def)===1){
      const sd=Math.round(dmg*tac.splash); log(`↳ cháy lan / dư chấn trúng ${v.name}: ${sd.toLocaleString('vi-VN')}`);
-     if(tacKey==='Fire'){ multiFx.push({x:v.x,y:v.y,path:'fx2/fire.png',t0:Date.now(),dur:460,size:1.35}); v._hitUntil=Date.now()+600; spawnBurst(v.x*CW+CW/2,v.y*CH+CH/2,['#ffb03a','#ff6a2a'],8,1); v.confused=true; }
-     if(tacKey==='PhaTran'){ multiFx.push({x:v.x,y:v.y,path:FX_FOR['PhaTran'],t0:Date.now(),dur:460,size:1.3}); v._hitUntil=Date.now()+600; spawnBurst(v.x*CW+CW/2,v.y*CH+CH/2,['#ffb03a','#ffffff'],8,1); }
+     if(tacKey==='Fire'){ multiFx.push({x:v.x,y:v.y,path:'fx2/fire.png',t0:Date.now(),dur:720,size:1.8}); v._hitUntil=Date.now()+600; spawnBurst(v.x*CW+CW/2,v.y*CH+CH/2,['#ffb03a','#ff6a2a'],8,1); v.confused=true; }
+     if(tacKey==='PhaTran'){ multiFx.push({x:v.x,y:v.y,path:FX_FOR['PhaTran'],t0:Date.now(),dur:720,size:1.8}); v._hitUntil=Date.now()+600; spawnBurst(v.x*CW+CW/2,v.y*CH+CH/2,['#ffb03a','#ffffff'],8,1); }
      applyDamage(att,v,sd,null); } }
  }
  if(tacKey==='All Attack'&&def.alive){ // ORIGINAL: every ally in contact AND facing the enemy strikes it for REAL damage, then the enemy is pulled forward
@@ -598,7 +598,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
    for(const v of victims){
      const sd=calcDamage(att,v,'Raid',chainLv);
      v._hitUntil=Date.now()+650; v._fallenN=2; v._fallenUntil=Date.now()+2400;
-     multiFx.push({x:v.x,y:v.y,path:FX_FOR['Raid'],t0:Date.now(),dur:520,size:1.3});
+     multiFx.push({x:v.x,y:v.y,path:FX_FOR['Raid'],t0:Date.now(),dur:820,size:1.7});
      spawnBurst(v.x*CW+CW/2,v.y*CH+CH/2,['#b6ff7a','#ffffff'],8,1);
      log(`↳ Raid xuyên hàng trúng cả <b>${v.name}</b>: ${sd.toLocaleString('vi-VN')} dame`);
      applyDamage(att,v,sd,'Raid');
@@ -646,7 +646,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
    for(const v of units){ if(!v.alive||v.side!==def.side||v===def||dist(att,v)!==1) continue;
      const sd=calcDamage(att,v,'Repel',chainLv);
      v._hitUntil=Date.now()+650; v._fallenN=2; v._fallenUntil=Date.now()+2400;
-     multiFx.push({x:v.x,y:v.y,path:FX_FOR['Repel'],t0:Date.now(),dur:520,size:1.3});
+     multiFx.push({x:v.x,y:v.y,path:FX_FOR['Repel'],t0:Date.now(),dur:820,size:1.7});
      spawnBurst(v.x*CW+CW/2,v.y*CH+CH/2,['#9adcff','#ffffff'],8,1);
      sfx('armor',0.25);
      log(`↳ Repel quét trúng cả <b>${v.name}</b>: ${sd.toLocaleString('vi-VN')} dame`);
@@ -656,7 +656,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
    render(att,def); await sleep(260);
  }
  render(att,def);
- await sleep(300);
+ await sleep(400);
  if(tacKey==='LienHoan'&&def.alive&&att.alive){ // v27: the second cut lands right after the first — 60% of a full Lien Hoan blow
    const d2=Math.round(calcDamage(att,def,'LienHoan',chainLv)*0.6);
    log(`↳ ⚔️ Liên Hoàn — nhát hai chém tiếp: <b>${d2.toLocaleString('vi-VN')}</b> dame`);
@@ -864,32 +864,10 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  ctx.save(); if(actedDim){ ctx.globalAlpha=0.45; }
  // squad v8: ONE big hero (nearly fills the cell) + 4 troop sprites behind — no more cramming 8 tiny figures
  const flip=face<0;
- const troopIm=spriteImg(troopImgFor(u));
- const cav=u.type==='Kỵ';
- if(u._crowd){ // v19 stage: a RING of extra troops crowds in — the squad reads as an army, not 5 figures
-   const coffs=[[-0.78,-0.40],[0.78,-0.40],[-0.86,0.08],[0.86,0.08],[-0.62,0.52],[0.62,0.52]];
-   coffs.forEach(([fx,fy],i)=>{
-     const bob=Math.sin(Date.now()/110+i*1.3)*2.5;
-     const tx=cx+fx*CW+ox, feetTy=cy+fy*CH+oy+34+bob;
-     ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(tx,feetTy+3,cav?40:26,7,0,0,7); ctx.fill();
-     if(!drawSpriteFit(ctx,troopIm,tx,feetTy,cav?92:62,cav?58:58,flip)) drawSoldier(ctx,tx,feetTy-26,12,u,face);
-   });
- }
- const offs=[[-0.30,-0.26],[0.30,-0.26],[-0.31,0.10],[0.31,0.10]];
- const hitNow=u._hitUntil&&Date.now()<u._hitUntil;
- const fallenN=(u._fallenUntil&&Date.now()<u._fallenUntil)?Math.min(3,u._fallenN||0):(hitNow?1:0);
- offs.forEach(([fx,fy],i)=>{
-   const tx=cx+fx*CW+ox, ty=cy+fy*CH+oy-6, feetTy=ty+38;
-   if(i<fallenN){ // troops knocked down by the blows, more fall as the damage piles up
-     ctx.save(); ctx.globalAlpha*=0.4; ctx.translate(tx,feetTy-4); ctx.rotate(flip?1.35:-1.35);
-     if(!drawSpriteFit(ctx,troopIm,0,10,cav?92:58,cav?60:56,flip)) drawSoldier(ctx,0,0,13,u,face);
-     ctx.restore(); return;
-   }
-   if(!drawSpriteFit(ctx,troopIm,tx,feetTy,cav?98:60,cav?66:58,flip)) drawSoldier(ctx,tx,ty,u.type==='Kỵ'?16.5:12.5,u,face);
- });
+ // v28 (TINA: "lính nhìn choải nhau, không thấy gì cả"): NO troop minis, NO stage crowd — exactly ONE big general per cell, clean like a tactics board
  const sc=u._scale||1;
  const heroIm=spriteImg(HERO_IMG[u.name]);
- if(!drawSpriteFit(ctx,heroIm,cx+ox,cy+oy+47,98*sc,114*sc,flip)) drawGeneral(ctx,cx+ox,cy+oy,u,face);
+ if(!drawSpriteFit(ctx,heroIm,cx+ox,cy+oy+47,106*sc,122*sc,flip)) drawGeneral(ctx,cx+ox,cy+oy,u,face);
  ctx.restore();
  // BIG facing arrow at the cell edge the unit looks toward
  const fv=FACE_VEC[u.face]||[face,0];
@@ -984,8 +962,8 @@ function render(lungeUnit,hitUnit){
    if(age<fxState.dur){
      const p=age/fxState.dur, im=spriteImg(fxState.path);
      if(im){
-       const size=CW*2.1*(0.7+0.5*p);
-       ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1-p*0.75;
+       const size=CW*2.45*(0.72+0.45*p); // v28: the skill burst is BIG — it owns the target's whole area
+       ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1-p*0.6;
        ctx.translate(fxState.x*CW+CW/2,fxState.y*CH+CH/2); ctx.rotate((p-0.5)*0.35);
        ctx.drawImage(im,-size/2,-size/2,size,size); ctx.restore();
      }
@@ -1112,7 +1090,7 @@ async function castKhongThanh(u){ // the Empty Fort: every enemy within 2 may lo
  const foes=units.filter(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2);
  const rate=Math.min(85,Math.round(30+u.inte*0.5)); let hit=0;
  floatDmg(u,'🏯 KHÔNG THÀNH KẾ!','skill','#e6ccff'); sfx('cast',0.35);
- for(const v of foes){ multiFx.push({x:v.x,y:v.y,path:'fx2/mist.png',t0:Date.now(),dur:560,size:1.5});
+ for(const v of foes){ multiFx.push({x:v.x,y:v.y,path:'fx2/mist.png',t0:Date.now(),dur:850,size:2.0});
    if(Math.random()*100<rate){ v.confused=true; hit++; floatDmg(v,'🌀 CHOÁNG!','chain'); } else floatDmg(v,'💨 Vững tâm!','chain'); }
  u.cdTac['KhongThanh']=TACTICS['KhongThanh'].cd;
  log(`🏯 <b>${u.name}</b> dùng Không Thành Kế (tỉ lệ ${rate}% theo Trí): <b>${hit}/${foes.length}</b> địch quanh đó mất hồn, choáng 1 lượt!`, u.side==='p'?'good':'bad');
@@ -1176,7 +1154,7 @@ async function checkTrap(u){
  const ti=traps.findIndex(t=>t.x===u.x&&t.y===u.y&&t.side!==u.side); if(ti<0) return;
  const tr=traps.splice(ti,1)[0];
  const dmg=Math.round((150+tr.inte*6)*(0.9+Math.random()*0.2));
- multiFx.push({x:u.x,y:u.y,path:'fx2/trap.png',t0:Date.now(),dur:560,size:1.5});
+ multiFx.push({x:u.x,y:u.y,path:'fx2/trap.png',t0:Date.now(),dur:850,size:2.0});
  spawnBurst(u.x*CW+CW/2,u.y*CH+CH/2,['#ffb03a','#8a744f','#ffffff'],14,1.2);
  sfx('boom',0.4); shakeBoard(4); u._hitUntil=Date.now()+650;
  log(`💣 <b>${u.name}</b> dẫm phải PHỤC BINH của ${tr.name}: nổ mất <b>${dmg.toLocaleString('vi-VN')}</b> quân!`, u.side==='p'?'bad':'good');
