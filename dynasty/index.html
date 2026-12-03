@@ -106,7 +106,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v31.2 — bỏ hẳn ô ghi chú lúc quay mặt (chỉ còn 4 mũi tên vàng) · nền battle dịu xuống · mỗi tướng có VIỀN màu phe quanh người + đế phe dưới chân cho dễ nhìn · menu 2 tầng v30 · bàn cờ sạch v28</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v31.3 — bỏ hẳn ô ghi chú lúc quay mặt (chỉ còn 4 mũi tên vàng) · nền battle dịu xuống · mỗi tướng có VIỀN màu phe quanh người + đế phe dưới chân cho dễ nhìn · menu 2 tầng v30 · bàn cờ sạch v28</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -842,8 +842,10 @@ function drawSprite(ctx,im,cxp,cyp,h,flip){
 }
 function drawSpriteFit(ctx,im,cxp,feetY,maxW,maxH,flip){ // v12 tall painterly sprites: fit inside a box, feet planted on feetY
  if(!im) return false;
- const s=Math.min(maxW/im.naturalWidth,maxH/im.naturalHeight);
- const w=im.naturalWidth*s, h=im.naturalHeight*s;
+ const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height; // v31.3: canvases (the faction silhouette) have width/height, not naturalWidth — without this the rim computed NaN and silently never drew
+ if(!iw||!ih) return false;
+ const s=Math.min(maxW/iw,maxH/ih);
+ const w=iw*s, h=ih*s;
  ctx.save(); ctx.translate(cxp,feetY); if(flip) ctx.scale(-1,1);
  ctx.drawImage(im,-w/2,-h,w,h); ctx.restore(); return true;
 }
