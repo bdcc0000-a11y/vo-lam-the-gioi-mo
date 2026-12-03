@@ -109,7 +109,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v37.1 — bộ hiệu ứng chiêu MỚI vẽ gốc (phượng lửa Fire, rồng lửa Charge II, rồng sét Dẫn Lôi, mỗi chiêu một hình riêng) + hiệu ứng cận chiến nay GIỮ LÂU trên sân sau nhát cuối cho kịp nhìn</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v37.2 — bộ hiệu ứng chiêu MỚI vẽ gốc (phượng lửa Fire, rồng lửa Charge II, rồng sét Dẫn Lôi, mỗi chiêu một hình riêng); hiệu ứng cận chiến nay NỔ CÙNG nhát chém cuối và sống ~1,6 giây trên sân</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -482,6 +482,7 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
    // SWING: slash arc sweeps across the target while the attacker lunges the last few pixels
    const swingDur=(tacKey==='Raid'?330:440)*sp; // v28 (TINA: skills felt cheap/fast): big slow swings — every cut is readable
    slashState={x:def.x,y:def.y,ang:Math.atan2(ldy,ldx)+(sideSign?sideSign*1.85:(i%2?0.8:-0.8)),t0:Date.now(),dur:swingDur,col:fxCol,thrust:style==='thrust',wide:tacKey==='Repel'};
+   if(last){ fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx2/hit.png',t0:Date.now(),dur:1600}; } // v37.2: the art burst swells WITH the final swing and lives ~1.6s (was: set at impact with dur 880 — gone before anyone could see it)
    if(style==='slash') sfx(SW_SWORDS[Math.floor(Math.random()*SW_SWORDS.length)],0.3,0.95+Math.random()*0.15);
    else if(style==='charge') sfx('gswipe',0.4); else sfx('swing',0.3);
    if(i===0&&(tacKey==='Charge II'||tacKey==='Repel'||tacKey==='All Attack'||tacKey==='CuongKich')) ringState={x:def.x,y:def.y,t0:Date.now(),dur:520,col:fxCol}; // shockwave ring = heavy-tactic signature
@@ -497,7 +498,6 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
    def._fallenN=Math.min(3,(def._fallenN&&Date.now()<def._fallenUntil?def._fallenN:0)+Math.max(1,Math.round(portions[i]/def.maxTroops*7)));
    def._fallenUntil=Date.now()+2400;
    spawnBurst(def.x*CW+CW/2,def.y*CH+CH/2,['#ffe9a8','#ffb03a','#ffffff'],last?14:9,last?1.3:0.9);
-   if(last){ fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx2/hit.png',t0:Date.now(),dur:880}; }
    if(portions[i]>=850||last){ shakeBoard(portions[i]>=1600?7:4); }
    const rx=ldx*13, ry=ldy*13, fx0=def._ox||0, fy0=def._oy||0;
    await animate(330*sp,t=>{ const d=Math.sin(Math.min(1,t)*Math.PI); def._ox=fx0+rx*d; def._oy=fy0+ry*d; });
