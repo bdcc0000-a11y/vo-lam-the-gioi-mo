@@ -25,6 +25,9 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 .plaque.acted{opacity:.5;filter:grayscale(1)}
 .dmgfloat{position:absolute;transform:translateX(-50%);font-size:clamp(15px,3.4vw,23px);font-weight:bold;color:#ffd23f;text-shadow:0 2px 3px #000;pointer-events:none;animation:floatup 1.3s ease forwards;white-space:nowrap;z-index:9}
 .dmgfloat.chain{color:#ff9f2e;font-size:clamp(17px,4vw,27px)}
+.dmgfloat.bigtotal{font-size:clamp(25px,5.6vw,42px);color:#ffe9a8;z-index:12;text-shadow:0 0 12px rgba(255,150,30,.85),0 3px 4px #000}
+.dmgfloat.bigtotal.crit{font-size:clamp(31px,7.2vw,52px);color:#ffcf4d;text-shadow:0 0 16px rgba(255,120,20,.95),0 3px 5px #000}
+.dmgfloat.killfloat{font-size:clamp(22px,5vw,36px);color:#ff5a4d;z-index:12;text-shadow:0 0 14px rgba(255,60,30,.9),0 3px 4px #000}
 @keyframes floatup{to{transform:translate(-50%,-160%);opacity:0}}
 #side{width:min(96vw,320px);display:flex;flex-direction:column;gap:6px}
 #info{background:#1c2417;border:1px solid #5a7048;border-radius:8px;padding:5px 7px;min-height:62px;line-height:normal;font-size:11px}
@@ -106,7 +109,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v34 — sửa Flank/Pursue/Ám Sát: nút "cần áp sát" chỉ còn sáng ô đứng ĐÚNG vị trí (hông/lưng địch), sai vị trí thì báo rõ lý do, hết cảnh mở chọn mục tiêu mà không có ô đỏ · chống cự v33 · giữ yên nút chiêu xem cách dùng v32</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v35 — combat thêm chất Dynasty Tactics: số dame TỔNG to bay lên sau mỗi chiêu, chain hiện COMBO ×N + tổng dame giữa sân, hạ tướng rung mạnh và chậm nhịp · vẽ lại 12 tướng ra chất Tam Quốc (Mã Lương mày trắng, Cam Ninh đeo chuông, Quách Gia áo lông...)</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -362,6 +365,7 @@ function showChain(n){
  const b=$('chainBanner'); b.textContent='⛓️ CHAIN ×'+n+' LIÊN HOÀN!'; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
 }
 let RESISTING=false; // v33: true only while a resisted blow is landing (read by applyDamage)
+let comboDmg=0, comboHits=0; // v35: the running tally of ONE tactic chain — Dynasty Tactics lives on its combos, so the game now counts and celebrates them
 function applyDamage(att,def,dmg,tacKey){
  def.troops-=dmg;
  def.morale=Math.max(5,def.morale-Math.round(dmg/def.maxTroops*55));
@@ -536,6 +540,7 @@ function stageOff(att,def){
  }catch(e){}
 }
 async function performAction(att,def,tacKey,chainLv,chainedSet){
+ if(chainLv===0){ comboDmg=0; comboHits=0; }
  const tac=tacKey?TACTICS[tacKey]:null;
  let resisted=false, fullDmg=0; // v33 (TINA): no more clean misses — a failed roll means the defender RESISTS
  if(tac){ // every tactic has a full-effect rate (combos raise it); below it, the defender braces: glancing damage only, no side effects, and the attacker bleeds a little too
@@ -575,7 +580,15 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  const staged=tacKey&&chainLv===0;
  if(staged) await stageOn(att,def,tacKey);
  const died=await fightScene(att,def,tacKey,dmg,chainLv);
+ if(tac){ // v35: ONE BIG TOTAL over the victim — the partial strike numbers alone never felt like Dynasty Tactics
+   comboDmg+=dmg; comboHits++;
+   floatDmg(def,'-'+dmg.toLocaleString('vi-VN'), dmg>=2200?'bigtotal crit':'bigtotal');
+ }
  if(staged){ await sleep(240); stageOff(att,def); render(); }
+ if(died){ // v35: a kill lands with weight — hard shake, a beat of slow time, the skull mark
+   shakeBoard(11); floatDmg(def,'💀 HẠ TƯỚNG!','killfloat'); sfx('boom',0.3);
+   await sleep(380);
+ }
  RESISTING=false;
  if(resisted&&att.alive){ // v33: the struggle bites back — the attacker also loses a few troops (never lethal, same house rule as Cuong Kich recoil)
    const bl=Math.min(Math.round(fullDmg*0.12), Math.max(0,att.troops-100));
@@ -711,6 +724,12 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
      await sleep(350);
      await performAction(next,def,nextTac,chainLv+1,chainedSet);
    }
+ }
+ if(chainLv===0&&comboHits>=2){ // v35: the whole chain is done — celebrate the total like the original does
+   const b=$('chainBanner'); if(b){ b.textContent='💥 COMBO ×'+comboHits+' — '+comboDmg.toLocaleString('vi-VN')+' DAME!'; b.classList.remove('show'); void b.offsetWidth; b.style.animationDuration='1.7s'; b.classList.add('show'); }
+   shakeBoard(8); sfx('pop',0.4);
+   log(`💥 <b>COMBO ×${comboHits}</b>: cả chuỗi chiêu dồn ${comboDmg.toLocaleString('vi-VN')} dame lên <b>${def.name}</b>!`,'chainlog');
+   await sleep(520);
  }
 }
 // ---------- MAP & SOLDIERS RENDERING (original-game style, all original art drawn in code) ----------
