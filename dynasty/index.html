@@ -106,7 +106,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v31 — bỏ hẳn ô ghi chú lúc quay mặt (chỉ còn 4 mũi tên vàng) · nền battle dịu xuống, tướng có hào quang màu phe nổi hẳn lên · menu 2 tầng v30 · bàn cờ sạch v28</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v31.1 — bỏ hẳn ô ghi chú lúc quay mặt (chỉ còn 4 mũi tên vàng) · nền battle dịu xuống, tướng có hào quang màu phe nổi hẳn lên · menu 2 tầng v30 · bàn cờ sạch v28</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -860,6 +860,10 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  else if(fvw[0]===-1) ctx.fillRect(px,py+10,9,CH-20);
  else if(fvw[1]===1) ctx.fillRect(px+10,py+CH-9,CW-20,9);
  else ctx.fillRect(px+10,py,CW-20,9);
+ // v31.1: the faction halo goes BEHIND the whole unit (centred on the body, wide) — v31 put it behind the feet where the sprite hid it
+ const glow=ctx.createRadialGradient(cx+ox,cy+oy-8,10,cx+ox,cy+oy-8,84);
+ glow.addColorStop(0,u.side==='p'?'rgba(130,185,255,.42)':'rgba(255,125,100,.42)'); glow.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=glow; ctx.fillRect(cx+ox-84,cy+oy-92,168,168);
  // FACTION BASE DISC: blue under every Shu squad, red under every Wei squad — friend/foe reads instantly
  ctx.fillStyle=u.side==='p'?'rgba(64,140,255,.62)':'rgba(255,64,52,.62)';
  ctx.beginPath(); ctx.ellipse(cx+ox,cy+oy+42,57,19,0,0,7); ctx.fill();
@@ -874,10 +878,6 @@ function drawUnit(ctx,u,lungeUnit,hitUnit){
  // squad v8: ONE big hero (nearly fills the cell) + 4 troop sprites behind — no more cramming 8 tiny figures
  const flip=face<0;
  // v28 (TINA: "lính nhìn choải nhau, không thấy gì cả"): NO troop minis, NO stage crowd — exactly ONE big general per cell, clean like a tactics board
- // v31: a soft faction-coloured halo behind the general, so the figure lifts off the busy painted ground
- const glow=ctx.createRadialGradient(cx+ox,cy+oy+8,8,cx+ox,cy+oy+8,64);
- glow.addColorStop(0,u.side==='p'?'rgba(130,185,255,.36)':'rgba(255,125,100,.36)'); glow.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=glow; ctx.fillRect(cx+ox-64,cy+oy-56,128,128);
  const sc=u._scale||1;
  const heroIm=spriteImg(HERO_IMG[u.name]);
  if(!drawSpriteFit(ctx,heroIm,cx+ox,cy+oy+47,110*sc,126*sc,flip)) drawGeneral(ctx,cx+ox,cy+oy,u,face);
