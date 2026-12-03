@@ -109,7 +109,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v36 — mỗi nơi đánh một cảnh riêng: đánh thành có TƯỜNG THÀNH + thành trì sau lưng quân thủ và cờ phe trên tường, thành ven sông có bến đò + thuyền + lau sậy, thành vùng rừng thì rừng rậm um tùm</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v37 — BỘ HIỆU ỨNG CHIÊU MỚI vẽ gốc theo phong cách ba duyệt: phượng lửa cho Fire, rồng lửa cho Charge II, rồng sét cho Dẫn Lôi, mỗi chiêu công/mưu một hình riêng bán thực rực rỡ</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -250,7 +250,7 @@ function newGame(){
  BATTLE_SCENE={biome:'field',siege:false,wallCol:'#8a7c55',city:''}; terrCache=null;
  turn=1; phase='player'; selected=null; busy=false; gameOver=false; traps=[];
  // preload the sprite art (heroes/troops/fx from Huyết Ma) so the on-map squads never pop in late
- if(typeof Image!=='undefined'){ const files=[...Object.values(HERO_IMG),'troops/giao.png','troops/kiem.png','troops/ky.png','troops/ky-trang.png','troops/muu.png','fx2/charge.png','fx2/crush.png','fx2/repel.png','fx2/raid.png','fx2/flank.png','fx2/allattack.png','fx2/fire.png','fx2/confuse.png','fx2/bolt.png','fx2/hit.png','fx2/lei.png','fx2/amsat.png','fx2/cuong.png','fx2/mist.png','fx2/trap.png','terrain/grass.jpg','terrain/water.jpg','terrain/pine.png','terrain/broad.png','terrain/rock.png','terrain/bush.png','terrain/tuft.png','terrain/dead.png']; for(const f of files) spriteImg(f); }
+ if(typeof Image!=='undefined'){ const files=[...Object.values(HERO_IMG),'troops/giao.png','troops/kiem.png','troops/ky.png','troops/ky-trang.png','troops/muu.png','fx2/charge.png','fx2/crush.png','fx2/repel.png','fx2/raid.png','fx2/flank.png','fx2/allattack.png','fx2/fire.png','fx2/confuse.png','fx2/bolt.png','fx2/hit.png','fx2/lei.png','fx2/amsat.png','fx2/cuong.png','fx2/mist.png','fx2/trap.png','fx2/lienhoan.png','fx2/xakich.png','fx2/phatran.png','fx2/phangian.png','fx2/khongthanh.png','terrain/grass.jpg','terrain/water.jpg','terrain/pine.png','terrain/broad.png','terrain/rock.png','terrain/bush.png','terrain/tuft.png','terrain/dead.png']; for(const f of files) spriteImg(f); }
  document.getElementById('log').innerHTML='';
  log('⚔️ Trận Hán Tân mở màn! Thục (xanh) ở phía Tây, Ngụy (đỏ) ở phía Đông, sông chia đôi chiến trường.');
  log('Mục tiêu: quét sạch quân Ngụy — hoặc hạ Tào Tháo. Mất Lưu Bị là thua.');
@@ -399,7 +399,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let fxState=null; // {x,y,path,t0,dur} — big FX image bursting over the target's cell
 let multiFx=[]; // extra simultaneous FX bursts (fire pillars on splash victims, confuse vortex…)
 const FX_FOR={Charge:'fx2/charge.png','Charge II':'fx2/crush.png',Repel:'fx2/repel.png',Raid:'fx2/raid.png',Flank:'fx2/flank.png','All Attack':'fx2/allattack.png',Fire:'fx2/fire.png',Confuse:'fx2/confuse.png',Pursue:'fx2/pursue.png',
- 'AmSat':'fx2/amsat.png','LienHoan':'fx2/raid.png','XaKich':'fx2/pursue.png','CuongKich':'fx2/cuong.png','PhaTran':'fx2/allattack.png','DanLoi':'fx2/lei.png','PhanGian':'fx2/confuse.png'}; // v18 + v27: AI-generated original FX set, one distinct effect per tactic
+ 'AmSat':'fx2/amsat.png','LienHoan':'fx2/lienhoan.png','XaKich':'fx2/xakich.png','CuongKich':'fx2/cuong.png','PhaTran':'fx2/phatran.png','DanLoi':'fx2/lei.png','PhanGian':'fx2/phangian.png'}; // v37: full ORIGINAL semi-realistic FX set in the style TINA approved (phoenix Fire, fire dragon Charge II, lightning dragon Dan Loi) — one distinct effect per tactic, drawn from scratch, no borrowed game assets
 const rafNext=()=>new Promise(r=>{ if(typeof requestAnimationFrame!=='undefined') requestAnimationFrame(()=>r()); else setTimeout(r,16); });
 async function animate(ms,fn){ // rAF-paced: frames land on the display's own rhythm instead of a coarse 40ms poll
  const t0=Date.now();
@@ -1185,7 +1185,7 @@ async function castKhongThanh(u){ // the Empty Fort: every enemy within 2 may lo
  const foes=units.filter(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2);
  const rate=Math.min(85,Math.round(30+u.inte*0.5)); let hit=0;
  floatDmg(u,'🏯 KHÔNG THÀNH KẾ!','skill','#e6ccff'); sfx('cast',0.35);
- for(const v of foes){ multiFx.push({x:v.x,y:v.y,path:'fx2/mist.png',t0:Date.now(),dur:850,size:2.0});
+ for(const v of foes){ multiFx.push({x:v.x,y:v.y,path:'fx2/khongthanh.png',t0:Date.now(),dur:850,size:2.0});
    if(Math.random()*100<rate){ v.confused=true; hit++; floatDmg(v,'🌀 CHOÁNG!','chain'); } else floatDmg(v,'💨 Vững tâm!','chain'); }
  u.cdTac['KhongThanh']=TACTICS['KhongThanh'].cd;
  log(`🏯 <b>${u.name}</b> dùng Không Thành Kế (tỉ lệ ${rate}% theo Trí): <b>${hit}/${foes.length}</b> địch quanh đó mất hồn, choáng 1 lượt!`, u.side==='p'?'good':'bad');
