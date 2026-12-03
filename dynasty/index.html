@@ -1214,13 +1214,16 @@ function showActionMenu(u){
  if(anyAttackTarget(u)) addBtn('⚔️ Đánh thường','',()=>startTargeting(u,null));
  for(const k of u.tactics){ if(u.cdTac&&u.cdTac[k]>0) addBtn(TACTICS[k].name+` — ⏳ hồi chiêu còn ${u.cdTac[k]} lượt`,'warn',()=>log(`⏳ ${TACTICS[k].name} còn ${u.cdTac[k]} lượt nữa mới hồi — hạ tướng địch sẽ hồi nhanh hơn 1 lượt.`)); }
  for(const k of u.tactics){ if(u.cdTac&&u.cdTac[k]>0) continue; if(targetsFor(u,k).length) addBtn(TACTICS[k].name+` · trúng ${TACTICS[k].rate}%`,'tac',()=>startTargeting(u,k)); }
- for(const k of u.tactics){ const t=TACTICS[k]; if(!t.kind) continue; if(u.cdTac&&u.cdTac[k]>0) continue; // v27: buff / support / trap / strategist skills get their own buttons
-   if(t.kind==='buff'){ if(k==='ChinhQuan'&&!units.some(a=>a.alive&&a.side===u.side&&dist(a,u)<=1&&a.troops<a.maxTroops)) continue;
-     addBtn(t.name+' · tung ngay (không tốn lượt)','tac',()=>{ castBuff(u,k); showActionMenu(u); }); }
-   else if(t.kind==='ally'){ if(allyTargetsFor(u,k).length) addBtn(t.name+(t.rate?` · trúng ${t.rate}%`:''),'tac',()=>startAllyTargeting(u,k)); }
+ for(const k of u.tactics){ const t=TACTICS[k]; if(!t.kind) continue; if(u.cdTac&&u.cdTac[k]>0) continue; // v27: buff / support / trap / strategist skills get their own buttons (greyed hint when the condition is not met yet, so the skill never silently vanishes)
+   if(t.kind==='buff'){ if(k==='ChinhQuan'&&!units.some(a=>a.alive&&a.side===u.side&&dist(a,u)<=1&&a.troops<a.maxTroops)) addBtn(t.name+' — chưa có đồng minh bị thương kề bên','warn',()=>log('✚ Chỉnh Quân chỉ tung được khi bản thân hoặc đồng minh kề bên đang thiếu quân.'));
+     else addBtn(t.name+' · tung ngay (không tốn lượt)','tac',()=>{ castBuff(u,k); showActionMenu(u); }); }
+   else if(t.kind==='ally'){ if(allyTargetsFor(u,k).length) addBtn(t.name+(t.rate?` · trúng ${t.rate}%`:''),'tac',()=>startAllyTargeting(u,k));
+     else addBtn(t.name+' — chưa có đồng minh phù hợp','warn',()=>log(`${t.name}: chưa có đồng minh nào quanh đây thỏa điều kiện của chiêu này.`)); }
    else if(t.kind==='trap'){ if(trapTilesFor(u).length) addBtn(t.name+' · gài bẫy','tac',()=>startTrapTargeting(u)); }
-   else if(t.kind==='aoe'){ if(units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2)) addBtn(t.name+' · mưu diện rộng','tac',async()=>{ busy=true; clearMenu(); await castKhongThanh(u); busy=false; if(!gameOver) showActionMenu(u); render(); }); }
-   else if(t.kind==='order'){ if(hieuLenhReady(u)) addBtn(t.name+' · lệnh toàn quân','tac',async()=>{ busy=true; clearMenu(); await castHieuLenh(u); busy=false; if(!gameOver) showActionMenu(u); render(); }); }
+   else if(t.kind==='aoe'){ if(units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2)) addBtn(t.name+' · mưu diện rộng','tac',async()=>{ busy=true; clearMenu(); await castKhongThanh(u); busy=false; if(!gameOver) showActionMenu(u); render(); });
+     else addBtn(t.name+' — cần địch trong vòng 2 ô','warn',()=>log('🏯 Không Thành Kế chỉ dọa được địch đang đứng trong vòng 2 ô quanh quân sư.')); }
+   else if(t.kind==='order'){ if(hieuLenhReady(u)) addBtn(t.name+' · lệnh toàn quân','tac',async()=>{ busy=true; clearMenu(); await castHieuLenh(u); busy=false; if(!gameOver) showActionMenu(u); render(); });
+     else addBtn(t.name+' — chưa có đồng minh sẵn chiêu trong tầm','warn',()=>log('📯 Hiệu Lệnh cần ít nhất một đồng minh đứng trong tầm Trí của quân sư, đang sẵn chiêu và có địch trong tầm đánh của họ.')); }
  }
  for(const k of u.tactics){ if(TACTICS[k].kind) continue; if(u.cdTac&&u.cdTac[k]>0) continue; if(!targetsFor(u,k).length) addBtn(TACTICS[k].name+' — cần áp sát','warn',()=>armSkillMove(u,k)); } // out of reach ≠ unusable: tap to charge into a firing position
  if(!anyAttackTarget(u)&&!u.tactics.some(k=>targetsFor(u,k).length)&&units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2&&isBehind(u,v))){
