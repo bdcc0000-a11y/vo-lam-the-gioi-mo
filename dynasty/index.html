@@ -36,7 +36,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 .bar.mor>i{background:#f0c75e}
 #menu{position:absolute;z-index:45;width:160px;max-height:84%;overflow-y:auto;display:none;flex-direction:column;gap:3px;background:rgba(18,15,6,.94);border:2px solid #c9a94e;border-radius:9px;padding:5px;line-height:1.3;box-shadow:0 12px 30px rgba(0,0,0,.65)}
 #menu:not(:empty){display:flex}
-#menu button{width:100%;min-width:0;text-align:left;font-size:11.5px;padding:4px 7px}
+#menu button{width:100%;min-width:0;text-align:left;font-size:11.5px;padding:4px 7px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #guidePanel{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(96vw,680px);max-height:74vh;overflow-y:auto;background:rgba(20,17,8,.97);border:2px solid #c9a94e;border-bottom:none;border-radius:12px 12px 0 0;z-index:90;display:none;padding:12px 16px 22px;line-height:1.5;color:#e8e0c8}
 #guidePanel.open{display:block}
 #guideHead{display:flex;justify-content:space-between;align-items:center;color:#f0c75e;font-size:16px;margin-bottom:4px}
@@ -106,7 +106,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v31.4 — bỏ hẳn ô ghi chú lúc quay mặt (chỉ còn 4 mũi tên vàng) · nền battle dịu xuống · mỗi tướng có VIỀN màu phe ôm sát người + đế phe dưới chân cho dễ nhìn · menu 2 tầng v30 · bàn cờ sạch v28</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v32 — GIỮ YÊN một nút chiêu để xem cách dùng chiêu đó ngay tại chỗ · viền phe ôm sát tướng + nền dịu v31 · menu 2 tầng v30 · bàn cờ sạch v28</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -1272,11 +1272,29 @@ function positionMenu(u){ // v29 (TINA): the action panel floats ON the board, r
  let top=u.y*ch-8; if(top+mh>H-4) top=H-mh-4; if(top<4) top=4;
  m.style.left=left+'px'; m.style.top=top+'px';
 }
+let lpFired=false;
+function attachLongPress(b,u,k){ // v32 (TINA): hold a skill button still to see how that skill works
+ let t=null;
+ b.addEventListener('pointerdown',()=>{ lpFired=false; t=setTimeout(()=>{ lpFired=true; showSkillTip(u,k); },450); });
+ const clear=()=>{ if(t){ clearTimeout(t); t=null; } };
+ b.addEventListener('pointerup',clear); b.addEventListener('pointerleave',clear); b.addEventListener('pointercancel',clear);
+ b.addEventListener('contextmenu',e=>{ if(e&&e.preventDefault) e.preventDefault(); });
+}
+function showSkillTip(u,k){
+ clearMenu(); const m=$('menu'); if(!m) return; const t=TACTICS[k]; if(!t) return;
+ const title=document.createElement('div'); title.style.cssText='font-size:12.5px;color:#ffeeb8;line-height:1.4'; title.innerHTML='<b>'+t.name+'</b>'; m.appendChild(title);
+ const d=document.createElement('div'); d.style.cssText='font-size:12px;color:#e8e0c8;line-height:1.5'; d.textContent=GUIDE_DESC[k]||''; m.appendChild(d);
+ const meta=[]; if(t.range) meta.push('Tầm '+t.range[0]+(t.range[1]>t.range[0]?'–'+t.range[1]:'')); if(t.rate) meta.push('Trúng '+t.rate+'%'); if(t.cd) meta.push('Hồi '+t.cd+' lượt'); if(t.mult) meta.push('Dame ×'+t.mult); if(t.kind==='buff') meta.push('Tung ngay, không tốn lượt');
+ const st=(u.cdTac&&u.cdTac[k]>0)?('⏳ Đang hồi: còn '+u.cdTac[k]+' lượt'):'✅ Đang sẵn sàng';
+ const md=document.createElement('div'); md.style.cssText='font-size:11.5px;color:#9db08a;line-height:1.5'; md.textContent=(meta.length?meta.join(' · ')+' — ':'')+st; m.appendChild(md);
+ const back=document.createElement('button'); back.textContent='↩️ Quay lại danh sách chiêu'; back.onclick=()=>showActionMenu(u,'skills'); m.appendChild(back);
+ positionMenu(u);
+}
 let menuView='top';
 function showActionMenu(u,view){
  menuView=view||'top';
  clearMenu(); const m=$('menu');
- const addBtn=(txt,cls,fn)=>{ const b=document.createElement('button'); b.textContent=txt; if(cls)b.className=cls; b.onclick=fn; m.appendChild(b); };
+ const addBtn=(txt,cls,fn,tacKey)=>{ const b=document.createElement('button'); b.textContent=txt; if(cls)b.className=cls; b.onclick=()=>{ if(lpFired){ lpFired=false; return; } if(fn) fn(); }; if(tacKey) attachLongPress(b,u,tacKey); m.appendChild(b); };
  const hasMoved=movedFrom&&(movedFrom.x!==u.x||movedFrom.y!==u.y);
  if(menuView==='top'){
    // v30 (TINA): top level shows ONLY the big choices — picking Move LOWERS the panel so the board is clear to tap a destination
@@ -1288,20 +1306,21 @@ function showActionMenu(u,view){
    positionMenu(u); return;
  }
  addBtn('↩️ Quay lại','',()=>showActionMenu(u,'top'));
- for(const k of u.tactics){ if(u.cdTac&&u.cdTac[k]>0) addBtn(TACTICS[k].name+` — ⏳ hồi chiêu còn ${u.cdTac[k]} lượt`,'warn',()=>log(`⏳ ${TACTICS[k].name} còn ${u.cdTac[k]} lượt nữa mới hồi — hạ tướng địch sẽ hồi nhanh hơn 1 lượt.`)); }
- for(const k of u.tactics){ if(u.cdTac&&u.cdTac[k]>0) continue; if(targetsFor(u,k).length) addBtn(TACTICS[k].name+` · trúng ${TACTICS[k].rate}%`,'tac',()=>startTargeting(u,k)); }
+ const hint=document.createElement('div'); hint.style.cssText='font-size:10.5px;color:#9db08a;line-height:1.4'; hint.textContent='💡 Giữ yên một chiêu để xem cách dùng.'; m.appendChild(hint);
+ for(const k of u.tactics){ if(u.cdTac&&u.cdTac[k]>0) addBtn(TACTICS[k].name+` — ⏳ hồi chiêu còn ${u.cdTac[k]} lượt`,'warn',()=>log(`⏳ ${TACTICS[k].name} còn ${u.cdTac[k]} lượt nữa mới hồi — hạ tướng địch sẽ hồi nhanh hơn 1 lượt.`),k); }
+ for(const k of u.tactics){ if(u.cdTac&&u.cdTac[k]>0) continue; if(targetsFor(u,k).length) addBtn(TACTICS[k].name+` · trúng ${TACTICS[k].rate}%`,'tac',()=>startTargeting(u,k),k); }
  for(const k of u.tactics){ const t=TACTICS[k]; if(!t.kind) continue; if(u.cdTac&&u.cdTac[k]>0) continue; // v27: buff / support / trap / strategist skills get their own buttons (greyed hint when the condition is not met yet, so the skill never silently vanishes)
-   if(t.kind==='buff'){ if(k==='ChinhQuan'&&!units.some(a=>a.alive&&a.side===u.side&&dist(a,u)<=1&&a.troops<a.maxTroops)) addBtn(t.name+' — chưa có đồng minh bị thương kề bên','warn',()=>log('✚ Chỉnh Quân chỉ tung được khi bản thân hoặc đồng minh kề bên đang thiếu quân.'));
-     else addBtn(t.name+' · tung ngay (không tốn lượt)','tac',()=>{ castBuff(u,k); showActionMenu(u,'skills'); }); }
-   else if(t.kind==='ally'){ if(allyTargetsFor(u,k).length) addBtn(t.name+(t.rate?` · trúng ${t.rate}%`:''),'tac',()=>startAllyTargeting(u,k));
-     else addBtn(t.name+' — chưa có đồng minh phù hợp','warn',()=>log(`${t.name}: chưa có đồng minh nào quanh đây thỏa điều kiện của chiêu này.`)); }
-   else if(t.kind==='trap'){ if(trapTilesFor(u).length) addBtn(t.name+' · gài bẫy','tac',()=>startTrapTargeting(u)); }
-   else if(t.kind==='aoe'){ if(units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2)) addBtn(t.name+' · mưu diện rộng','tac',async()=>{ busy=true; clearMenu(); await castKhongThanh(u); busy=false; if(!gameOver) showActionMenu(u,'skills'); render(); });
-     else addBtn(t.name+' — cần địch trong vòng 2 ô','warn',()=>log('🏯 Không Thành Kế chỉ dọa được địch đang đứng trong vòng 2 ô quanh quân sư.')); }
-   else if(t.kind==='order'){ if(hieuLenhReady(u)) addBtn(t.name+' · lệnh toàn quân','tac',async()=>{ busy=true; clearMenu(); await castHieuLenh(u); busy=false; if(!gameOver) showActionMenu(u,'skills'); render(); });
-     else addBtn(t.name+' — chưa có đồng minh sẵn chiêu trong tầm','warn',()=>log('📯 Hiệu Lệnh cần ít nhất một đồng minh đứng trong tầm Trí của quân sư, đang sẵn chiêu và có địch trong tầm đánh của họ.')); }
+   if(t.kind==='buff'){ if(k==='ChinhQuan'&&!units.some(a=>a.alive&&a.side===u.side&&dist(a,u)<=1&&a.troops<a.maxTroops)) addBtn(t.name+' — chưa có đồng minh bị thương kề bên','warn',()=>log('✚ Chỉnh Quân chỉ tung được khi bản thân hoặc đồng minh kề bên đang thiếu quân.'),k);
+     else addBtn(t.name+' · tung ngay (không tốn lượt)','tac',()=>{ castBuff(u,k); showActionMenu(u,'skills'); },k); }
+   else if(t.kind==='ally'){ if(allyTargetsFor(u,k).length) addBtn(t.name+(t.rate?` · trúng ${t.rate}%`:''),'tac',()=>startAllyTargeting(u,k),k);
+     else addBtn(t.name+' — chưa có đồng minh phù hợp','warn',()=>log(`${t.name}: chưa có đồng minh nào quanh đây thỏa điều kiện của chiêu này.`),k); }
+   else if(t.kind==='trap'){ if(trapTilesFor(u).length) addBtn(t.name+' · gài bẫy','tac',()=>startTrapTargeting(u),k); }
+   else if(t.kind==='aoe'){ if(units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2)) addBtn(t.name+' · mưu diện rộng','tac',async()=>{ busy=true; clearMenu(); await castKhongThanh(u); busy=false; if(!gameOver) showActionMenu(u,'skills'); render(); },k);
+     else addBtn(t.name+' — cần địch trong vòng 2 ô','warn',()=>log('🏯 Không Thành Kế chỉ dọa được địch đang đứng trong vòng 2 ô quanh quân sư.'),k); }
+   else if(t.kind==='order'){ if(hieuLenhReady(u)) addBtn(t.name+' · lệnh toàn quân','tac',async()=>{ busy=true; clearMenu(); await castHieuLenh(u); busy=false; if(!gameOver) showActionMenu(u,'skills'); render(); },k);
+     else addBtn(t.name+' — chưa có đồng minh sẵn chiêu trong tầm','warn',()=>log('📯 Hiệu Lệnh cần ít nhất một đồng minh đứng trong tầm Trí của quân sư, đang sẵn chiêu và có địch trong tầm đánh của họ.'),k); }
  }
- for(const k of u.tactics){ if(TACTICS[k].kind) continue; if(u.cdTac&&u.cdTac[k]>0) continue; if(!targetsFor(u,k).length) addBtn(TACTICS[k].name+' — cần áp sát','warn',()=>armSkillMove(u,k)); } // out of reach ≠ unusable: tap to charge into a firing position
+ for(const k of u.tactics){ if(TACTICS[k].kind) continue; if(u.cdTac&&u.cdTac[k]>0) continue; if(!targetsFor(u,k).length) addBtn(TACTICS[k].name+' — cần áp sát','warn',()=>armSkillMove(u,k),k); } // out of reach ≠ unusable: tap to charge into a firing position
  if(!anyAttackTarget(u)&&!u.tactics.some(k=>targetsFor(u,k).length)&&units.some(v=>v.alive&&v.side!==u.side&&dist(u,v)<=2&&isBehind(u,v))){
    const note=document.createElement('div'); note.style.cssText='width:100%;font-size:12px;color:#ff9d5c;line-height:1.45';
    note.innerHTML=`🚫 Địch đang ở <b>sau lưng</b> ${u.name} (đang quay mặt ${FACE_TXT[u.face]}) — quay lưng thì <b>không đánh, không ASSIST/chain được</b>. Di chuyển vòng qua hoặc bấm Chờ để quay mặt lại.`;
