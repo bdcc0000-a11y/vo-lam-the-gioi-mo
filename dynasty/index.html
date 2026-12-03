@@ -109,7 +109,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v35.1 — combat thêm chất Dynasty Tactics: số dame TỔNG to bay lên sau mỗi chiêu, chain hiện COMBO ×N + tổng dame giữa sân, hạ tướng rung mạnh và chậm nhịp · vẽ lại 12 tướng ra chất Tam Quốc (Mã Lương mày trắng, Cam Ninh đeo chuông, Quách Gia áo lông...)</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v36 — mỗi nơi đánh một cảnh riêng: đánh thành có TƯỜNG THÀNH + thành trì sau lưng quân thủ và cờ phe trên tường, thành ven sông có bến đò + thuyền + lau sậy, thành vùng rừng thì rừng rậm um tùm</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -164,6 +164,9 @@ const TERRAIN=[
 '....H...F.',
 '..........'];
 const TDEF={'.':1,'F':0.8,'H':0.8,'W':1};
+// v36 (TINA, Huong B): every battlefield has its own scene — city fights show the wall + the city itself behind the defenders, river cities get a ferry dock and boats, forest cities are dense jungle
+const CITY_SCENE={tuong:'river',giangh:'river',giangl:'river',saitang:'river',kiennghiep:'river',ngo:'river',habi:'river',tho:'river',hantrung:'forest',thanhdo:'forest',long:'forest',truongsa:'forest'};
+let BATTLE_SCENE={biome:'field',siege:false,wallCol:'#8a7c55',city:''};
 const TCOST={'.':1,'F':2,'H':2,'W':99};
 const TACTICS={ // v24: success rates + conditions per the original DT2 tactic list · v25 (TINA): cooldown in TURNS by strength/usefulness instead of once-per-battle
  'Charge':   {name:'⚡ Charge — Xung Kích', mult:1.25, push:1, range:[1,1], rate:80, cd:2},
@@ -244,6 +247,7 @@ function newGame(){
   mkUnit('Hứa Chử','🐅','e',8,5,'Kiếm',96,40,8200,83,4,['Repel','All Attack','HuyetChien','CuongKich']),
   mkUnit('Từ Hoảng','🪓','e',9,3,'Giáo',88,62,7500,80,4,['Charge','Repel','ThietBich']),
  ];
+ BATTLE_SCENE={biome:'field',siege:false,wallCol:'#8a7c55',city:''}; terrCache=null;
  turn=1; phase='player'; selected=null; busy=false; gameOver=false; traps=[];
  // preload the sprite art (heroes/troops/fx from Huyết Ma) so the on-map squads never pop in late
  if(typeof Image!=='undefined'){ const files=[...Object.values(HERO_IMG),'troops/giao.png','troops/kiem.png','troops/ky.png','troops/ky-trang.png','troops/muu.png','fx2/charge.png','fx2/crush.png','fx2/repel.png','fx2/raid.png','fx2/flank.png','fx2/allattack.png','fx2/fire.png','fx2/confuse.png','fx2/bolt.png','fx2/hit.png','fx2/lei.png','fx2/amsat.png','fx2/cuong.png','fx2/mist.png','fx2/trap.png','terrain/grass.jpg','terrain/water.jpg','terrain/pine.png','terrain/broad.png','terrain/rock.png','terrain/bush.png','terrain/tuft.png','terrain/dead.png']; for(const f of files) spriteImg(f); }
@@ -808,6 +812,7 @@ function drawTerrain(ctx){
    ctx.strokeStyle='rgba(20,26,12,.35)'; ctx.lineWidth=1.6; ctx.strokeRect(px+0.8,py+0.8,CW-1.6,CH-1.6);
    ctx.strokeStyle='rgba(255,255,230,.10)'; ctx.beginPath(); ctx.moveTo(px,py+1); ctx.lineTo(px+CW,py+1); ctx.stroke();
  }
+ drawSceneDressing(ctx);
  // v19 diorama light: warm late-afternoon wash from the top-left, cool shade pooling at the bottom
  const lw=ctx.createLinearGradient(0,0,1200,960);
  lw.addColorStop(0,'rgba(255,214,140,.13)'); lw.addColorStop(0.45,'rgba(255,214,140,0)'); lw.addColorStop(1,'rgba(24,20,48,.14)');
@@ -815,6 +820,34 @@ function drawTerrain(ctx){
  // soft vignette
  const vg=ctx.createRadialGradient(600,480,380,600,480,820); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.28)');
  ctx.fillStyle=vg; ctx.fillRect(0,0,1200,960);
+}
+function drawSceneDressing(ctx){
+ const S=BATTLE_SCENE; if(!S) return;
+ const pineIm=spriteImg('terrain/pine.png'), broadIm=spriteImg('terrain/broad.png');
+ if(S.biome==='forest'){ // dense jungle: shade over everything + extra trees crowding the open tiles
+   ctx.fillStyle='rgba(22,44,16,.20)'; ctx.fillRect(0,0,1200,960);
+   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ if(terrAt(x,y)!=='.') continue; const h=hash2(x*3+5,y*7+11);
+     if(h<0.42){ const im=h<0.21?pineIm:broadIm; if(im){ const sx=x*CW+(hash2(y,x)<0.5?0.26:0.74)*CW, sy=y*CH+CH-6; ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(sx,sy+3,34,9,0,0,7); ctx.fill(); drawSpriteFit(ctx,im,sx,sy,96,110,false); } } }
+ }
+ if(S.biome==='river'){ // reeds crowd both banks, a ferry dock juts out at the ford, a boat rides the upper reach
+   const boatIm=spriteImg('terrain/boat.png'), dockIm=spriteImg('terrain/dock.png'), reedsIm=spriteImg('terrain/reeds.png');
+   for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){ if(terrAt(x,y)!=='W') continue; const h=hash2(x*9+2,y*5+3);
+     if(reedsIm){ if(h<0.78) drawSpriteFit(ctx,reedsIm,x*CW+17,y*CH+CH-6,64,74,false); if(h>0.28) drawSpriteFit(ctx,reedsIm,x*CW+CW-17,y*CH+CH-6,58,66,false); } }
+   if(dockIm) drawSpriteFit(ctx,dockIm,5*CW-58,3*CH+104,190,128,false);
+   if(boatIm) drawSpriteFit(ctx,boatIm,5*CW+CW/2,2*CH+114,168,94,false);
+ }
+ if(S.siege){ // the city behind the defence line: dust apron, stone wall strip, the castle itself, faction banners, the attackers' lookout
+   const stoneIm=spriteImg('bg/siege-stone.jpg'), castleIm=spriteImg('terrain/castle.png'), towerIm=spriteImg('terrain/tower.png');
+   const dust=ctx.createLinearGradient(980,0,1200,0); dust.addColorStop(0,'rgba(150,124,80,0)'); dust.addColorStop(1,'rgba(150,124,80,.38)');
+   ctx.fillStyle=dust; ctx.fillRect(980,0,220,960);
+   if(stoneIm){ for(let yy=0;yy<960;yy+=150) ctx.drawImage(stoneIm,0,0,stoneIm.naturalWidth,stoneIm.naturalHeight,1126,yy,74,150); }
+   else { ctx.fillStyle='#6f6a5e'; ctx.fillRect(1126,0,74,960); }
+   ctx.fillStyle='rgba(0,0,0,.30)'; ctx.fillRect(1126,0,5,960);
+   ctx.fillStyle='#5b564a'; for(let yy=8;yy<960;yy+=56) ctx.fillRect(1114,yy,14,30);
+   if(castleIm) drawSpriteFit(ctx,castleIm,1152,560,452,258,false);
+   for(const by of [120,742]){ ctx.fillStyle='#3a332a'; ctx.fillRect(1100,by-16,4,18); ctx.fillStyle=S.wallCol; ctx.fillRect(1086,by,34,86); ctx.beginPath(); ctx.moveTo(1086,by+86); ctx.lineTo(1103,by+104); ctx.lineTo(1120,by+86); ctx.closePath(); ctx.fill(); }
+   if(towerIm) drawSpriteFit(ctx,towerIm,64,928,118,158,false);
+ }
 }
 const FAC={p:{main:'#3d6fb8',dark:'#274a7d',trim:'#9fc2ff',flag:'#2c5aa8',char:'蜀'},e:{main:'#b84a3d',dark:'#7d2e27',trim:'#ffb09f',flag:'#a33327',char:'魏'}};
 function drawSoldier(ctx,cx,cy,s,u,face){
@@ -865,7 +898,7 @@ function drawGeneral(ctx,cx,cy,u,face){
 const SPRITES={};
 function spriteImg(path){
  if(typeof Image==='undefined') return null;
- if(!SPRITES[path]){ const im=new Image(); im.src=(path.indexOf('fx/')===0||path.indexOf('bg/')===0)?ASSET+path:LOCAL+path; im.onload=()=>{ if(path.indexOf('terrain/')===0){ try{ terrCache=null; }catch(e){} } if((path==='terrain/world.jpg'||path==='terrain/castle.png')&&typeof CAMP!=='undefined'&&CAMP){ try{ drawMap(); }catch(e){} } if(typeof units!=='undefined') render(); }; SPRITES[path]=im; }
+ if(!SPRITES[path]){ const im=new Image(); im.src=(path.indexOf('fx/')===0||path.indexOf('bg/')===0)?ASSET+path:LOCAL+path; im.onload=()=>{ if(path.indexOf('terrain/')===0||path==='bg/siege-stone.jpg'){ try{ terrCache=null; }catch(e){} } if((path==='terrain/world.jpg'||path==='terrain/castle.png')&&typeof CAMP!=='undefined'&&CAMP){ try{ drawMap(); }catch(e){} } if(typeof units!=='undefined') render(); }; SPRITES[path]=im; }
  const im=SPRITES[path]; return (im.complete&&im.naturalWidth>0)?im:null;
 }
 function drawSprite(ctx,im,cxp,cyp,h,flip){
@@ -1804,6 +1837,9 @@ window.recruit=function(cityId,name){
 function startBattle(ctx){
  for(const f of ['terrain/grass.jpg','terrain/water.jpg','terrain/pine.png','terrain/broad.png','terrain/rock.png','terrain/bush.png','terrain/tuft.png','terrain/dead.png']) spriteImg(f); // v20: warm the terrain art cache
  battleCtx=ctx; CAMP.battleResult=null;
+ BATTLE_SCENE={biome:CITY_SCENE[ctx.to]||'field', siege:true, wallCol:FAC_COL[ctx.playerAtk?CAMP.cities[ctx.to].owner:'p']||'#8a7c55', city:CITY[ctx.to].n};
+ terrCache=null;
+ for(const f of ['terrain/boat.png','terrain/dock.png','terrain/reeds.png','terrain/tower.png','terrain/castle.png','bg/siege-stone.jpg']) spriteImg(f);
  const atkSide=ctx.playerAtk?'p':'e', defSide=ctx.playerAtk?'e':'p';
  const foeFac=CAMP.cities[ctx.to]&&ctx.playerAtk?CAMP.cities[ctx.to].owner:CAMP.cities[ctx.from].owner;
  battleCtx.foeFac=ctx.playerAtk?CAMP.cities[ctx.to].owner:CAMP.cities[ctx.from].owner;
@@ -1816,6 +1852,9 @@ function startBattle(ctx){
  $('overlay').style.display='none'; const mb=$('ovMapBtn'); if(mb) mb.style.display='none';
  $('strat').style.display='none'; setBattleUI(true);
  log(`⚔️ <b>Trận ${CITY[ctx.to].n}</b>: ${ctx.atkNames.join(', ')} đánh ${ctx.defNames.join(', ')}.`, 'good');
+ log(`🏯 Tường thành ${BATTLE_SCENE.city} sừng sững sau lưng quân thủ — muốn lấy thành phải đạp qua họ trước.`);
+ if(BATTLE_SCENE.biome==='river') log(`🌊 ${BATTLE_SCENE.city} nằm bên bến sông: có bến đò, thuyền và lau sậy dọc hai bờ.`);
+ if(BATTLE_SCENE.biome==='forest') log(`🌲 ${BATTLE_SCENE.city} ẩn mình trong rừng rậm — cây cối um tùm khắp chiến trường.`);
  render();
 }
 function retreatOrScatter(names,fac,homeCity,captureCity){
