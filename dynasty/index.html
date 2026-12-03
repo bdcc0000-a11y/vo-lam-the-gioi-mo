@@ -34,8 +34,16 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 .bar{height:9px;background:#000;border-radius:4px;overflow:hidden;margin:3px 0}
 .bar>i{display:block;height:100%;background:#7ec850}
 .bar.mor>i{background:#f0c75e}
-#menu{display:flex;gap:6px;flex-wrap:wrap}
-#menu button{flex:1;min-width:100px}
+#menu{position:absolute;z-index:45;width:218px;max-height:84%;overflow-y:auto;display:none;flex-direction:column;gap:6px;background:rgba(18,15,6,.94);border:2px solid #c9a94e;border-radius:10px;padding:8px;line-height:1.3;box-shadow:0 12px 30px rgba(0,0,0,.65)}
+#menu:not(:empty){display:flex}
+#menu button{width:100%;min-width:0;text-align:left;font-size:13.5px;padding:8px 10px}
+#guidePanel{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(96vw,680px);max-height:74vh;overflow-y:auto;background:rgba(20,17,8,.97);border:2px solid #c9a94e;border-bottom:none;border-radius:12px 12px 0 0;z-index:90;display:none;padding:12px 16px 22px;line-height:1.5;color:#e8e0c8}
+#guidePanel.open{display:block}
+#guideHead{display:flex;justify-content:space-between;align-items:center;color:#f0c75e;font-size:16px;margin-bottom:4px}
+#guideBody h3{color:#ff9f2e;margin:13px 0 4px;font-size:15px}
+#guideBody .sk{margin:5px 0;font-size:13.5px}
+#guideBody .sk b{color:#ffeeb8}
+#guideBody .meta{color:#9db08a;font-size:12.5px}
 #menu button.tac{background:#54431c;border-color:#c9a94e}
 #log{background:#141a11;border:1px solid #43543a;border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.55;height:172px;overflow-y:auto}
 #log .chainlog{color:#ff9f2e;font-weight:bold}
@@ -98,11 +106,12 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v28 — BÀN CỜ SẠCH: bỏ hết lính con chen chúc, mỗi ô đúng 1 tướng chibi TO RÕ · hiệu ứng chiêu TO HƠN + CHẬM LẠI cho dễ nhìn · 20 chiêu mới v27 · 48/48 chibi v26 · hồi chiêu theo lượt v25 · CHIẾN DỊCH THIÊN HẠ v14</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v29 — bảng hành động HIỆN NGAY CẠNH TƯỚNG trên bàn cờ sau khi đi · bỏ hẳn mục hướng dẫn dài · 1 tab 📖 Hướng dẫn chiêu tra rõ từng chiêu · bàn cờ sạch v28 · 20 chiêu v27 · 48/48 chibi</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
   <button id="endTurnBtn">Kết thúc lượt ⏭</button>
+  <button id="guideBtn" onclick="toggleGuide()">📖 Hướng dẫn chiêu</button>
   <button id="restartBtn" class="danger">Chơi lại</button>
 </div>
 <div id="wrap">
@@ -111,18 +120,18 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
     <div id="floatLayer"></div>
     <div id="chainBanner"></div>
     <div id="stageVin"></div>
+    <div id="menu"></div>
   </div>
   <div id="side">
-    <div id="info"><i style="color:#9db08a">Chạm vào một đội quân Thục (xanh) để chọn, chạm ô vàng để di chuyển, rồi chọn Đánh thường / Chiến thuật / Chờ.</i></div>
-    <div id="menu"></div>
+    <div id="info"><i style="color:#9db08a">Chạm vào một đội quân Thục (xanh) để chọn, chạm ô vàng để di chuyển — bảng hành động sẽ hiện ngay cạnh tướng trên bàn cờ.</i></div>
     <div id="log"></div>
   </div>
 </div>
-<p class="help">📌 <b>⚔️ ĐÁNH NGAY TRÊN MAP:</b> không còn Movie — tướng lao tới chém trực tiếp trên bàn cờ bằng ảnh sprite của Huyết Ma, hiệu ứng nổ ngay trên ô địch, đồng minh nối chiêu là <b>ASSIST lao vào đánh phụ</b> ngay tại chỗ. <b>⛓️ CHAIN SKILL:</b> sau bất kỳ đòn chiến thuật nào, đồng minh đang kề bên địch mà có chiêu với tới sẽ <b style="color:#ff9f2e">tự nối chiêu</b> — tối đa 4 mắt xích, mỗi mắt xích +25% dame. Muốn chain dài: vây địch bằng nhiều tướng trước khi ra đòn. <b>🧭 HƯỚNG MẶT:</b> tướng dừng là <b>chạm thẳng trên map</b> về phía muốn quay mặt (có vệt sáng + mũi tên vàng chỉ hướng trên mặt đất) — bị đánh <b>sau lưng ×1,3 dame</b>, đánh hông ×1,15, chính diện ×1,0; và <b>quay lưng thì KHÔNG đánh được địch sau lưng</b>; riêng <b>ASSIST/chain siết chặt nhất: đồng minh phải ĐÃ ĐỐI MẶT địch</b> (địch nằm ngay trước mặt) mới nối chiêu được — quay nghiêng cũng không. Tướng đi là <b>trượt mượt theo từng ô</b> và mặt đi theo hướng bước; dưới chân mỗi đội có <b>đế tròn màu phe</b> (Thục xanh dương, Ngụy đỏ) + cờ phe ở góc ô cho khỏi nhầm địch ta. <b>🛡️ Repel</b> quét <b>mọi địch kề bên</b> + ép chúng quay mặt về phía mình · <b>⚡⚡ Charge II</b> đẩy địch <b>3 ô, địch chắn đường bị đẩy domino theo</b> · <b>🎯 Pursue — Truy Kích</b> chỉ ra được khi đứng <b>sau lưng địch</b>: đẩy địch tới trước + trừ sĩ khí. <b>↪️ Flank</b> chỉ đánh từ <b>bên hông</b> địch, hất địch bước 1 ô theo hướng mặt nó + trừ sĩ khí · <b>🐎 Raid</b> xuyên cả hàng địch đứng thẳng sau mục tiêu · <b>💥 All Attack</b> cần thêm đồng minh kề địch: mọi đồng minh đối mặt địch <b>cùng ra đòn thật</b> rồi kéo địch tới trước · <b>⚡ Charge</b> đẩy địch rồi <b>tiến lên chiếm ô</b> vừa trống · <b>🔥 Hỏa Công</b> tầm 2 ô, chỉ cháy trên <b>đất trống/rừng</b>, trúng là địch <b>choáng mất lượt</b>. <b>📜 LUẬT CHIÊU:</b> mỗi chiêu có <b>tỉ lệ trúng</b> ghi trên nút chiêu (chain càng dài tỉ lệ càng cao) — <b>hụt thì không tính hồi chiêu</b>; chiêu trúng phải <b>hồi theo lượt</b>, chiêu càng mạnh hồi càng lâu: Charge/Flank/Pursue <b>2 lượt</b> · Repel/Raid/Confuse <b>3 lượt</b> · Fire/All Attack <b>4 lượt</b> · Charge II <b>5 lượt</b>; hạ 1 tướng địch thì mọi chiêu <b>hồi nhanh hơn 1 lượt</b>. Rừng &amp; đồi: tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được. <b>🌟 20 CHIÊU MỚI (v27):</b> <b>Buff</b> (tung ngay, không tốn lượt đánh): 📣 Cổ Vũ +15% dame · 🩸 Huyết Chiến +30% dame đổi 5% quân · 🧱 Thiết Bích −40% dame nhận · 🌪️ Tật Phong +2 di chuyển · ✚ Chỉnh Quân hồi 10% quân cho đồng minh yếu nhất kề bên. <b>Hỗ trợ</b>: 🔄 Tái Chiến cho đồng minh đã đánh được đánh lại · 🧠 Thanh Tâm giải choáng · ⏩ Tiếp Sức hồi chiêu −2 · 🔀 Hoán Vị đổi chỗ · 🚩 Đoạn Hậu đẩy địch giải vây. <b>Công</b>: 🗡️ Ám Sát ×1,6 chỉ lên địch choáng/quay lưng · ⚔️ Liên Hoàn 2 nhát · 🏹 Xạ Kích tầm 3 xuyên địa hình · 💢 Cuồng Kích ×1,7 nhưng phản chấn 30% · 🔨 Phá Trận lan 40% sang địch kề bên + trừ sĩ khí. <b>Mưu</b>: ⚡ Dẫn Lôi sét tầm 3 theo Trí · 🏯 Không Thành Kế choáng cả vùng theo Trí · 🎭 Phản Gián xúi địch tự đánh đồng đội · 💣 Phục Binh gài bẫy ẩn trên ô đất · 📯 Hiệu Lệnh: đồng minh trong tầm đồng loạt tung chiêu.</p>
 <div id="cutin"><img id="cutinImg" alt=""><div><div id="cutinTac"></div><div id="cutinName"></div></div></div>
+<div id="guidePanel"><div id="guideHead"><b>📖 HƯỚNG DẪN CHIÊU</b><button onclick="toggleGuide()">✕ Đóng</button></div><div id="guideBody"></div></div>
 <div id="strat">
   <div id="stratHead">
-    <h2>🗺️ THIÊN HẠ — Chiến dịch Dynasty Tactics</h2><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
+    <h2>🗺️ THIÊN HẠ — Chiến dịch Dynasty Tactics</h2><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button> <button onclick="toggleGuide()">📖 Hướng dẫn chiêu</button>
     <span class="badge" id="campBadge">Tháng 1</span>
     <button id="endMonthBtn">⏭ Kết thúc tháng</button>
     <button id="newCampBtn" class="danger">Chiến dịch mới</button>
@@ -1186,6 +1195,62 @@ async function aiSupport(e){ // the AI uses the same free-action buffs the playe
  if(ready('ChinhQuan')&&units.some(a=>a.alive&&a.side===e.side&&dist(a,e)<=1&&a.troops<a.maxTroops*0.6)){ castBuff(e,'ChinhQuan'); return; }
  if(ready('TatPhong')&&!foes.some(v=>dist(e,v)<=3)){ castBuff(e,'TatPhong'); return; }
 }
+// ===== v29 (TINA): ONE guide tab — every skill explained, numbers pulled live from TACTICS so they can never drift =====
+const GUIDE_DESC={
+ Charge:'Đẩy địch lùi 1 ô, ép địch quay mặt về phía mình, rồi mình tiến lên chiếm ô địch vừa đứng.',
+ 'Charge II':'Đẩy địch 3 ô kiểu domino — địch đứng chắn phía sau bị đẩy theo cả hàng.',
+ Repel:'Quét MỌI địch kề bên: tất cả bị đẩy lùi 1 ô và ép quay mặt về phía mình.',
+ Raid:'Xuyên qua cả hàng địch đứng thẳng sau mục tiêu; nạn nhân trượt 1 ô theo hướng mặt của chúng.',
+ Flank:'Chỉ ra chiêu được từ bên hông địch. Hất địch bước 1 ô theo hướng mặt nó, trừ 12 sĩ khí.',
+ Pursue:'Chỉ ra chiêu được khi đứng sau lưng địch. Đẩy địch tới trước, trừ 15 sĩ khí.',
+ 'All Attack':'Cần thêm đồng minh kề bên địch: mọi đồng minh đang đối mặt địch cùng ra đòn thật, rồi kéo địch 1 ô về phía mình.',
+ Fire:'Chỉ cháy trên đất trống/rừng. Trúng là địch choáng mất lượt, dame lan 40% sang địch kề bên.',
+ Confuse:'Khiến địch choáng — mất lượt hành động tiếp theo.',
+ CoVu:'Bản thân + đồng minh kề bên: +15% dame, +10 sĩ khí, trong 2 lượt.',
+ HuyetChien:'+30% dame trong 2 lượt, đổi lại mất 5% quân hiện tại (không chết).',
+ ThietBich:'Bản thân + đồng minh kề bên: giảm 40% dame nhận vào, trong 2 lượt.',
+ TatPhong:'+2 điểm di chuyển, rừng/đồi chỉ tốn 1 điểm, trong 2 lượt.',
+ ChinhQuan:'Hồi 10% quân tối đa cho người yếu nhất trong bản thân và đồng minh kề bên.',
+ TaiChien:'Cho 1 đồng minh kề bên đã hành động rồi được hành động lại.',
+ ThanhTam:'Đồng minh trong tầm: giải choáng + hồi 15 sĩ khí.',
+ TiepSuc:'Đồng minh trong tầm: mọi chiêu của họ hồi nhanh hơn 2 lượt.',
+ HoanVi:'Đổi vị trí với 1 đồng minh kề bên.',
+ DoanHau:'Chọn 1 đồng minh trong tầm: đẩy mọi địch đang kề bên đồng minh đó ra xa 1 ô.',
+ AmSat:'Chỉ ra chiêu được khi địch đang choáng hoặc mình đứng sau lưng địch.',
+ LienHoan:'Chém 2 nhát liên tiếp: nhát đầu đủ dame, nhát hai bằng 60%.',
+ XaKich:'Bắn xa, xuyên địa hình — địch đứng trên rừng/đồi vẫn chịu đủ dame.',
+ CuongKich:'Bản thân chịu phản chấn 30% dame đã gây ra (không chết).',
+ PhaTran:'Lan 40% dame sang mọi địch kề bên mục tiêu, trừ 20 sĩ khí.',
+ DanLoi:'Sét đánh tính theo Trí, xuyên địa hình.',
+ KhongThanh:'Mọi địch trong vòng 2 ô đều có nguy cơ choáng. Tỉ lệ theo Trí của quân sư: 30 + Trí×0,5 (tối đa 85%).',
+ PhanGian:'Xúi 1 địch tự đánh đồng đội kề bên nó — nó sẽ đánh đồng đội đông quân nhất.',
+ PhucBinh:'Gài bẫy ẩn trên 1 ô đất trống trong tầm — chỉ phe mình nhìn thấy. Địch kết thúc di chuyển trên ô đó sẽ trúng dame theo Trí người gài (150 + Trí×6).',
+ HieuLenh:'Mọi đồng minh trong tầm Trí (Trí từ 90: 3 ô, dưới 90: 2 ô) đồng loạt tung chiêu mạnh nhất đang sẵn của họ lên địch yếu nhất trong tầm của họ.'
+};
+const GUIDE_GROUPS=[['⚔️ CHIÊU CÔNG',['Charge','Charge II','Repel','Raid','Flank','Pursue','All Attack','AmSat','LienHoan','XaKich','CuongKich','PhaTran']],['🧠 CHIÊU MƯU',['Fire','Confuse','DanLoi','KhongThanh','PhanGian','PhucBinh','HieuLenh']],['🌟 BUFF — tung ngay, không tốn lượt đánh',['CoVu','HuyetChien','ThietBich','TatPhong','ChinhQuan']],['🤝 CHIÊU HỖ TRỢ',['TaiChien','ThanhTam','TiepSuc','HoanVi','DoanHau']]];
+function buildGuide(){
+ const gb=$('guideBody'); if(!gb||gb.dataset.built) return; gb.dataset.built='1';
+ let h='<div class="sk"><b>🧭 Hướng mặt:</b> đánh sau lưng ×1,3 dame · hông ×1,15 · chính diện ×1,0. Quay lưng thì không đánh được địch ở sau lưng.</div>'
+ +'<div class="sk"><b>⛓️ Chain:</b> sau một đòn chiến thuật, đồng minh kề bên địch và ĐÃ đối mặt địch sẽ tự nối chiêu — tối đa 4 mắt, mỗi mắt +25% dame, +10% tỉ lệ trúng.</div>'
+ +'<div class="sk"><b>⏳ Hồi chiêu:</b> chiêu trúng mới tính hồi — hụt thì không mất hồi. Hạ 1 tướng địch: mọi chiêu của người hạ hồi nhanh hơn 1 lượt.</div>'
+ +'<div class="sk"><b>🌲 Địa hình:</b> rừng/đồi tốn 2 điểm đi, giảm 20% dame nhận vào. Sông không qua được.</div>';
+ for(const [title,keys] of GUIDE_GROUPS){ h+='<h3>'+title+'</h3>';
+   for(const k of keys){ const t=TACTICS[k]; if(!t) continue;
+     const meta=[]; if(t.range) meta.push('tầm '+t.range[0]+(t.range[1]>t.range[0]?'–'+t.range[1]:'')); if(t.rate) meta.push('trúng '+t.rate+'%'); if(t.cd) meta.push('hồi '+t.cd+' lượt'); if(t.mult) meta.push('dame ×'+t.mult);
+     h+='<div class="sk"><b>'+t.name+'</b> — '+(GUIDE_DESC[k]||'')+(meta.length?' <span class="meta">('+meta.join(' · ')+')</span>':'')+'</div>';
+   }
+ }
+ gb.innerHTML=h;
+}
+function toggleGuide(){ buildGuide(); const p=$('guidePanel'); if(p&&p.classList) p.classList.toggle('open'); }
+function positionMenu(u){ // v29 (TINA): the action panel floats ON the board, right beside the acting general — no more hunting in the side column
+ const m=$('menu'), bw=$('boardWrap'); if(!m||!bw||!u) return;
+ const W=bw.clientWidth, H=bw.clientHeight; if(!W||!H) return;
+ const cw=W/10, ch=H/8, mw=m.offsetWidth||218, mh=m.offsetHeight||220;
+ let left=(u.x+1)*cw+8; if(left+mw>W-4) left=u.x*cw-mw-8; if(left<4) left=4;
+ let top=u.y*ch-8; if(top+mh>H-4) top=H-mh-4; if(top<4) top=4;
+ m.style.left=left+'px'; m.style.top=top+'px';
+}
 function showActionMenu(u){
  clearMenu(); const m=$('menu');
  const addBtn=(txt,cls,fn)=>{ const b=document.createElement('button'); b.textContent=txt; if(cls)b.className=cls; b.onclick=fn; m.appendChild(b); };
@@ -1212,6 +1277,7 @@ function showActionMenu(u){
  addBtn('⏸️ Chờ + quay mặt trên map','',()=>{ showFacingMenu(u); });
  if(movedFrom&&(movedFrom.x!==u.x||movedFrom.y!==u.y)){ const back=document.createElement('button'); back.textContent='↩️ Hủy di chuyển'; back.onclick=()=>{ u.x=movedFrom.x; u.y=movedFrom.y; selected=u; highlightMove=reachable(u); highlightAtk=[]; showInfo(u); clearMenu(); log(`${u.name} quay lại vị trí cũ.`); render(); }; m.appendChild(back); }
  log(`<b>${u.name}</b> — chạm ô sáng để di chuyển, hoặc chọn hành động ngay tại chỗ.`);
+ positionMenu(u);
 }
 let armAfterMove=null;
 function targetsFrom(u,tacKey,x,y){ const t=TACTICS[tacKey]; const out=[]; for(const v of units){ if(!v.alive||v.side===u.side)continue; const d=Math.abs(v.x-x)+Math.abs(v.y-y); if(d>=t.range[0]&&d<=t.range[1]) out.push(v); } return out; }
@@ -1245,6 +1311,7 @@ function showFacingMenu(u){
  note.innerHTML=`🧭 <b>${u.name}</b> dừng tại đây — <b>chạm vào phía ba muốn quay mặt ngay trên bản đồ</b> (theo 4 mũi tên vàng quanh tướng). Chạm lại vào chính tướng = giữ hướng cũ ${FACE_TXT[u.face]}.`;
  m.appendChild(note);
  log(`🧭 Chọn hướng mặt cho ${u.name}: chạm trực tiếp trên map, phía nào thì quay về phía đó.`);
+ positionMenu(u);
 }
 async function onCell(x,y){
  if(busy||gameOver||phase!=='player')return;
