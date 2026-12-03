@@ -109,7 +109,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v35 — combat thêm chất Dynasty Tactics: số dame TỔNG to bay lên sau mỗi chiêu, chain hiện COMBO ×N + tổng dame giữa sân, hạ tướng rung mạnh và chậm nhịp · vẽ lại 12 tướng ra chất Tam Quốc (Mã Lương mày trắng, Cam Ninh đeo chuông, Quách Gia áo lông...)</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v35.1 — combat thêm chất Dynasty Tactics: số dame TỔNG to bay lên sau mỗi chiêu, chain hiện COMBO ×N + tổng dame giữa sân, hạ tướng rung mạnh và chậm nhịp · vẽ lại 12 tướng ra chất Tam Quốc (Mã Lương mày trắng, Cam Ninh đeo chuông, Quách Gia áo lông...)</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -726,10 +726,10 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
    }
  }
  if(chainLv===0&&comboHits>=2){ // v35: the whole chain is done — celebrate the total like the original does
-   const b=$('chainBanner'); if(b){ b.textContent='💥 COMBO ×'+comboHits+' — '+comboDmg.toLocaleString('vi-VN')+' DAME!'; b.classList.remove('show'); void b.offsetWidth; b.style.animationDuration='1.7s'; b.classList.add('show'); }
+   const b=$('chainBanner'); if(b){ b.textContent='💥 COMBO ×'+comboHits+' — '+comboDmg.toLocaleString('vi-VN')+' DAME!'; b.classList.remove('show'); void b.offsetWidth; b.style.animationDuration='2.8s'; b.classList.add('show'); }
    shakeBoard(8); sfx('pop',0.4);
    log(`💥 <b>COMBO ×${comboHits}</b>: cả chuỗi chiêu dồn ${comboDmg.toLocaleString('vi-VN')} dame lên <b>${def.name}</b>!`,'chainlog');
-   await sleep(520);
+   await sleep(950);
  }
 }
 // ---------- MAP & SOLDIERS RENDERING (original-game style, all original art drawn in code) ----------
