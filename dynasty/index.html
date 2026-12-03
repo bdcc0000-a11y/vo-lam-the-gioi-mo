@@ -54,6 +54,10 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 #log .bad{color:#ff9a8a}
 #chainBanner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);font-size:clamp(19px,5.2vw,36px);font-weight:bold;color:#ff9f2e;text-shadow:0 0 14px #f60,0 3px 4px #000;opacity:0;pointer-events:none;z-index:20;white-space:nowrap;line-height:normal}
 #chainBanner.show{animation:chainpop 1s ease forwards}
+#tacBanner{position:absolute;left:50%;top:15%;transform:translate(-50%,-50%) scale(.7);font-size:clamp(22px,6vw,44px);font-weight:bold;color:#ffd76a;text-shadow:0 0 16px rgba(246,160,32,.8),0 3px 5px #000;opacity:0;pointer-events:none;z-index:21;white-space:nowrap;letter-spacing:1px}
+#tacBanner.show{animation:tacpop .95s ease forwards}
+#tacBanner.show.link{font-size:clamp(16px,4.4vw,30px);color:#ffb03a}
+@keyframes tacpop{12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}26%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 @keyframes chainpop{15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
 .help{font-size:11.5px;color:#a9bfa0;max-width:620px;text-align:center;line-height:1.5}
 #strat{position:fixed;inset:0;background:#232a1c;z-index:40;overflow-y:auto;padding:10px 12px 30px;display:none}
@@ -122,7 +126,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v39 — STORY LÀ CHÍNH: game chạy theo truyện Dynasty Tactics — 3 chương đầu (Tân Dã · Bác Vọng · Trường Bản) với thoại, mục tiêu riêng từng trận, sự kiện giữa trận và lựa chọn rẽ nhánh · chế độ đánh chiếm thành giữ làm mục phụ TỰ DO trong Menu</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v40 — LỚP SÂN KHẤU (theo kế hoạch cứu battle): camera lao vào giữa hai tướng mỗi khi ra đòn, hô tên chiêu to giữa sân, mọi nhát chém đều khựng nhịp, hạ tướng khoe số quân tan rã, báo trước đồng minh sắp nối CHAIN bằng dấu 🔗, thanh sĩ khí ngay dưới bảng tên tướng</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -136,6 +140,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
     <canvas id="board" width="1200" height="960"></canvas>
     <div id="floatLayer"></div>
     <div id="chainBanner"></div>
+    <div id="tacBanner"></div>
     <div id="stageVin"></div>
     <div id="menu"></div>
   </div>
@@ -401,11 +406,11 @@ function showChain(n){
 let RESISTING=false; // v33: true only while a resisted blow is landing (read by applyDamage)
 let comboDmg=0, comboHits=0; // v35: the running tally of ONE tactic chain — Dynasty Tactics lives on its combos, so the game now counts and celebrates them
 function applyDamage(att,def,dmg,tacKey){
- def.troops-=dmg;
+ const _bt=def.troops; def.troops-=dmg;
  def.morale=Math.max(5,def.morale-Math.round(dmg/def.maxTroops*55));
  floatDmg(def,'-'+dmg.toLocaleString('vi-VN'));
  if(tacKey&&TACTICS[tacKey].moraleHit) def.morale=Math.max(5,def.morale-(RESISTING?Math.round(TACTICS[tacKey].moraleHit/2):TACTICS[tacKey].moraleHit)); // v33: a resisted blow also halves the morale hit
- if(def.troops<=0){ def.troops=0; def.alive=false;
+ if(def.troops<=0){ def.troops=0; def.alive=false; def._fellTroops=_bt;
    log(`💀 <b>${def.name}</b> bị hạ!`, def.side==='e'?'good':'bad');
    if(att&&att.cdTac){ let cut=false; for(const k in att.cdTac) if(att.cdTac[k]>0){ att.cdTac[k]--; cut=true; } // v25: a kill hastens every cooldown by 1 turn
      if(cut){ floatDmg(att,'⏳ Hồi chiêu nhanh hơn!','chain'); log(`⏳ Hạ được ${def.name}, mọi chiêu của <b>${att.name}</b> hồi nhanh hơn 1 lượt!`, att.side==='p'?'good':'bad'); } }
@@ -444,15 +449,20 @@ function spawnBurst(cx,cy,cols,n,power){
    parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-0.8,t0:Date.now(),dur:380+Math.random()*260,size:2.5+Math.random()*3.5,col:cols[i%cols.length]}); }
  if(parts.length>130) parts.splice(0,parts.length-130);
 }
+let CAM_SCALE=0; // v40 M4: the camera punch zoom currently in force (shakeBoard composes with it)
 function shakeBoard(mag){
  const bw=$('boardWrap'); if(!bw||!bw.style) return; let n=0;
- const iv=setInterval(()=>{ n++; bw.style.transform=`translate(${(Math.random()*2-1)*mag}px,${(Math.random()*2-1)*mag}px)`; if(n>5){ clearInterval(iv); bw.style.transform=''; } },30);
+ const iv=setInterval(()=>{ n++; const sc=CAM_SCALE?' scale('+CAM_SCALE+')':''; bw.style.transform=`translate(${(Math.random()*2-1)*mag}px,${(Math.random()*2-1)*mag}px)`+sc; if(n>5){ clearInterval(iv); bw.style.transform=CAM_SCALE?'scale('+CAM_SCALE+')':''; } },30);
 }
+function camPunch(att,def,scale){ if(STAGE_ON) return; const bw=$('boardWrap'); if(!bw) return; const mx=((att.x+def.x+1)/2)/COLS*100, my=((att.y+def.y+1)/2)/ROWS*100; bw.style.transformOrigin=mx+'% '+my+'%'; bw.style.transition='transform .28s ease'; CAM_SCALE=scale||1.3; bw.style.transform='scale('+CAM_SCALE+')'; }
+function camClear(){ if(!CAM_SCALE) return; CAM_SCALE=0; const bw=$('boardWrap'); if(bw) bw.style.transform=''; }
+function showTacBanner(tacKey,chainLv){ const b=$('tacBanner'); if(!b) return; const t=TACTICS[tacKey]; b.textContent=(chainLv>0?'⛓️ ':'⚔️ ')+t.name.split(' — ')[0]+(t.rate?' · trúng '+t.rate+'%':''); b.classList.remove('show','link'); void b.offsetWidth; if(chainLv>0) b.classList.add('link'); b.classList.add('show'); }
 async function fightScene(att,def,tacKey,totalDmg,chainLv){
  const tac=tacKey?TACTICS[tacKey]:null;
  const sp=(att.side==='e'?0.8:1)*(chainLv>0?0.85:1);
  const ldx=Math.sign(def.x-att.x), ldy=Math.sign(def.y-att.y);
  const ranged=(tac&&tac.range[1]>=2)||att.type==='Quân sư';
+ camPunch(att,def,tacKey?1.36:1.24); // v40 M4: the camera leans into the blow
  const fxCol=chainLv>0?'#ffd76a':(TAC_COL[tacKey]||'#ffe9a8');
  if(tacKey&&chainLv===0) floatDmg(att,TACTICS[tacKey].name,'skill',TAC_COL[tacKey]); // the skill's NAME + its own colour float over the attacker — no two skills read alike
  let died=false;
@@ -532,7 +542,7 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
    const rx=ldx*13, ry=ldy*13, fx0=def._ox||0, fy0=def._oy||0;
    await animate(330*sp,t=>{ const d=Math.sin(Math.min(1,t)*Math.PI); def._ox=fx0+rx*d; def._oy=fy0+ry*d; });
    def._ox=fx0; def._oy=fy0;
-   if(last||portions[i]>=850) await sleep(180); // hit-stop on the heavy beat
+   await sleep((last||portions[i]>=850)?180:70); // v40 M1: hit-stop on EVERY impact — light cuts freeze 70ms, the heavy beat 180ms
    if(died) break;
  }
  if(fxState) await sleep(620*sp); // v37.1: HOLD the tactic's art burst after the final cut — the melee path never had the ranged path's linger, so the art flashed ~0.5s at the very end of multi-cut sequences and players (and screenshot checks) never saw it
@@ -601,7 +611,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
    log(`🎭 <b>${att.name}</b> dùng Phản Gián: <b>${def.name}</b> nổi loạn, quay sang đánh chính đồng đội <b>${victim.name}</b>!`, att.side==='p'?'good':'bad');
    render(att,def); await sleep(300);
    const pgDmg=calcDamage(def,victim,null,0);
-   await fightScene(def,victim,null,pgDmg,0);
+   await fightScene(def,victim,null,pgDmg,0); camClear();
    att.cdTac['PhanGian']=TACTICS['PhanGian'].cd;
    render(); await sleep(250);
    return true;
@@ -613,15 +623,16 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  // the whole fight plays out on the board: approach, swings, recoils, falls (damage lands strike by strike)
  RESISTING=resisted;
  const staged=tacKey&&chainLv===0;
+ if(tacKey){ showTacBanner(tacKey,chainLv); if(!staged&&chainLv===0) await sleep(340); } // v40 M3: name the move, big on the field
  if(staged) await stageOn(att,def,tacKey);
- const died=await fightScene(att,def,tacKey,dmg,chainLv);
+ const died=await fightScene(att,def,tacKey,dmg,chainLv); camClear();
  if(tac){ // v35: ONE BIG TOTAL over the victim — the partial strike numbers alone never felt like Dynasty Tactics
    comboDmg+=dmg; comboHits++;
    floatDmg(def,'-'+dmg.toLocaleString('vi-VN'), dmg>=2200?'bigtotal crit':'bigtotal');
  }
  if(staged){ await sleep(240); stageOff(att,def); render(); }
  if(died){ // v35: a kill lands with weight — hard shake, a beat of slow time, the skull mark
-   shakeBoard(11); floatDmg(def,'💀 HẠ TƯỚNG!','killfloat'); sfx('boom',0.3);
+   shakeBoard(11); floatDmg(def,'💀 HẠ TƯỚNG! ⚔️ '+(def._fellTroops||dmg).toLocaleString('vi-VN')+' quân tan rã','killfloat'); sfx('boom',0.3); // v40 M5: celebrate the real defeated count
    await sleep(380);
  }
  RESISTING=false;
@@ -1018,6 +1029,10 @@ function drawPlaque(ctx,u){
  ctx.strokeStyle=F.trim; ctx.lineWidth=1.2; ctx.strokeRect(cx-w/2,y,w,h);
  ctx.textAlign='center';
  ctx.fillStyle='#fff'; ctx.font='bold 13px Georgia,serif'; ctx.fillText(label,cx,y+14);
+ const mw=Math.max(0,Math.min(100,u.morale))/100*w; // v40 M10: morale bar under the plaque — green, gold, then red as the will breaks
+ ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(cx-w/2,y+h+1,w,4);
+ ctx.fillStyle=u.morale>50?'#7dd069':(u.morale>30?'#ffd23f':'#ff5a4a'); ctx.fillRect(cx-w/2,y+h+1,mw,4);
+ if(u.morale<=30){ ctx.font='12px serif'; ctx.fillText('💢',cx+w/2+9,y+15); }
  ctx.restore();
 }
 let highlightMove=[], highlightAtk=[];
@@ -1053,6 +1068,11 @@ function render(lungeUnit,hitUnit){
  if(selected){ ctx.strokeStyle='#ffffff'; ctx.lineWidth=3; ctx.strokeRect(selected.x*CW+1.5,selected.y*CH+1.5,CW-3,CH-3); }
  // v27: the player's own Phuc Binh traps are marked on the ground — enemy traps stay hidden
  for(const t of traps){ if(t.side!=='p') continue; ctx.font='20px serif'; ctx.textAlign='center'; ctx.globalAlpha=0.9; ctx.fillText('💣', t.x*CW+CW/2, t.y*CH+CH-14); ctx.globalAlpha=1; }
+ // v40 M8: CHAIN PREVIEW — while a tactic is being aimed, every ally in position to link the chain glows gold with a link mark
+ if(typeof pendingAction!=='undefined'&&pendingAction&&pendingAction.tacKey&&highlightAtk.length){ const atkU=pendingAction.unit;
+   for(const hc of highlightAtk){ const foe=units.find(u=>u.alive&&u.side!==atkU.side&&u.x===hc.x&&u.y===hc.y); if(!foe) continue;
+     for(const al of units){ if(!al.alive||al.side!==atkU.side||al===atkU||dist(al,foe)!==1||frontDot(al,foe)<=0) continue;
+       ctx.save(); ctx.strokeStyle='#ffd23f'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(al.x*CW+CW/2,al.y*CH+CH/2,45,0,7); ctx.stroke(); ctx.font='24px serif'; ctx.textAlign='center'; ctx.fillText('🔗',al.x*CW+CW/2,al.y*CH+24); ctx.restore(); } } }
  // units sorted by row so lower rows overlap upper like the original's depth
  for(const u of [...units].filter(u=>u.alive).sort((a,b)=>a.y-b.y)) drawUnit(ctx,u,lungeUnit,hitUnit);
  // name plaques drawn INSIDE the canvas (v3): clamped into the board + staggered, cannot be clipped or covered
