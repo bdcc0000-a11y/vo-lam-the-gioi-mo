@@ -55,7 +55,7 @@ button.danger{background:#5a2a20;border-color:#a05a48}
 #chainBanner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);font-size:clamp(19px,5.2vw,36px);font-weight:bold;color:#ff9f2e;text-shadow:0 0 14px #f60,0 3px 4px #000;opacity:0;pointer-events:none;z-index:20;white-space:nowrap;line-height:normal}
 #chainBanner.show{animation:chainpop 1s ease forwards}
 #tacBanner{position:absolute;left:50%;top:15%;transform:translate(-50%,-50%) scale(.7);font-size:clamp(22px,6vw,44px);font-weight:bold;color:#ffd76a;text-shadow:0 0 16px rgba(246,160,32,.8),0 3px 5px #000;opacity:0;pointer-events:none;z-index:21;white-space:nowrap;letter-spacing:1px}
-#tacBanner.show{animation:tacpop .95s ease forwards}
+#tacBanner.show{animation:tacpop 1.3s ease forwards}
 #tacBanner.show.link{font-size:clamp(16px,4.4vw,30px);color:#ffb03a}
 @keyframes tacpop{12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}26%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
 @keyframes chainpop{15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
@@ -623,7 +623,7 @@ async function performAction(att,def,tacKey,chainLv,chainedSet){
  // the whole fight plays out on the board: approach, swings, recoils, falls (damage lands strike by strike)
  RESISTING=resisted;
  const staged=tacKey&&chainLv===0;
- if(tacKey){ showTacBanner(tacKey,chainLv); if(!staged&&chainLv===0) await sleep(340); } // v40 M3: name the move, big on the field
+ if(tacKey&&(chainLv>0||!STAGE_ON)){ showTacBanner(tacKey,chainLv); if(chainLv===0) await sleep(420); } // v40.1 M3: name the move, big on the field, and hold a beat so it can be read (the stage cut-in names main strikes itself when it is on)
  if(staged) await stageOn(att,def,tacKey);
  const died=await fightScene(att,def,tacKey,dmg,chainLv); camClear();
  if(tac){ // v35: ONE BIG TOTAL over the victim — the partial strike numbers alone never felt like Dynasty Tactics
