@@ -109,7 +109,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v37 — BỘ HIỆU ỨNG CHIÊU MỚI vẽ gốc theo phong cách ba duyệt: phượng lửa cho Fire, rồng lửa cho Charge II, rồng sét cho Dẫn Lôi, mỗi chiêu công/mưu một hình riêng bán thực rực rỡ</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v37.1 — bộ hiệu ứng chiêu MỚI vẽ gốc (phượng lửa Fire, rồng lửa Charge II, rồng sét Dẫn Lôi, mỗi chiêu một hình riêng) + hiệu ứng cận chiến nay GIỮ LÂU trên sân sau nhát cuối cho kịp nhìn</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -505,6 +505,7 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
    if(last||portions[i]>=850) await sleep(180); // hit-stop on the heavy beat
    if(died) break;
  }
+ if(fxState) await sleep(620*sp); // v37.1: HOLD the tactic's art burst after the final cut — the melee path never had the ranged path's linger, so the art flashed ~0.5s at the very end of multi-cut sequences and players (and screenshot checks) never saw it
  fxState=null;
  // RETURN: dash back to the home cell
  const hx=att._ox, hy=att._oy;
