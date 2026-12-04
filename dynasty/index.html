@@ -126,7 +126,7 @@ button.tac,#menu button.tac{background:linear-gradient(180deg,#6b531f,#40300f);b
 </head>
 <body>
 <h1>⚔️ TAM QUỐC CHIẾN THUẬT ⚔️</h1><button class="sfxBtn" onclick="toggleSfx()">🔊 Âm thanh</button> <button class="stageBtn" onclick="toggleStage()">🎬 Sân khấu chiêu</button>
-<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v40.2 — GỌN SÂN: bỏ hẳn chùm sao nổ generic khỏi đòn thường (ba phán là rối mắt, vô tác dụng) — đòn thường chỉ còn vệt chém + số dame + tia lửa nhỏ; chiêu vẫn giữ hình hiệu ứng riêng của nó</span></div>
+<div class="sub">Prototype kiểu Dynasty Tactics (PS2) — đánh ô theo lượt · hồn là <b style="color:#ff9f2e">CHAIN liên hoàn</b>: đẩy địch văng vào tầm đồng minh, đồng minh tự nối chiêu · <span style="color:#c9b269">bản v40.3 — GỌN SÂN (tiếp): đòn xa thường cũng bỏ hình nổ generic — chỉ chiêu có tên mới nổ hình hiệu ứng riêng; đòn thường gần và xa đều chỉ còn vệt đánh + số dame + tia lửa nhỏ</span></div>
 <div id="topbar">
   <span class="badge" id="turnBadge">Lượt 1 — Phe Thục</span>
   <span class="badge" id="armyBadge"></span>
@@ -472,7 +472,7 @@ async function fightScene(att,def,tacKey,totalDmg,chainLv){
    await animate(330*sp,t=>{ att._scale=1+Math.sin(t*Math.PI)*0.3; }); att._scale=1; // v28: slower gather — the cast reads before it flies
    projState={x0:att.x*CW+CW/2,y0:att.y*CH+CH/2,x1:def.x*CW+CW/2,y1:def.y*CH+CH/2,t0:Date.now(),dur:640*sp,path:tac?FX_FOR[tacKey]:'fx2/bolt.png'};
    await animate(640*sp,()=>{}); projState=null;
-   fxState={x:def.x,y:def.y,path:tac?FX_FOR[tacKey]:'fx2/bolt.png',t0:Date.now(),dur:950};
+   if(tac) fxState={x:def.x,y:def.y,path:FX_FOR[tacKey],t0:Date.now(),dur:950}; // v40.3: plain ranged attacks burst no generic bolt image either — the flying projectile + number + sparks tell the hit (same cut as melee in v40.2)
    if(tacKey==='Fire'){ // staggered fire pillars erupting one after another on the target cell
      multiFx.push({x:def.x,y:def.y,path:'fx2/fire.png',t0:Date.now()+130,dur:680,size:1.9});
      multiFx.push({x:def.x,y:def.y,path:'fx2/fire.png',t0:Date.now()+260,dur:680,size:2.2});
