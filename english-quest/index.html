@@ -402,7 +402,30 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
   #gameCard #mhud,
   #gameCard #arena{display:none!important}
 }
+/* v17: same hiding when JS flags a touch phone (html.eq-phone) — catches phones whose
+   browser reports a wide viewport (desktop-site mode, in-app browsers, foldables),
+   where the width query above never matches even though it IS a phone. */
+html.eq-phone #gameCard .mascot,
+html.eq-phone #gameCard #mhud,
+html.eq-phone #gameCard #arena{display:none!important}
 </style>
+<script>
+/* v17 phone flag: a touch device whose smaller screen side is phone-sized (<=860px)
+   is a phone no matter what viewport width its browser reports. Re-checked on
+   resize/orientation change. Desktop (no touch, or a large screen) never gets it. */
+(function(){
+  function flag(){
+    try{
+      var touch = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
+      var small = Math.min(screen.width || 9999, screen.height || 9999) <= 860;
+      document.documentElement.classList.toggle("eq-phone", !!(touch && small));
+    }catch(e){}
+  }
+  flag();
+  window.addEventListener("resize", flag);
+  window.addEventListener("orientationchange", flag);
+})();
+</script>
 </head>
 <body>
 
