@@ -430,6 +430,57 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
 html.eq-phone #gameCard .mascot,
 html.eq-phone #gameCard #mhud,
 html.eq-phone #gameCard #arena{display:none!important}
+
+/* ===== v23: TAB NÔNG TRẠI ĐỘC LẬP — game làm nông thuần túy, không câu hỏi.
+   Cầu nối duy nhất với bên học: ví XU dùng chung + GỖ/ĐÁ thưởng khi qua chặng.
+   Cây lớn theo timestamp thật (Date.now), lưu trong cùng bản lưu localStorage. */
+.xtab.farm-tab{background:#2F9E44;border-color:#2F9E44;color:#fff;font-size:15.5px;padding:11px 20px;box-shadow:0 6px 18px rgba(47,158,68,.35)}
+.xtab.farm-tab:active{transform:scale(.97)}
+#farmScreen{background:linear-gradient(180deg,#BFE7FF 0,#EAF8FF 340px,var(--bg) 341px)}
+.farm-wrap{padding-top:14px}
+.farm-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.farm-res{display:flex;gap:8px;flex-wrap:wrap}
+.farm-pill{background:var(--navy);color:#fff}
+.farm-title{font-size:clamp(24px,5vw,32px);margin:14px 0 2px}
+.farm-lead{color:var(--muted);margin:0 0 12px;font-size:14.5px;max-width:640px}
+.farm-msg{background:var(--amber-bg);border:1.5px solid #F59E0B;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14.5px;margin-bottom:12px;min-height:46px}
+.farm-scene{background:linear-gradient(180deg,#8ED0FF,#CDEFFF 62%,#8ED081 62%,#74B963);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;min-height:86px}
+.farm-scene .bld{font-size:44px;margin-right:10px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.farm-scene .none{font-size:14px;font-weight:700;color:#33512A}
+.farm-fence{font-size:17px;letter-spacing:2px;margin-top:4px;white-space:nowrap;overflow:hidden}
+.farm-fx{font-size:13.5px;font-weight:700;color:#1D4D2B;background:rgba(255,255,255,.75);border-radius:10px;padding:7px 11px;margin-bottom:12px}
+.farm-garden{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.plot{position:relative;border:3px solid #8A5A2B;border-radius:14px;background:linear-gradient(180deg,#A9743F,#8A5A2B);color:#FFF7E8;padding:10px 6px 9px;text-align:center;min-height:118px;cursor:pointer;font-family:inherit;width:100%}
+.plot:active{transform:scale(.97)}
+.plot .crop{font-size:42px;line-height:1.15;display:block;animation:idleBob 2.6s ease-in-out infinite}
+.plot.ripe{border-color:#F59E0B;box-shadow:0 0 0 3px rgba(245,158,11,.45)}
+.plot.ripe .crop{animation:pop 1s ease-in-out infinite}
+.plot .pname{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:13px;display:block;margin-top:2px}
+.plot .ptime{font-size:12px;font-weight:700;opacity:.92;display:block}
+.plot .pbar{height:8px;background:rgba(0,0,0,.3);border-radius:99px;overflow:hidden;margin:6px 4px 0}
+.plot .pbar i{display:block;height:100%;background:#7BE382;border-radius:99px;transition:width .6s}
+.plot .pact{font-size:12px;font-weight:800;display:block;margin-top:5px;color:#FFE9A8}
+.plot .drop{position:absolute;top:2px;font-size:19px;animation:dropFall .8s ease-in forwards;pointer-events:none}
+@keyframes dropFall{0%{transform:translateY(-8px);opacity:0}25%{opacity:1}100%{transform:translateY(52px);opacity:0}}
+.seed-picker{background:var(--surface);border:2px solid #2F9E44;border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.seed-picker h3{font-size:16px;margin-bottom:8px}
+.seed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}
+.seed-btn{border:2px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:13px;padding:10px;text-align:left;font-family:inherit}
+.seed-btn b{display:block;font-size:14.5px;font-family:"Baloo 2",sans-serif}
+.seed-btn span{font-size:12.5px;color:var(--muted);font-weight:700;display:block}
+.seed-btn:disabled{opacity:.45;cursor:not-allowed}
+.farm-actions{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}
+.farm-actions .btn{font-size:14px}
+.farm-sec-t{font-size:20px;margin:6px 0 10px}
+.build-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:11px;margin-bottom:14px}
+.build{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.build .bic2{font-size:36px}
+.build b{display:block;font-size:15.5px;font-family:"Baloo 2",sans-serif;margin:4px 0 2px}
+.build p{margin:0 0 9px;color:var(--muted);font-size:13px}
+.build .cost{font-weight:800;font-size:13.5px;margin-bottom:9px}
+.build.built{border-color:var(--green);background:var(--green-bg)}
+.farm-note{color:var(--muted);font-size:13.5px;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:11px 14px}
+@media(max-width:560px){ .farm-garden{grid-template-columns:repeat(3,1fr)} .plot{min-height:108px} .plot .crop{font-size:36px} }
 </style>
 <script>
 /* v17 phone flag: a touch device whose smaller screen side is phone-sized (<=860px)
@@ -506,6 +557,7 @@ html.eq-phone #gameCard #arena{display:none!important}
 
   <!-- EXTRA TABS -->
   <div class="xtabs" role="tablist" aria-label="Mục phụ — bấm để mở">
+    <button class="xtab farm-tab" id="farmTabBtn">🌻 Nông trại — vào chơi làm nông!</button>
     <button class="xtab" data-group="quests">🎯 Nhiệm vụ săn thưởng</button>
     <button class="xtab" data-group="practice">🏋️ Sân tập tự do</button>
     <button class="xtab" data-group="ach">🏆 Huy hiệu</button>
@@ -585,6 +637,37 @@ html.eq-phone #gameCard #arena{display:none!important}
   </div><br>
   <button id="resetProgressBtn" style="margin-top:10px;background:var(--surface);color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;font-size:12.5px;min-height:38px">🔄 Làm mới tiến trình (chơi lại từ đầu)</button></footer>
 </main>
+
+<!-- v23: MÀN HÌNH NÔNG TRẠI ĐỘC LẬP — chơi làm nông thuần túy, KHÔNG có câu hỏi/học.
+     Chỉ dùng chung ví xu + gỗ/đá kiếm được từ bên học để xây dựng. -->
+<div id="farmScreen" style="display:none">
+  <div class="wrap farm-wrap">
+    <div class="farm-top">
+      <button class="btn btn-ghost" id="farmBackBtn">← Về học bài</button>
+      <div class="farm-res">
+        <span class="hud-pill farm-pill" title="Xu — dùng chung với bên học bài">🪙 <span id="fCoins">0</span></span>
+        <span class="hud-pill farm-pill" title="Gỗ — thưởng khi học xong 1 chặng">🪵 <span id="fWood">0</span></span>
+        <span class="hud-pill farm-pill" title="Đá — thưởng khi đạt 3 sao hoặc qua Boss">🪨 <span id="fStone">0</span></span>
+        <span class="hud-pill farm-pill" title="Trứng gà trong chuồng">🥚 <span id="fEggs">0</span></span>
+      </div>
+    </div>
+    <h2 class="farm-title">🌻 Nông trại của em</h2>
+    <p class="farm-lead">Chỗ này chỉ để chơi làm nông cho vui thôi — gieo hạt, tưới nước, chờ cây lớn rồi thu hoạch bán lấy xu. Không có bài học nào ở đây hết!</p>
+    <div class="farm-msg" id="farmMsg">👩‍🌾 Chào mừng tới nông trại! Bấm vào một ô đất trống để gieo hạt giống đầu tiên nhé.</div>
+    <div class="farm-scene" id="farmScene"></div>
+    <div class="farm-fx" id="farmFx" style="display:none"></div>
+    <div class="farm-garden" id="farmGarden"></div>
+    <div class="seed-picker" id="seedPicker" style="display:none"></div>
+    <div class="farm-actions">
+      <button class="btn btn-amber" id="harvestAllBtn">🧺 Thu hoạch hết cây chín</button>
+      <button class="btn btn-primary" id="buyPlotBtn">➕ Mua thêm ô đất</button>
+      <button class="btn btn-ghost" id="sellEggsBtn" style="display:none">🥚 Thu &amp; bán trứng</button>
+    </div>
+    <h3 class="farm-sec-t">🏗️ Xây dựng nông trại</h3>
+    <div class="build-grid" id="buildGrid"></div>
+    <p class="farm-note">🪵 <b>Gỗ</b> và 🪨 <b>đá</b> không mua được bằng xu đâu — em kiếm chúng ở bên <b>học bài</b>: học xong 1 chặng được +4 🪵, đạt 3 ⭐ được thêm +2 🪨, qua Boss câu 9 được +1 🪨. Còn 🪙 <b>xu</b> thì hai bên dùng chung một ví: học được xu mang sang đây mua hạt giống, bán nông sản được xu mang về bên học mua vật phẩm!</p>
+  </div>
+</div>
 
 <!-- POST-ANSWER FIGHT ANIMATION OVERLAY -->
 <div id="fightOverlay" style="display:none" role="dialog" aria-modal="true" aria-label="Hoạt cảnh trận đấu sau khi trả lời">
@@ -1023,7 +1106,9 @@ function saveProgress(){
       xp: state.xp, streak: state.streak, bestStreak: state.bestStreak, correct: state.correct, answered: state.answered,
       doneIds: state.doneIds, speed: state.speed,
       coins: G.coins, stars: G.stars, done: G.done, ach: G.ach, bag: G.bag, kills: G.kills, bestCombo: G.bestCombo,
-      qCorrect: Q.correct, qKills: Q.kills, qStages: Q.stages, qClaimed: Q.claimed
+      qCorrect: Q.correct, qKills: Q.kills, qStages: Q.stages, qClaimed: Q.claimed,
+      wood: (typeof G.wood === "number" ? G.wood : 0), stone: (typeof G.stone === "number" ? G.stone : 0),
+      farm: (typeof FARM !== "undefined" && FARM) ? { plots: FARM.plots, built: FARM.built, eggs: FARM.eggs, lastEggAt: FARM.lastEggAt, bought: FARM.bought } : null
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   }catch(e){ /* trình duyệt/app chặn lưu trữ: game vẫn chạy bình thường, chỉ không lưu được */ }
@@ -1039,6 +1124,13 @@ function loadProgress(){
     G.bag = (d.bag && typeof d.bag.potion === "number") ? d.bag : G.bag;
     G.kills = d.kills||0; G.bestCombo = d.bestCombo||0;
     Q.correct = d.qCorrect||0; Q.kills = d.qKills||G.kills; Q.stages = d.qStages||0; Q.claimed = d.qClaimed||{};
+    /* v23 nông trại: bản lưu cũ không có các trường này → mặc định 0 / nông trại mới tinh, không mất tiến trình học */
+    G.wood = d.wood||0; G.stone = d.stone||0;
+    if(d.farm && typeof FARM !== "undefined" && FARM){
+      if(Array.isArray(d.farm.plots)) FARM.plots = d.farm.plots;
+      if(d.farm.built) FARM.built = d.farm.built;
+      FARM.eggs = d.farm.eggs||0; FARM.lastEggAt = d.farm.lastEggAt||0; FARM.bought = d.farm.bought||0;
+    }
   }catch(e){ /* save hỏng hoặc bị chặn: bắt đầu mới, không lỗi game */ }
 }
 function resetProgress(){
@@ -1046,6 +1138,8 @@ function resetProgress(){
   state.xp = 0; state.streak = 0; state.bestStreak = 0; state.correct = 0; state.answered = 0; state.doneIds = {};
   G.coins = 0; G.stars = {}; G.done = {}; G.ach = {}; G.bag = { potion:1, shield:0 }; G.kills = 0; G.bestCombo = 0; G.combo = 0; G.rage = 0;
   Q.correct = 0; Q.kills = 0; Q.stages = 0; Q.claimed = {};
+  G.wood = 0; G.stone = 0;
+  if(typeof FARM !== "undefined" && FARM){ FARM.plots = farmEmptyPlots(); FARM.built = {}; FARM.eggs = 0; FARM.lastEggAt = 0; FARM.bought = 0; }
   exitToFree();
   document.getElementById("arena").style.display = "none";
   document.getElementById("mhud").style.display = "none";
@@ -1058,7 +1152,7 @@ function resetProgress(){
   window.scrollTo({ top:0, behavior:"smooth" });
 }
 var state = { mode:"listen", topic:"all", queue:[], idx:0, xp:0, streak:0, bestStreak:0, correct:0, answered:0, doneIds:{}, speed:1, locked:false };
-var G = { coins:0, inMission:false, missionIdx:-1, plan:[], q:0, php:100, shield:false, heals:0, enemy:null, combo:0, bestCombo:0, mCorrect:0, mAnswered:0, stars:{}, done:{}, ach:{}, curMode:"listen", rage:0, bag:{ potion:1, shield:0 }, kills:0 };
+var G = { coins:0, inMission:false, missionIdx:-1, plan:[], q:0, php:100, shield:false, heals:0, enemy:null, combo:0, bestCombo:0, mCorrect:0, mAnswered:0, stars:{}, done:{}, ach:{}, curMode:"listen", rage:0, bag:{ potion:1, shield:0 }, kills:0, wood:0, stone:0 };
 var player = document.getElementById("player");
 var stage = document.getElementById("stage");
 var currentAudio = null;
@@ -1797,6 +1891,10 @@ function renderMissionComplete(){
   G.done[G.missionIdx] = true;
   if(!G.stars[G.missionIdx] || stars > G.stars[G.missionIdx]) G.stars[G.missionIdx] = stars;
   var bonus = stars * 15 + 10; G.coins += bonus;
+  /* v23: THƯỞNG NÔNG TRẠI — hoàn thành chặng +4 gỗ, 3 sao +2 đá, qua Boss câu 9 +1 đá.
+     Vật liệu này chỉ dùng bên tab Nông trại để xây dựng. */
+  var fWood = 4, fStone = (stars >= 3 ? 2 : 0) + 1;
+  G.wood = (G.wood||0) + fWood; G.stone = (G.stone||0) + fStone;
   if(G.php >= 100) unlockAch("perfect");
   if(m.boss) unlockAch("boss");
   var allDone = MISSIONS.every(function(_,i){ return !!G.done[i]; });
@@ -1814,6 +1912,7 @@ function renderMissionComplete(){
   stage.innerHTML = '<div class="result"><div class="big">' + (m.boss ? "🏆" : m.icon) + '</div><h2>' + title + '</h2>' +
     '<div class="stars">' + starStr(stars) + '</div>' +
     '<p style="color:var(--muted)">Đúng <b style="color:var(--ink)">' + G.mCorrect + '/' + G.plan.length + '</b> câu (9 câu • 3 bước) • HP còn lại: <b style="color:var(--ink)">' + Math.max(0,G.php) + '/100 ❤️</b> • Thưởng chặng: <b style="color:var(--ink)">🪙 +' + bonus + ' xu</b> • Tổng: <b style="color:var(--ink)">' + state.xp + ' XP</b></p>' +
+    '<p style="font-weight:800;background:var(--green-bg);border:1.5px solid var(--green);border-radius:12px;padding:9px 13px;max-width:520px;margin:10px auto">🌻 Thưởng nông trại: +4 🪵 gỗ' + (stars >= 3 ? ' +2 🪨 đá (đạt 3 ⭐)' : '') + ' +1 🪨 đá (qua Boss) — sang tab 🌻 Nông trại để xây dựng nhé!</p>' +
     (allDone ? '<p style="max-width:520px;margin:10px auto;color:var(--muted)">Em đã học xong toàn bộ Học kỳ 1 lớp 6! 🏅 Hãy chơi lại các chặng để săn đủ 18 ⭐ và ôn bài mỗi ngày nhé.</p>' :
       '<p style="max-width:520px;margin:10px auto;color:var(--muted)">' + (firstTime && hasNext ? "Chặng tiếp theo — <b>" + MISSIONS[next].name + "</b> — đã mở khóa trên bản đồ! 🔓" : "Chơi lại chặng này để nâng sao, hoặc tiến tới chặng tiếp theo.") + '</p>') +
     '<div class="actions" style="justify-content:center">' +
@@ -2271,6 +2370,257 @@ if(_htb && _htp) _htb.addEventListener("click", function(){
   _htb.setAttribute("aria-expanded", open ? "true" : "false");
   _htb.textContent = open ? "❓ Cách chơi — bấm để đóng" : "❓ Cách chơi";
 });
+
+/* ================= v23: NÔNG TRẠI ĐỘC LẬP =================
+   Game làm nông thuần túy — không câu hỏi, không học. Tài nguyên:
+   XU dùng chung ví với bên học (G.coins), GỖ/ĐÁ (G.wood/G.stone) thưởng từ
+   việc qua chặng bên học. Cây lớn theo timestamp thật: lưu plantedAt,
+   thoát ra vào lại cây vẫn lớn tiếp. Tất cả lưu chung bản lưu SAVE_KEY. */
+var SEEDS = {
+  cai:    { name:"Cải xanh", emoji:"🥬", cost:10,  grow:30,  sell:16  },
+  carot:  { name:"Cà rốt",   emoji:"🥕", cost:20,  grow:60,  sell:34  },
+  cachua: { name:"Cà chua",  emoji:"🍅", cost:35,  grow:120, sell:58  },
+  ngo:    { name:"Ngô",      emoji:"🌽", cost:50,  grow:180, sell:85  },
+  duahau: { name:"Dưa hấu",  emoji:"🍉", cost:90,  grow:300, sell:155 },
+  mai:    { name:"Hoa mai",  emoji:"🌼", cost:150, grow:480, sell:260 }
+};
+var BUILDINGS = [
+  { id:"fence",     name:"Hàng rào gỗ", emoji:"🪵", wood:5,  stone:0, fx:"Trang trí quanh vườn cho đẹp" },
+  { id:"well",      name:"Giếng nước",  emoji:"⛲", wood:8,  stone:3, fx:"Mọi cây lớn nhanh hơn 20%" },
+  { id:"scarecrow", name:"Bù nhìn",     emoji:"🌾", wood:6,  stone:0, fx:"Bán nông sản được thêm +10% xu" },
+  { id:"barn",      name:"Nhà kho",     emoji:"🏠", wood:12, stone:6, fx:"Mở khóa thêm 4 ô đất" },
+  { id:"coop",      name:"Chuồng gà",   emoji:"🐔", wood:15, stone:8, fx:"Mỗi 3 phút đẻ 1 trứng 🥚, bán 25 xu/quả" }
+];
+function farmEmptyPlots(){ var a = []; for(var i=0;i<12;i++) a.push(null); return a; }
+var FARM = { plots: farmEmptyPlots(), built:{}, eggs:0, lastEggAt:0, bought:0 };
+var farmSelPlot = -1, farmTimer = null;
+
+function farmPlotLimit(){ return Math.min(12, 4 + (FARM.built.barn ? 4 : 0) + (FARM.bought||0)); }
+function farmBuyCost(){ return 40 + (FARM.bought||0) * 30; }
+function farmDurMs(p){ var s = SEEDS[p.crop]; var ms = s.grow * 1000; if(FARM.built.well) ms = Math.round(ms * 0.8); return ms; }
+function farmProg(p){
+  var dur = farmDurMs(p), el = Date.now() - p.plantedAt;
+  return { dur:dur, el:el, pct: Math.min(1, el/dur), ripe: el >= dur, left: Math.max(0, Math.ceil((dur - el)/1000)) };
+}
+function farmFmtTime(sec){
+  if(sec < 60) return sec + " giây";
+  var m = Math.floor(sec/60), s = sec % 60;
+  return m + " phút" + (s ? " " + (s<10 ? "0" : "") + s + " giây" : "");
+}
+function farmMsg(t){ var m = document.getElementById("farmMsg"); if(m) m.innerHTML = t; }
+function farmEggTick(){
+  if(!FARM.built.coop) return;
+  var now = Date.now();
+  if(!FARM.lastEggAt){ FARM.lastEggAt = now; return; }
+  var add = Math.floor((now - FARM.lastEggAt) / 180000); /* 3 phút = 1 trứng */
+  if(add > 0){
+    FARM.eggs = Math.min(12, (FARM.eggs||0) + add);
+    FARM.lastEggAt += add * 180000;
+  }
+}
+function farmSellPrice(seedKey){
+  var v = SEEDS[seedKey].sell;
+  if(FARM.built.scarecrow) v = Math.round(v * 1.1);
+  return v;
+}
+function renderFarm(){
+  farmEggTick();
+  var c = document.getElementById("fCoins"), w = document.getElementById("fWood"), s = document.getElementById("fStone"), e = document.getElementById("fEggs");
+  if(c) c.textContent = G.coins; if(w) w.textContent = G.wood||0; if(s) s.textContent = G.stone||0; if(e) e.textContent = FARM.eggs||0;
+  /* Khung cảnh: công trình đã xây hiện hình trong vườn */
+  var sc = document.getElementById("farmScene");
+  if(sc){
+    var html = "";
+    BUILDINGS.forEach(function(b){ if(FARM.built[b.id] && b.id !== "fence") html += '<span class="bld" title="' + b.name + '">' + b.emoji + '</span>'; });
+    if(FARM.built.coop && FARM.eggs > 0) html += '<span class="bld" style="font-size:26px">🥚×' + FARM.eggs + '</span>';
+    if(!html) html = '<span class="none">🌱 Khu vườn còn trống trơn — xây công trình ở mục 🏗️ bên dưới là chúng hiện hình ở đây!</span>';
+    if(FARM.built.fence) html += '<div class="farm-fence">🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵🪵</div>';
+    sc.innerHTML = html;
+  }
+  var fx = document.getElementById("farmFx");
+  if(fx){
+    var parts = [];
+    BUILDINGS.forEach(function(b){ if(FARM.built[b.id]) parts.push(b.emoji + " " + b.name + ": " + b.fx); });
+    if(parts.length){ fx.style.display = ""; fx.innerHTML = "✨ Đang áp dụng: " + parts.join(" • "); }
+    else fx.style.display = "none";
+  }
+  /* Lưới ô đất */
+  var g = document.getElementById("farmGarden");
+  if(g){
+    var lim = farmPlotLimit(), gh = "";
+    for(var i=0;i<lim;i++){
+      var p = FARM.plots[i];
+      if(!p){
+        gh += '<button class="plot" data-plot="' + i + '"><span class="crop">🟫</span><span class="pname">Ô đất trống</span><span class="ptime">Bấm để gieo hạt</span></button>';
+      } else {
+        var pr = farmProg(p), sd = SEEDS[p.crop];
+        var stageEmoji = pr.ripe ? sd.emoji : (pr.pct < 0.35 ? "🌱" : (pr.pct < 0.75 ? "🌿" : sd.emoji));
+        gh += '<button class="plot' + (pr.ripe ? " ripe" : "") + '" data-plot="' + i + '"><span class="crop">' + stageEmoji + '</span>' +
+          '<span class="pname">' + sd.name + '</span>' +
+          (pr.ripe
+            ? '<span class="ptime">🎉 Chín rồi!</span><span class="pact">🧺 Bấm để thu hoạch +' + farmSellPrice(p.crop) + ' xu</span>'
+            : '<span class="ptime">⏳ Còn ' + farmFmtTime(pr.left) + '</span><span class="pbar"><i style="width:' + Math.round(pr.pct*100) + '%"></i></span>' +
+              '<span class="pact">' + (p.watered >= 2 ? "💧 Đã tưới đủ 2 lần" : "💧 Bấm để tưới nước (còn " + (2 - (p.watered||0)) + " lần)") + '</span>') +
+          '</button>';
+      }
+    }
+    g.innerHTML = gh;
+  }
+  /* Nút hành động */
+  var bp = document.getElementById("buyPlotBtn");
+  if(bp){
+    if(farmPlotLimit() >= 12){ bp.disabled = true; bp.textContent = "🏆 Đã có đủ 12 ô đất — vườn to nhất rồi!"; }
+    else { bp.disabled = G.coins < farmBuyCost(); bp.textContent = "➕ Mua thêm ô đất (" + farmBuyCost() + " xu) — đang có " + farmPlotLimit() + "/12 ô"; }
+  }
+  var se = document.getElementById("sellEggsBtn");
+  if(se){
+    if(FARM.built.coop){ se.style.display = ""; se.disabled = !(FARM.eggs > 0); se.textContent = "🥚 Thu & bán " + (FARM.eggs||0) + " trứng (+" + (FARM.eggs||0) * 25 + " xu)"; }
+    else se.style.display = "none";
+  }
+  /* Thẻ xây dựng */
+  var bg = document.getElementById("buildGrid");
+  if(bg){
+    bg.innerHTML = BUILDINGS.map(function(b){
+      var built = !!FARM.built[b.id];
+      var afford = (G.wood||0) >= b.wood && (G.stone||0) >= b.stone;
+      var cost = "🪵 " + b.wood + " gỗ" + (b.stone ? " • 🪨 " + b.stone + " đá" : "");
+      return '<div class="build' + (built ? " built" : "") + '"><span class="bic2">' + b.emoji + '</span><b>' + b.name + '</b><p>' + b.fx + '</p>' +
+        '<div class="cost">' + (built ? "✔ Đã xây xong" : "Giá xây: " + cost) + '</div>' +
+        (built ? '<span style="font-weight:800;color:var(--green)">✨ Hiệu ứng đang áp dụng</span>'
+               : '<button class="btn ' + (afford ? "btn-primary" : "btn-ghost") + '" data-build="' + b.id + '"' + (afford ? "" : " disabled") + ' style="padding:9px 16px;font-size:14px">🔨 Xây ngay</button>' +
+                 (afford ? "" : '<div style="font-size:12.5px;color:var(--muted);margin-top:6px">Chưa đủ vật liệu — qua bên học bài làm chặng để kiếm thêm nhé!</div>')) +
+        '</div>';
+    }).join("");
+    bg.querySelectorAll("[data-build]").forEach(function(btn){
+      btn.addEventListener("click", function(){ farmBuild(btn.getAttribute("data-build")); });
+    });
+  }
+  if(farmSelPlot >= 0) renderSeedPicker();
+}
+function renderSeedPicker(){
+  var pk = document.getElementById("seedPicker");
+  if(!pk || farmSelPlot < 0){ if(pk) pk.style.display = "none"; return; }
+  pk.style.display = "";
+  pk.innerHTML = '<h3>🌰 Chọn hạt giống gieo vào ô đất số ' + (farmSelPlot+1) + ' <button class="btn btn-ghost" id="seedCancel" style="float:right;padding:6px 12px;font-size:13px;min-height:36px">✕ Đóng</button></h3>' +
+    '<div class="seed-grid">' + Object.keys(SEEDS).map(function(k){
+      var s = SEEDS[k], afford = G.coins >= s.cost;
+      return '<button class="seed-btn" data-seed="' + k + '"' + (afford ? "" : " disabled") + '><b>' + s.emoji + ' ' + s.name + '</b>' +
+        '<span>💰 Giá hạt: ' + s.cost + ' xu</span><span>⏳ Lớn trong: ' + farmFmtTime(s.grow) + '</span><span>🧺 Bán được: ' + farmSellPrice(k) + ' xu</span>' +
+        (afford ? "" : '<span style="color:var(--red)">Chưa đủ xu</span>') + '</button>';
+    }).join("") + '</div>';
+  var cx = document.getElementById("seedCancel");
+  if(cx) cx.addEventListener("click", function(){ farmSelPlot = -1; pk.style.display = "none"; });
+  pk.querySelectorAll("[data-seed]").forEach(function(btn){
+    btn.addEventListener("click", function(){ farmPlant(farmSelPlot, btn.getAttribute("data-seed")); });
+  });
+}
+function farmPlant(i, key){
+  var s = SEEDS[key]; if(!s || FARM.plots[i]) return;
+  if(G.coins < s.cost){ farmMsg("😅 Chưa đủ xu mua hạt " + s.name + " (" + s.cost + " xu). Qua bên học bài làm chặng kiếm xu, hoặc bán nông sản chín trước nhé!"); return; }
+  G.coins -= s.cost;
+  FARM.plots[i] = { crop:key, plantedAt: Date.now(), watered:0 };
+  farmSelPlot = -1;
+  var pk = document.getElementById("seedPicker"); if(pk) pk.style.display = "none";
+  sfx("coin");
+  farmMsg("🌱 Đã gieo hạt <b>" + s.name + "</b> vào ô số " + (i+1) + "! Cây lớn trong " + farmFmtTime(Math.round(farmDurMs(FARM.plots[i])/1000)) + " — thỉnh thoảng quay lại tưới nước cho cây mau lớn nhé.");
+  updateStats(); renderFarm();
+}
+function farmWater(i, plotEl){
+  var p = FARM.plots[i]; if(!p) return;
+  if((p.watered||0) >= 2){ farmMsg("💧 Cây này uống đủ nước rồi — tưới nữa là úng đó! Chờ cây lớn thôi."); return; }
+  var pr = farmProg(p);
+  /* Tưới = giảm 25% thời gian CÒN LẠI: dịch plantedAt về quá khứ thêm 25% phần còn thiếu */
+  p.plantedAt -= Math.round((pr.dur - pr.el) * 0.25);
+  p.watered = (p.watered||0) + 1;
+  tone(1046,0,.12,"sine",.07); tone(1318,.09,.14,"sine",.06);
+  if(plotEl){ for(var d=0; d<4; d++){ var sp = document.createElement("span"); sp.className = "drop"; sp.textContent = "💧"; sp.style.left = (18 + d*20) + "%"; sp.style.animationDelay = (d*0.12) + "s"; plotEl.appendChild(sp); } }
+  farmMsg("💦 Tưới nước xong! Cây <b>" + SEEDS[p.crop].name + "</b> lớn nhanh hơn hẳn — thời gian chờ giảm 25%!" + (p.watered >= 2 ? " (Đã tưới đủ 2 lần rồi nhé)" : ""));
+  saveProgress();
+  setTimeout(renderFarm, 850);
+}
+function farmHarvest(i){
+  var p = FARM.plots[i]; if(!p || !farmProg(p).ripe) return 0;
+  var gain = farmSellPrice(p.crop), nm = SEEDS[p.crop].name;
+  G.coins += gain; FARM.plots[i] = null;
+  farmMsg("🧺 Thu hoạch <b>" + nm + "</b> — bán được <b>+" + gain + " xu</b>! Ví xu dùng chung với bên học bài đó, để dành mua hạt giống xịn hơn nhé.");
+  return gain;
+}
+function farmBuild(id){
+  var b = null; BUILDINGS.forEach(function(x){ if(x.id===id) b = x; });
+  if(!b || FARM.built[id]) return;
+  if((G.wood||0) < b.wood || (G.stone||0) < b.stone){ farmMsg("😅 Chưa đủ vật liệu xây " + b.name + " — cần 🪵 " + b.wood + " gỗ" + (b.stone ? " và 🪨 " + b.stone + " đá" : "") + ". Học xong chặng bên học bài là có thêm đó!"); return; }
+  G.wood -= b.wood; G.stone -= b.stone;
+  FARM.built[id] = true;
+  if(id === "coop") FARM.lastEggAt = Date.now();
+  sfx("win"); confetti();
+  farmMsg("🎉 Xây xong <b>" + b.emoji + " " + b.name + "</b>! Hiệu ứng: " + b.fx + ". Nông trại của em xịn lên hẳn rồi!");
+  updateStats(); renderFarm();
+}
+function openFarm(){
+  if(currentAudio) currentAudio.pause();
+  var m = document.querySelector("main"), h = document.querySelector("header.hero"), f = document.getElementById("farmScreen");
+  if(m) m.style.display = "none";
+  if(h) h.style.display = "none";
+  if(f) f.style.display = "";
+  farmSelPlot = -1;
+  renderFarm();
+  window.scrollTo({ top:0, behavior:"smooth" });
+  if(farmTimer) clearInterval(farmTimer);
+  farmTimer = setInterval(function(){
+    var fs = document.getElementById("farmScreen");
+    if(!fs || fs.style.display === "none"){ clearInterval(farmTimer); farmTimer = null; return; }
+    renderFarm();
+  }, 1000);
+}
+function closeFarm(){
+  var m = document.querySelector("main"), h = document.querySelector("header.hero"), f = document.getElementById("farmScreen");
+  if(f) f.style.display = "none";
+  if(m) m.style.display = "";
+  if(h) h.style.display = "";
+  if(farmTimer){ clearInterval(farmTimer); farmTimer = null; }
+  saveProgress();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+(function bindFarm(){
+  var tb = document.getElementById("farmTabBtn"); if(tb) tb.addEventListener("click", openFarm);
+  var bb = document.getElementById("farmBackBtn"); if(bb) bb.addEventListener("click", closeFarm);
+  var gd = document.getElementById("farmGarden");
+  if(gd) gd.addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-plot]") : null;
+    if(!btn) return;
+    var i = parseInt(btn.getAttribute("data-plot"), 10);
+    var p = FARM.plots[i];
+    if(!p){ farmSelPlot = i; renderSeedPicker(); var pk = document.getElementById("seedPicker"); if(pk) pk.scrollIntoView({ behavior:"smooth", block:"nearest" }); return; }
+    if(farmProg(p).ripe){ if(farmHarvest(i) > 0){ sfx("coin"); updateStats(); } renderFarm(); return; }
+    farmWater(i, btn);
+  });
+  var ha = document.getElementById("harvestAllBtn");
+  if(ha) ha.addEventListener("click", function(){
+    var total = 0, n = 0;
+    for(var i=0;i<FARM.plots.length;i++){ if(FARM.plots[i] && farmProg(FARM.plots[i]).ripe){ total += farmSellPrice(FARM.plots[i].crop); FARM.plots[i] = null; n++; } }
+    if(n){ G.coins += total; sfx("coin"); farmMsg("🧺 Thu hoạch hết " + n + " cây chín — bán được tổng cộng <b>+" + total + " xu</b>!"); }
+    else farmMsg("🌱 Chưa có cây nào chín cả — chờ cây lớn thêm chút nữa, hoặc tưới nước cho mau chín nhé!");
+    updateStats(); renderFarm();
+  });
+  var bp = document.getElementById("buyPlotBtn");
+  if(bp) bp.addEventListener("click", function(){
+    if(farmPlotLimit() >= 12) return;
+    var cost = farmBuyCost();
+    if(G.coins < cost){ farmMsg("😅 Mua ô đất cần " + cost + " xu — ví đang có " + G.coins + " xu. Bán nông sản hoặc qua học bài kiếm thêm nhé!"); return; }
+    G.coins -= cost; FARM.bought = (FARM.bought||0) + 1;
+    sfx("coin");
+    farmMsg("🎉 Đã mở thêm 1 ô đất mới — giờ vườn có " + farmPlotLimit() + " ô! Gieo thêm hạt giống thôi nào.");
+    updateStats(); renderFarm();
+  });
+  var se = document.getElementById("sellEggsBtn");
+  if(se) se.addEventListener("click", function(){
+    if(!(FARM.eggs > 0)){ farmMsg("🐔 Gà chưa đẻ trứng nào — cứ 3 phút gà đẻ 1 quả, quay lại sau nhé!"); return; }
+    var gain = FARM.eggs * 25, n = FARM.eggs; FARM.eggs = 0;
+    G.coins += gain; sfx("coin");
+    farmMsg("🥚 Đã thu & bán " + n + " quả trứng — được <b>+" + gain + " xu</b>! Gà nhà mình đẻ giỏi quá.");
+    updateStats(); renderFarm();
+  });
+})();
 
 loadProgress();
 renderLib(); renderAch(); renderMap(); renderUnits(); renderQuests(); updateStats();
