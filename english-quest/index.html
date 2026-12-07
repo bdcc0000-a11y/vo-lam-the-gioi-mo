@@ -422,7 +422,7 @@ footer{margin-top:22px}
 
 <main class="wrap">
   <!-- ARENA -->
-  <section class="card" id="gameCard" aria-live="polite" style="margin-top:10px">
+  <section class="card" id="gameCard" aria-live="polite" style="margin-top:10px;display:none">
     <div class="cfetti" id="cfetti"></div>
     <div class="mascot">
       <div class="mavatar">🦉</div>
@@ -1166,6 +1166,7 @@ function buildPlan(m){
   return m.modes.map(function(mode,k){ return { item: items[order[m.idxMap[k]]], mode: mode }; });
 }
 function loadMission(i, scroll){
+  var gc0 = document.getElementById("gameCard"); if(gc0) gc0.style.display = "";
   G.inMission = true; G.missionIdx = i; G.plan = buildPlan(MISSIONS[i]);
   G.q = 0; G.php = 100; G.shield = false; G.heals = 0; G.enemy = null; G.combo = 0; G.mCorrect = 0; G.mAnswered = 0; state.locked = false; G.rage = 0;
   renderBriefing();
@@ -1247,6 +1248,7 @@ function renderMissionFail(){
 
 /* ---------- round flow ---------- */
 function startRound(){
+  var gc1 = document.getElementById("gameCard"); if(gc1) gc1.style.display = "";
   exitToFree();
   var p = pool();
   state.queue = shuffle(p).slice(0, Math.min(10, p.length));
@@ -1573,7 +1575,7 @@ document.querySelectorAll(".xtab").forEach(function(t){
   });
 });
 
-renderLib(); renderAch(); renderMap(); renderUnits(); renderQuests(); updateStats(); loadMission(0, false);
+renderLib(); renderAch(); renderMap(); renderUnits(); renderQuests(); updateStats();
 </script>
 </body>
 </html>
