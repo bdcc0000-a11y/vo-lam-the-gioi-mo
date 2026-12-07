@@ -76,7 +76,7 @@ h1,h2,h3{font-family:"Baloo 2","Plus Jakarta Sans",sans-serif;line-height:1.15;m
 .scard .btn{padding:9px 12px;font-size:13.5px;min-height:40px}
 .sstars{font-size:15px;letter-spacing:2px;color:#F59E0B}
 .sstars .off{color:var(--line)}
-.sreward{display:none;font-size:13px;font-weight:700;color:var(--muted)}
+.sreward{display:block;flex-basis:100%;font-size:13px;font-weight:700;color:var(--muted)}
 .shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
@@ -430,6 +430,11 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
 html.eq-phone #gameCard .mascot,
 html.eq-phone #gameCard #mhud,
 html.eq-phone #gameCard #arena{display:none!important}
+/* Trên phone, HUD dính phía trên cao 2 hàng (~170px) nên scroll-margin-top:78px
+   của .instruction khiến dòng "Bước …/4" bị HUD che mất khi cuộn tới bài mới.
+   Đẩy margin lên 205px ở phone để dòng tiêu đề bước nằm trọn dưới HUD. */
+@media(max-width:640px){ #stage .instruction{scroll-margin-top:205px} }
+html.eq-phone #stage .instruction{scroll-margin-top:205px}
 </style>
 <script>
 /* v17 phone flag: a touch device whose smaller screen side is phone-sized (<=860px)
@@ -1583,19 +1588,21 @@ function renderMissionFail(){
   updateMHud();
 }
 
-/* ---------- auto-scroll to the LISTENING PLAYER on every new question ---------- */
-/* Đích cuộn số 1 là chính THANH NGHE BÀI #exercisePlayer (thanh xanh đậm có nút
-   phát ▶/⏸ tròn cam, nút 🔁 Nghe lại, sóng âm, nút tốc độ 0.5×/0.75×/1× và dòng
-   "Giọng … • A1 / Đã nghe … lần") — mép trên của thanh nằm ngay dưới HUD nhờ
-   scroll-margin-top:78px của .player, hiện trọn thanh trong khung hình phone.
-   Chỉ khi không có player mới lùi về dòng .instruction, rồi tới đầu #gameCard
-   cho các màn giới thiệu chặng / kết quả. */
+/* ---------- auto-scroll to the TOP OF THE EXERCISE on every new question ---------- */
+/* Đích cuộn số 1 là dòng TIÊU ĐỀ BÀI .instruction — dòng này ghi rõ "Bước 1/4 …
+   Bước 4/4 · Câu nói thêm" + loại bài, để bé (và bố mẹ) luôn NHÌN THẤY mình đang
+   ở câu số mấy. .instruction có scroll-margin-top:78px nên nằm ngay dưới HUD,
+   và THANH NGHE BÀI #exercisePlayer (nút ▶/⏸, 🔁 Nghe lại, tốc độ 0.5×/0.75×/1×)
+   nằm ngay dưới dòng tiêu đề nên vẫn hiện trọn trong khung hình phone — trước đây
+   cuộn thẳng tới thanh nghe khiến dòng "Bước 4/4" bị đẩy khuất khỏi màn hình,
+   bé không thấy câu số 4 đâu cả. Không có .instruction mới lùi về thanh nghe,
+   rồi tới đầu #gameCard cho các màn giới thiệu chặng / kết quả. */
 function scrollToExercise(){
   var gc = document.getElementById("gameCard"); if(!gc) return;
   var o = document.getElementById("fightOverlay");
   if(o && o.style.display === "flex") window._pendingExerciseScroll = true;
   var doScroll = function(){
-    var target = document.getElementById("exercisePlayer") || document.querySelector("#stage .player") || document.querySelector("#stage .instruction") || gc;
+    var target = document.querySelector("#stage .instruction") || document.getElementById("exercisePlayer") || document.querySelector("#stage .player") || gc;
     target.scrollIntoView({behavior:"smooth", block:"start"});
   };
   if(window.requestAnimationFrame) requestAnimationFrame(doScroll); else doScroll();
