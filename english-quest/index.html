@@ -1477,16 +1477,19 @@ function renderMissionFail(){
   updateMHud();
 }
 
-/* ---------- auto-scroll to the LISTENING block on every new question ---------- */
-/* Trượt tới đúng chỗ nghe bài (dòng hướng dẫn + khối player có nút ▶ / 🔁 Nghe lại
-   của câu hiện tại), không trượt lên trên cùng thẻ #gameCard nữa. Các màn không
-   có khối nghe (giới thiệu chặng / kết quả) thì mới lùi về đầu #gameCard. */
+/* ---------- auto-scroll to the LISTENING PLAYER on every new question ---------- */
+/* Đích cuộn số 1 là chính THANH NGHE BÀI #exercisePlayer (thanh xanh đậm có nút
+   phát ▶/⏸ tròn cam, nút 🔁 Nghe lại, sóng âm, nút tốc độ 0.5×/0.75×/1× và dòng
+   "Giọng … • A1 / Đã nghe … lần") — mép trên của thanh nằm ngay dưới HUD nhờ
+   scroll-margin-top:78px của .player, hiện trọn thanh trong khung hình phone.
+   Chỉ khi không có player mới lùi về dòng .instruction, rồi tới đầu #gameCard
+   cho các màn giới thiệu chặng / kết quả. */
 function scrollToExercise(){
   var gc = document.getElementById("gameCard"); if(!gc) return;
   var o = document.getElementById("fightOverlay");
   if(o && o.style.display === "flex") window._pendingExerciseScroll = true;
   var doScroll = function(){
-    var target = document.querySelector("#stage .instruction") || document.getElementById("exercisePlayer") || document.querySelector("#stage .player") || gc;
+    var target = document.getElementById("exercisePlayer") || document.querySelector("#stage .player") || document.querySelector("#stage .instruction") || gc;
     target.scrollIntoView({behavior:"smooth", block:"start"});
   };
   if(window.requestAnimationFrame) requestAnimationFrame(doScroll); else doScroll();
