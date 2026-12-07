@@ -1958,6 +1958,9 @@ function readGateThenAdvance(){
       var missed = target.filter(function(w, i){ return !okFlags[i]; });
       colorSentence(okFlags);
       if(best.pct >= 50){
+        /* v32 (phân tích gốc #1): ĐẠT → đóng ÊM phiên micro NGAY tại chỗ bằng
+           doStop() trước khi qua câu mới — không để phiên treo lơ lửng. */
+        try{ doStop(); }catch(e){}
         passGate('<span class="score">' + (best.pct >= 100 ? "🏆 Đọc chuẩn hết cả câu! " : best.pct >= 80 ? "🌟 Đọc rất rõ! " : "🎉 Đạt rồi! ") + 'Em đọc đúng ' + okCount + '/' + target.length + ' từ (' + best.pct + '%)</span>' +
           '<div class="heard">Máy nghe em đọc: <b>“' + esc(best.said) + '”</b></div>' +
           (missed.length ? '<div style="margin-top:6px">Có mấy từ máy nghe chưa rõ: <b>' + missed.join(", ") + '</b> — lần sau đọc chậm các từ này hơn một chút nhé. Còn lại em đọc rất tốt!</div>' : '<div style="margin-top:6px">Em đọc đúng mọi từ. Quá giỏi! 🌟</div>') +
@@ -1972,7 +1975,16 @@ function readGateThenAdvance(){
       }
     }
     function ensureRec(){
-      if(rec) return rec;
+      /* v32 (đúng phân tích gốc #2): LUÔN tạo instance MỚI TINH mỗi lần bắt đầu
+         nghe. Instance cũ trên Chrome mobile sau onend/no-speech rất hay kẹt
+         ngầm: nút hiện "Đang nghe..." mà không bao giờ bắn onresult. Trước khi
+         tạo mới, dọn sạch handler của instance cũ để sự kiện về trễ của nó
+         không chạm được vào phiên mới. */
+      if(rec){
+        try{ rec.onstart = null; rec.onresult = null; rec.onerror = null; rec.onend = null; }catch(e){}
+        if(SRREC === rec) SRREC = null;
+        rec = null;
+      }
       rec = new Rec();
       SRREC = rec;
       var self = rec;   /* sự kiện về trễ của instance đã bị thay thế → bỏ qua hết */
@@ -2061,6 +2073,7 @@ function readGateThenAdvance(){
         if(recState !== "starting") return;   /* onstart/onend đã về = không kẹt */
         /* START KẸT: 2,5 giây không onstart, không lỗi, không kết thúc —
            hủy instance kẹt, tạo mới tinh, tự thử lại đúng 1 lần */
+        try{ r.onstart = null; r.onresult = null; r.onerror = null; r.onend = null; }catch(e){}
         if(SRREC === r) SRREC = null;
         try{ r.abort(); }catch(e){}
         if(rec === r) rec = null;
@@ -2085,10 +2098,7 @@ function readGateThenAdvance(){
       if(!alive()) return;
       if(recState === "starting" || recState === "active") return;   /* không bao giờ start chồng */
       if(recState === "stopping"){ startQueued = true; return; }     /* chờ onend của phiên trước */
-      if(freshNext){
-        freshNext = false;
-        if(rec){ try{ rec.abort(); }catch(e){} if(SRREC === rec) SRREC = null; rec = null; }
-      }
+      freshNext = false;   /* v32: ensureRec nay LUÔN tạo instance mới tinh + dọn handler cũ — không cần abort riêng ở đây nữa */
       var r = ensureRec();
       recState = "starting";
       armWatchdog(r);
@@ -2096,6 +2106,7 @@ function readGateThenAdvance(){
       catch(e){
         /* instance kẹt trạng thái: bỏ hẳn, tạo mới, thử lại đúng 1 lần */
         if(wdTimer){ clearTimeout(wdTimer); wdTimer = null; }
+        try{ r.onstart = null; r.onresult = null; r.onerror = null; r.onend = null; }catch(e){}
         if(SRREC === r) SRREC = null; rec = null; recState = "idle";
         try{
           var r2 = ensureRec(); recState = "starting"; armWatchdog(r2); r2.start();
@@ -2131,12 +2142,18 @@ function readGateThenAdvance(){
       /* Hủy lịch tự phát audio mẫu + tắt tiếng mẫu đang phát: tiếng mẫu
          không bao giờ lọt vào micro giữa lúc bé đang đọc */
       AUDIOSEQ++;
-      try{ if(player && !player.paused) player.pause(); }catch(e){}
+      /* v32 (phân tích gốc #3): player đang phát mà bấm micro → pause() rồi chờ
+         180ms mới doStart(): nhiều máy Android/tai nghe Bluetooth không kịp
+         chuyển luồng âm thanh từ phát loa sang thu micro nếu start ngay cùng
+         nhịp → micro câm ở câu sau. */
+      var wasPlaying = false;
+      try{ if(player && !player.paused && !player.ended){ wasPlaying = true; player.pause(); } }catch(e){}
       hasFinal = false; userStopped = false; recError = ""; restartCount = 0; startQueued = false; wdRetried = false;
       micBtn.classList.add("rec"); micBtn.textContent = "🔴 Đang nghe… bấm để dừng";
       status.textContent = "Đang nghe — đọc to câu tiếng Anh ở trên ngay bây giờ… Nếu em đọc chưa xong mà máy ngắt, máy sẽ tự nghe tiếp, em cứ đọc hết câu nhé!";
       if(live){ live.classList.add("show"); live.innerHTML = "🎙️ Máy đang nghe: <b>…</b>"; }
-      doStart();
+      if(wasPlaying){ setTimeout(function(){ if(alive() && !RG.passed && !userStopped && !hasFinal) doStart(); }, 180); }
+      else doStart();
     };
   }
 }
@@ -2279,6 +2296,7 @@ function renderTiles(item){
    (4) GỠ HẲN Tự chấm: máy chấm mới là học thật — chưa đạt thì nói lại,
        nói mấy lần cũng được, không trừ gì. */
 var SRGEN = 0, SRREC = null, AUDIOSEQ = 0;
+var SPEAK_DOSTOP = null;   /* v32: doStop của bài Nói hiện tại — scoreSpeech (hàm toàn cục) gọi qua cầu này để đóng êm phiên micro ngay khi chấm đạt */
 /* ---------- v31: GIỮ PHIÊN CŨ TỚI KHI ONEND + CHÓ CANH START ----------
    Hai đợt sửa trước (mã phiên SRGEN, xếp hàng start) vẫn chưa hết lỗi
    "câu 1 đọc được, câu 2 app không phản hồi" trên máy thật. Điểm mù còn lại:
@@ -2296,6 +2314,15 @@ var SRGEN = 0, SRREC = null, AUDIOSEQ = 0;
        instance, tạo mới tinh, tự thử lại 1 lần; vẫn kẹt thì trả giao diện
        về trạng thái bấm được + báo rõ (cổng đọc lại tự chuyển sang xếp thẻ
        từ cho máy chấm) — KHÔNG bao giờ treo im lặng nữa. */
+/* ---------- v32: ÁP ĐÚNG PHÂN TÍCH GỐC CỦA NGƯỜI DÙNG ----------
+   (1) doStart ở CẢ bài Nói lẫn cổng đọc lại LUÔN tạo instance SpeechRecognition
+       MỚI TINH (ensureRec dọn sạch handler cũ rồi new Rec()) — bỏ hẳn kiểu
+       tái sử dụng instance cũ. Watchdog 2,5s + SRHOLD của v31 giữ nguyên.
+   (2) scoreSpeech đạt ≥50% → doStop() NGAY (qua cầu SPEAK_DOSTOP); gateScore
+       đạt ≥50% → doStop() NGAY — phiên micro đóng êm tại chỗ, không treo sang
+       cổng/câu sau chờ abort().
+   (3) Bấm micro lúc player đang phát: pause() → setTimeout(doStart, 180),
+       không start cùng nhịp với tắt loa nữa. */
 var SRHOLD = null;
 function srHold(rec){
   if(!rec) return;
@@ -2314,6 +2341,7 @@ function srWhenFree(cb){
 }
 function stopSpeakNow(){
   SRGEN++;
+  SPEAK_DOSTOP = null;   /* phiên Nói cũ đã hủy: cầu doStop của nó không còn hiệu lực */
   if(SRREC){
     var r = SRREC; SRREC = null;
     srHold(r);   /* phiên cũ phải onend xong phiên mới mới được start */
@@ -2369,7 +2397,13 @@ function renderSpeak(item){
     return "Máy chưa nghe rõ (lỗi: " + code + "). Em nói chậm, to và rõ hơn rồi bấm 🎙️ thử lại nhé.";
   }
   function ensureRec(){
-    if(rec) return rec;
+    /* v32 (đúng phân tích gốc #2): LUÔN tạo instance MỚI TINH mỗi lần bắt đầu
+       nghe — xem ghi chú đầy đủ ở ensureRec của cổng đọc lại. */
+    if(rec){
+      try{ rec.onstart = null; rec.onresult = null; rec.onerror = null; rec.onend = null; }catch(e){}
+      if(SRREC === rec) SRREC = null;
+      rec = null;
+    }
     rec = new Rec();
     SRREC = rec;
     var self = rec;   /* sự kiện về trễ của instance đã bị thay thế → bỏ qua hết */
@@ -2458,6 +2492,7 @@ function renderSpeak(item){
       if(recState !== "starting") return;   /* onstart/onend đã về = không kẹt */
       /* START KẸT: 2,5 giây không onstart, không lỗi, không kết thúc —
          hủy instance kẹt, tạo mới tinh, tự thử lại đúng 1 lần */
+      try{ r.onstart = null; r.onresult = null; r.onerror = null; r.onend = null; }catch(e){}
       if(SRREC === r) SRREC = null;
       try{ r.abort(); }catch(e){}
       if(rec === r) rec = null;
@@ -2480,10 +2515,7 @@ function renderSpeak(item){
     if(!alive()) return;
     if(recState === "starting" || recState === "active") return;   /* không bao giờ start chồng */
     if(recState === "stopping"){ startQueued = true; return; }     /* chờ onend của phiên trước */
-    if(freshNext){
-      freshNext = false;
-      if(rec){ try{ rec.abort(); }catch(e){} if(SRREC === rec) SRREC = null; rec = null; }
-    }
+    freshNext = false;   /* v32: ensureRec nay LUÔN tạo instance mới tinh + dọn handler cũ */
     var r = ensureRec();
     recState = "starting";
     armWatchdog(r);
@@ -2491,6 +2523,7 @@ function renderSpeak(item){
     catch(e){
       /* instance kẹt trạng thái (InvalidStateError): bỏ hẳn, tạo mới, thử lại đúng 1 lần */
       if(wdTimer){ clearTimeout(wdTimer); wdTimer = null; }
+      try{ r.onstart = null; r.onresult = null; r.onerror = null; r.onend = null; }catch(e){}
       if(SRREC === r) SRREC = null; rec = null; recState = "idle";
       try{
         var r2 = ensureRec(); recState = "starting"; armWatchdog(r2); r2.start();
@@ -2514,6 +2547,7 @@ function renderSpeak(item){
     }
     setMicIdle("🎙️ Bấm để nói");
   }
+  SPEAK_DOSTOP = doStop;   /* v32: nối cầu để scoreSpeech gọi doStop() ngay khi chấm đạt ≥50% */
   micBtn.addEventListener("click", function(){
     if(state.locked) return;
     if(recState === "active" || recState === "starting"){
@@ -2525,12 +2559,21 @@ function renderSpeak(item){
     /* Hủy lịch tự phát audio mẫu của câu này + tắt tiếng mẫu đang phát:
        tiếng mẫu không bao giờ lọt vào micro giữa lúc bé đang nói nữa */
     AUDIOSEQ++;
-    try{ if(player && !player.paused) player.pause(); if(currentAudio && currentAudio !== player && !currentAudio.paused) currentAudio.pause(); }catch(e){}
+    /* v32 (phân tích gốc #3): player đang phát mà bấm micro → pause() rồi chờ
+       180ms mới doStart() — không start cùng nhịp với tắt loa nữa. */
+    var wasPlaying = false;
+    try{
+      if(player && !player.paused && !player.ended) wasPlaying = true;
+      if(currentAudio && !currentAudio.paused && !currentAudio.ended) wasPlaying = true;
+      if(player && !player.paused) player.pause();
+      if(currentAudio && currentAudio !== player && !currentAudio.paused) currentAudio.pause();
+    }catch(e){}
     hasFinal = false; userStopped = false; recError = ""; restartCount = 0; startQueued = false; wdRetried = false;
     micBtn.classList.add("rec"); micBtn.textContent = "🔴 Đang nghe… bấm để dừng";
     status.textContent = "Đang nghe — nói câu tiếng Anh ở trên ngay bây giờ… Nếu em nói chưa xong mà máy ngắt, máy sẽ tự nghe tiếp, em cứ nói hết câu nhé!";
     if(live){ live.classList.add("show"); live.innerHTML = "🎙️ Máy đang nghe: <b>…</b>"; }
-    doStart();
+    if(wasPlaying){ setTimeout(function(){ if(alive() && !state.locked && !userStopped && !hasFinal) doStart(); }, 180); }
+    else doStart();
   });
 }
 /* ---------- v26: CHẤM NÓI DỄ THỞ CHO TRẺ EM ----------
@@ -2619,6 +2662,11 @@ function scoreSpeech(item, saidOrAlts){
   var missed = target.filter(function(w,i){ return !okFlags[i]; });
   var fb = document.getElementById("fb");
   if(pct >= 50){
+    /* v32 (phân tích gốc #1): ĐẠT → đóng ÊM phiên micro NGAY tại chỗ, TRƯỚC khi
+       khóa câu/mở popup nhận xét — không để phiên câu này treo sang cổng đọc
+       lại/câu sau, nơi nó chỉ bị ép cắt bằng abort() bất đồng bộ. */
+    var doStop = SPEAK_DOSTOP;
+    if(doStop){ try{ doStop(); }catch(e){} }
     state.locked = true;
     if(pct===100) unlockAch("voice");
     var res = scoreQuestion(pct, true);
