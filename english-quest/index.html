@@ -1711,7 +1711,7 @@ function advance(){
    3 giây đầu không có
    ✕, không có nút qua bài, chỉ đếm ngược; đủ 3 giây mới hiện ✕ + "Bài kế tiếp →",
    bấm nút nào cũng đóng popup và qua câu mới (advance) như luồng cũ. */
-var pendingFb = null, fbpIv = null;
+var pendingFb = null, fbpIv = null, fbpAuto = null;
 function bindNext(){
   var fb = document.getElementById("fb"), nb = document.getElementById("nextBtn");
   var rawLabel = nb ? nb.textContent : "";
@@ -1729,6 +1729,7 @@ function bindNext(){
 }
 function closeFbPopup(){
   if(fbpIv){ clearInterval(fbpIv); fbpIv = null; }
+  if(fbpAuto){ clearTimeout(fbpAuto); fbpAuto = null; }
   var p = document.getElementById("fbPopup"); if(p) p.style.display = "none";
 }
 function showFbPopup(){
@@ -1751,19 +1752,34 @@ function showFbPopup(){
     left--;
     if(left > 0){ cnt.innerHTML = "📖 Đọc kỹ nhận xét của cô nhé… còn <b>" + left + "</b> giây"; return; }
     clearInterval(fbpIv); fbpIv = null;
-    cnt.textContent = "✔ Đọc xong rồi — qua bài tiếp theo nào!";
+    cnt.textContent = "✔ Đọc xong rồi — nghe cô đọc lại câu mẫu nhé…";
     x.style.display = ""; nx.style.display = "";         /* đủ 3 giây: mở ✕ + nút kế tiếp */
+    /* v29: TỰ ĐỘNG đọc lại ngay khi hết 3 giây đọc nhận xét — trước đây phải
+       chờ bé bấm "Bài kế tiếp →" bước nghe lại mới chạy, bé cứ ngồi chờ ở
+       popup là không bao giờ nghe thấy (đúng như người dùng báo "chưa thấy").
+       Giờ hết 3 giây là popup tự đóng và máy đọc lại luôn; bé bấm ✕ / Bài
+       kế tiếp trong lúc chờ cũng đi cùng đường này (go tự hủy hẹn giờ). */
+    if(fbpAuto) clearTimeout(fbpAuto);
+    fbpAuto = setTimeout(function(){ fbpAuto = null; go(); }, 800);
   }, 1000);
-  var go = function(){ closeFbPopup(); replayThenAdvance(); };
+  var go = function(){
+    if(fbpAuto){ clearTimeout(fbpAuto); fbpAuto = null; }
+    closeFbPopup(); replayThenAdvance();
+  };
   x.onclick = go;
   nx.onclick = go;
 }
-/* ---------- v28: NGHE LẠI CÂU MẪU 1 LẦN SAU NHẬN XÉT ----------
-   Popup nhận xét đóng (✕ hoặc "Bài kế tiếp →") → CHƯA qua câu mới ngay:
+/* ---------- v28 + v29: NGHE LẠI CÂU MẪU 1 LẦN SAU NHẬN XÉT ----------
+   v29: bước này TỰ chạy ngay khi đếm ngược 3 giây của popup nhận xét kết
+   thúc (popup tự đóng) — không còn chờ bé bấm ✕ / "Bài kế tiếp →" nữa;
+   bấm hai nút đó trong lúc chờ cũng vào cùng bước này.
+   Vào bước này → CHƯA qua câu mới ngay:
    hiện dải #replayStrip (có cả chữ của câu mẫu) và phát lại audio câu vừa làm
    đúng 1 lần ở tốc độ 1× bằng chính player hiện có (volume=1, muteSfx như mọi
-   lần phát mẫu). Audio ended → advance(); audio lỗi/bị chặn → chốt an toàn
-   5 giây vẫn advance(); nút "Qua luôn ▸" → dừng phát và advance() ngay.
+   lần phát mẫu). Audio ended → advance(); chốt an toàn 10 giây vẫn
+   advance() nếu audio treo; riêng lỗi BỊ CHẶN tự phát thì KHÔNG chuyển
+   câu — giữ dải và mời bé chạm để nghe (xem tryPlay); nút "Qua luôn ▸"
+   → dừng phát và advance() ngay.
    Chỉ chạy SAU khi popup đóng — phiên micro đã kết thúc từ lúc chấm xong,
    không đụng gì tới quản lý phiên nói (SRGEN/stopSpeakNow chỉ được gọi để
    dọn sạch, không start phiên mới). Câu cuối chặng cũng qua bước này rồi mới
@@ -1774,21 +1790,26 @@ function replayThenAdvance(){
   stopSpeakNow();   /* dọn sạch mọi phiên micro còn sót của câu vừa làm */
   var strip = document.getElementById("replayStrip");
   var sent = document.getElementById("rsSentence");
+  var label = strip ? strip.querySelector(".rs-label") : null;
   if(sent) sent.textContent = "“" + item.en + "”";
+  if(label) label.textContent = "🔊 Nghe lại câu mẫu cho nhớ nhé…";
   if(strip) strip.style.display = "flex";
   var done = false;
   function onEnd(){ finish(); }
-  var timer = setTimeout(finish, 5000);   /* chốt an toàn: tối đa 5 giây */
+  var timer = null;
+  /* Chốt an toàn 10 giây (v28 để 5 giây — có câu mẫu dài gần 5 giây, cộng thời
+     gian nạp file là bị cắt cụt giữa câu). */
+  function armSafety(){ clearTimeout(timer); timer = setTimeout(finish, 10000); }
   function finish(){
     if(done) return; done = true;
     clearTimeout(timer);
     player.removeEventListener("ended", onEnd);
-    if(strip) strip.style.display = "none";
+    if(strip){ strip.style.display = "none"; strip.onclick = null; }
     try{ if(!player.ended) player.pause(); }catch(e){}
     advance();
   }
   var skip = document.getElementById("rsSkip");
-  if(skip) skip.onclick = finish;
+  if(skip) skip.onclick = function(ev){ if(ev && ev.stopPropagation) ev.stopPropagation(); finish(); };
   player.addEventListener("ended", onEnd);
   if(loadedSrc !== item.audio){ player.src = item.audio; loadedSrc = item.audio; }
   else { try{ player.currentTime = 0; }catch(e){} }
@@ -1797,8 +1818,24 @@ function replayThenAdvance(){
   player.playbackRate = 1;   /* nghe lại luôn ở 1×, bất kể đang chọn tốc độ nào */
   currentAudio = player;
   syncPlayUI();
-  var p = player.play();
-  if(p && p.catch) p.catch(function(){ /* bị chặn/lỗi file: chốt 5 giây phía trên vẫn chuyển câu */ });
+  armSafety();
+  var tryPlay = function(){
+    var pr = player.play();
+    if(pr && pr.catch) pr.catch(function(){
+      if(done) return;
+      /* v29: trình duyệt CHẶN tự phát tiếng — hay gặp khi bước này chạy tự
+         động sau 3 giây (không nằm trong thao tác chạm) trên điện thoại.
+         Trước đây lỗi này bị nuốt mất và chốt an toàn lặng lẽ chuyển câu,
+         bé không nghe được gì mà game vẫn chạy tiếp. Giờ: hủy chốt an toàn,
+         giữ nguyên dải nghe lại và mời bé chạm vào dải để nghe (chạm là
+         thao tác người dùng thật nên chắc chắn phát được); bấm "Qua luôn ▸"
+         vẫn bỏ qua được như cũ. */
+      clearTimeout(timer);
+      if(label) label.textContent = "🔊 Bấm vào đây để nghe lại câu mẫu nhé!";
+      if(strip) strip.onclick = function(){ if(done) return; armSafety(); tryPlay(); };
+    });
+  };
+  tryPlay();
 }
 function renderQuestion(){
   header();
