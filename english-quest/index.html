@@ -1268,9 +1268,12 @@ var listenCount = 0;    /* số lần đã nghe của câu hiện tại */
    nghe nhỏ dần tới mức không nghe được, dù file gốc đo được vẫn đều −17…−18 dB.
    Thuốc: (1) đưa tiếng câu mẫu qua WebAudio: player → GainNode → Compressor →
    loa, context được tạo ở tương tác đầu tiên và resume() mỗi lần phát;
-   (2) playBoost tăng lũy tiến sau mỗi câu Nói đã chấm xong (1.7 → 2.2 → 2.6 →
-   trần 3.0) để bù phần iOS bóp xuống; vào chặng mới reset về 1.0. Compressor
-   giữ đỉnh không vỡ tiếng khi boost cao (file gốc đỉnh đã gần 0 dB).
+   (2) playBoost tăng lũy tiến sau mỗi câu Nói đã chấm xong (1.8 → 2.5 → 4.0 →
+   trần 5.0) để bù phần iOS bóp xuống — thang dốc vì test thật cho thấy lần mở
+   micro thứ 3 (trước câu 6 Boss) iOS bóp sâu hơn hẳn, mức 2.6 cũ vẫn nhỏ xíu
+   không nghe được trong khi 1.7/2.2 đã cứu được câu 4/5; vào chặng mới reset
+   về 1.0. Compressor giữ đỉnh không vỡ tiếng khi boost cao (file gốc đỉnh đã
+   gần 0 dB).
    Nếu WebAudio không khả dụng: _paFailed = true và phát thẳng như cũ. */
 var playBoost = 1.0;        /* hệ số khuếch đại hiện tại cho tiếng bài tập */
 var _speakScored = 0;       /* số câu Nói đã chấm xong trong chặng/vòng này */
@@ -1309,9 +1312,9 @@ document.addEventListener("touchend", ensurePlayRoute, true);
 document.addEventListener("click", ensurePlayRoute, true);
 function bumpPlayBoostAfterSpeak(){ /* gọi khi một câu Nói vừa được chấm xong */
   _speakScored++;
-  var ladder = [1.7, 2.2, 2.6, 3.0];
+  var ladder = [1.8, 2.5, 4.0, 5.0];
   playBoost = ladder[Math.min(_speakScored - 1, ladder.length - 1)];
-  if(playBoost > 3.0) playBoost = 3.0;
+  if(playBoost > 5.0) playBoost = 5.0;
   applyPlayBoost();
 }
 function resetPlayBoost(){ playBoost = 1.0; _speakScored = 0; applyPlayBoost(); }
@@ -1565,7 +1568,7 @@ var pendingFb = null, fbpIv = null;
 function bindNext(){
   /* Một câu vừa chấm xong (bindNext được gọi ngay sau scoreQuestion ở cả 3 mode).
      Nếu đó là câu Nói — tức micro vừa mở, iOS bắt đầu bóp tiếng — tăng playBoost
-     lũy tiến để các lần phát SAU to dần bù lại (1.7 → 2.2 → 2.6 → trần 3.0). */
+     lũy tiến để các lần phát SAU to dần bù lại (1.8 → 2.5 → 4.0 → trần 5.0). */
   if(G.curMode === "speak") bumpPlayBoostAfterSpeak();
   var fb = document.getElementById("fb"), nb = document.getElementById("nextBtn");
   var rawLabel = nb ? nb.textContent : "";
