@@ -389,6 +389,19 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
 .fo-msg{text-align:center;font-size:15px;min-height:24px;margin:4px 0 12px}
 .fo-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
 @media(max-width:560px){.fo-battle{min-height:228px}.fo-battle .b-fig{font-size:74px}.fo-battle .b-fig.bossfig{font-size:98px}.ms-name{font-size:11.5px}.fo-title{font-size:17px}}
+
+/* ===== v16 PHONE-ONLY: hide the whole status block at the top of the exercise card =====
+   On phones the Cô Echo bubble, the hearts/HP/Combo row + stage name (#mhud) and the
+   arena status (mini head-to-head bar, Rage bar, item bag) are removed from view so a
+   question starts straight at the listening bar. Elements stay in the DOM — CSS-only
+   hiding with !important (JS sets inline display on #mhud/#arena) — so HP/Rage/bag
+   updates keep working, and the Super-move button lives in the fight overlay, untouched.
+   Desktop (wider than 640px) is unchanged. */
+@media(max-width:640px){
+  #gameCard .mascot,
+  #gameCard #mhud,
+  #gameCard #arena{display:none!important}
+}
 </style>
 </head>
 <body>
