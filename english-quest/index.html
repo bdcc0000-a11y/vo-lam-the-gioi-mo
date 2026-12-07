@@ -1934,6 +1934,7 @@ function readGateThenAdvance(){
        mở) trước khi chạm giao diện hay chấm điểm. */
     var rec = null, recState = "idle";
     var hasFinal = false, userStopped = false, recError = "", restartCount = 0, startQueued = false, freshNext = false;
+    var wdTimer = null, capTimer = null, wdRetried = false;   /* v31: chó canh start kẹt + chốt phiên treo */
     function alive(){ return RG.open && myGen === SRGEN; }
     function setMicIdle(label){
       micBtn.classList.remove("rec"); micBtn.textContent = label || "🎤 Bấm để đọc";
@@ -1976,13 +1977,29 @@ function readGateThenAdvance(){
       SRREC = rec;
       var self = rec;   /* sự kiện về trễ của instance đã bị thay thế → bỏ qua hết */
       rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 3;
+      /* v31: phiên "active" quá 25 giây mà không kết quả/không kết thúc = treo:
+         dừng nhẹ, trả nút về bấm được (đi đường userStopped trong onend) */
+      function capFire(){
+        if(rec !== self || !alive()) return;
+        if(recState !== "active") return;
+        userStopped = true;
+        status.textContent = "🎙️ Máy nghe lâu quá mà chưa rõ — mình dừng ở đây nhé. Bấm 🎤 và đọc lại, đọc to và chậm hơn chút!";
+        try{ rec.stop(); }catch(e){ recState = "idle"; setMicIdle("🎤 Bấm để đọc"); }
+      }
+      function armCap(){
+        if(capTimer) clearTimeout(capTimer);
+        capTimer = setTimeout(capFire, 25000);
+      }
       rec.onstart = function(){
         if(rec !== self || !alive()) return;
         recState = "active";
+        if(wdTimer){ clearTimeout(wdTimer); wdTimer = null; }   /* start đã sống: tắt chó canh */
+        armCap();
         micBtn.classList.add("rec"); micBtn.textContent = "🔴 Đang nghe… bấm để dừng";
       };
       rec.onresult = function(ev){
         if(rec !== self || !alive()) return;
+        armCap();   /* còn có kết quả về = phiên còn sống, gia hạn chốt treo */
         var interim = "", finalAlts = null;
         for(var i = ev.resultIndex; i < ev.results.length; i++){
           var r = ev.results[i];
@@ -2006,6 +2023,8 @@ function readGateThenAdvance(){
         if(rec !== self) return;   /* instance cũ đã bị thay: không đụng vào phiên mới */
         var wasMine = (SRREC === rec);
         recState = "idle";
+        if(wdTimer){ clearTimeout(wdTimer); wdTimer = null; }
+        if(capTimer){ clearTimeout(capTimer); capTimer = null; }
         if(!alive()){ if(wasMine) SRREC = null; return; }   /* phiên của cổng/câu cũ: im lặng rút lui */
         if(startQueued){ startQueued = false; doStart(); return; }
         if(hasFinal || RG.passed){ setMicIdle("🎤 Đọc lại"); return; }
@@ -2030,19 +2049,58 @@ function readGateThenAdvance(){
       if(!alive()) return;
       if(recState === "starting" || recState === "active") return;   /* không bao giờ start chồng */
       if(recState === "stopping"){ startQueued = true; return; }     /* chờ onend của phiên trước */
+      /* v31: phiên của câu/cổng trước phải onend xong mới start — start sớm
+         hơn là dính trạng thái kẹt câm của dịch vụ nghe trên Android */
+      srWhenFree(function(){ doStartNow(); });
+    }
+    function armWatchdog(r){
+      if(wdTimer) clearTimeout(wdTimer);
+      wdTimer = setTimeout(function(){
+        wdTimer = null;
+        if(!alive() || rec !== r) return;
+        if(recState !== "starting") return;   /* onstart/onend đã về = không kẹt */
+        /* START KẸT: 2,5 giây không onstart, không lỗi, không kết thúc —
+           hủy instance kẹt, tạo mới tinh, tự thử lại đúng 1 lần */
+        if(SRREC === r) SRREC = null;
+        try{ r.abort(); }catch(e){}
+        if(rec === r) rec = null;
+        recState = "idle";
+        if(!wdRetried){
+          wdRetried = true;
+          status.textContent = "🎙️ Máy chưa kịp mở micro — cô đang mở lại giúp em, em chờ một chút rồi đọc nhé…";
+          micBtn.classList.add("rec"); micBtn.textContent = "🔴 Đang mở lại micro…";
+          setTimeout(function(){ if(alive() && !RG.passed && !userStopped && !hasFinal) doStart(); }, 450);
+        } else {
+          /* vẫn kẹt lần 2: cổng tự chuyển sang XẾP THẺ TỪ cho máy chấm —
+             bé vẫn học tiếp được ngay, không treo, tuyệt đối không tự chấm */
+          micBtn.style.display = "none";
+          setMicIdle("🎤 Bấm để đọc");
+          if(live) live.classList.remove("show");
+          status.textContent = "Micro của máy đang bận, chưa mở lại được — lần này em xếp lại câu bằng thẻ từ bên dưới nhé, máy chấm đúng mới qua được. Lần sau mở lại game là micro lại dùng được như thường!";
+          buildGateTiles();
+        }
+      }, 2500);
+    }
+    function doStartNow(){
+      if(!alive()) return;
+      if(recState === "starting" || recState === "active") return;   /* không bao giờ start chồng */
+      if(recState === "stopping"){ startQueued = true; return; }     /* chờ onend của phiên trước */
       if(freshNext){
         freshNext = false;
         if(rec){ try{ rec.abort(); }catch(e){} if(SRREC === rec) SRREC = null; rec = null; }
       }
       var r = ensureRec();
       recState = "starting";
+      armWatchdog(r);
       try{ r.start(); }
       catch(e){
         /* instance kẹt trạng thái: bỏ hẳn, tạo mới, thử lại đúng 1 lần */
+        if(wdTimer){ clearTimeout(wdTimer); wdTimer = null; }
         if(SRREC === r) SRREC = null; rec = null; recState = "idle";
         try{
-          var r2 = ensureRec(); recState = "starting"; r2.start();
+          var r2 = ensureRec(); recState = "starting"; armWatchdog(r2); r2.start();
         }catch(e2){
+          if(wdTimer){ clearTimeout(wdTimer); wdTimer = null; }
           recState = "idle"; setMicIdle("🎤 Bấm để đọc");
           status.textContent = "Chưa mở được micro lúc này — em chờ 1 giây rồi bấm 🎤 thử lại nhé. Nếu vẫn không được, nhờ bố mẹ mở game bằng Chrome rồi thử lại.";
         }
@@ -2050,9 +2108,14 @@ function readGateThenAdvance(){
     }
     function doStop(){
       userStopped = true; startQueued = false;
+      if(wdTimer){ clearTimeout(wdTimer); wdTimer = null; }
+      if(capTimer){ clearTimeout(capTimer); capTimer = null; }
       if(rec && (recState === "active" || recState === "starting")){
         recState = "stopping";
         try{ rec.stop(); }catch(e){ recState = "idle"; }
+        /* v31: onend của phiên kẹt có thể không bao giờ về — chốt 900ms tự
+           nhả trạng thái stopping, kẻo nút micro chết cứng từ đó về sau */
+        setTimeout(function(){ if(recState === "stopping") recState = "idle"; }, 900);
       }
       setMicIdle("🎤 Bấm để đọc");
     }
@@ -2069,7 +2132,7 @@ function readGateThenAdvance(){
          không bao giờ lọt vào micro giữa lúc bé đang đọc */
       AUDIOSEQ++;
       try{ if(player && !player.paused) player.pause(); }catch(e){}
-      hasFinal = false; userStopped = false; recError = ""; restartCount = 0; startQueued = false;
+      hasFinal = false; userStopped = false; recError = ""; restartCount = 0; startQueued = false; wdRetried = false;
       micBtn.classList.add("rec"); micBtn.textContent = "🔴 Đang nghe… bấm để dừng";
       status.textContent = "Đang nghe — đọc to câu tiếng Anh ở trên ngay bây giờ… Nếu em đọc chưa xong mà máy ngắt, máy sẽ tự nghe tiếp, em cứ đọc hết câu nhé!";
       if(live){ live.classList.add("show"); live.innerHTML = "🎙️ Máy đang nghe: <b>…</b>"; }
@@ -2216,9 +2279,46 @@ function renderTiles(item){
    (4) GỠ HẲN Tự chấm: máy chấm mới là học thật — chưa đạt thì nói lại,
        nói mấy lần cũng được, không trừ gì. */
 var SRGEN = 0, SRREC = null, AUDIOSEQ = 0;
+/* ---------- v31: GIỮ PHIÊN CŨ TỚI KHI ONEND + CHÓ CANH START ----------
+   Hai đợt sửa trước (mã phiên SRGEN, xếp hàng start) vẫn chưa hết lỗi
+   "câu 1 đọc được, câu 2 app không phản hồi" trên máy thật. Điểm mù còn lại:
+   (a) stopSpeakNow dùng abort() rồi QUÊN LUÔN instance cũ — nhưng trên
+       Chrome Android, abort() nhả dịch vụ nghe BẤT ĐỒNG BỘ: phiên mới
+       start() ngay sau đó có thể rơi vào trạng thái KẸT CỨNG: không
+       onstart, không onresult, không onerror, không onend. Toàn bộ logic
+       tự phục hồi của app nằm trong onend → không có gì cứu → im lặng hẳn.
+   (b) Không có gì canh một lần start() bị kẹt như vậy.
+   Cách trị v31:
+   (1) stopSpeakNow dùng stop() nhẹ nhàng và GIỮ instance cũ trong SRHOLD;
+       phiên mới chỉ được start SAU khi phiên cũ đã onend thật (srWhenFree),
+       chốt an toàn 1,5 giây nếu onend không bao giờ về.
+   (2) Mỗi lần start có WATCHDOG: 2,5 giây không thấy onstart = kẹt → hủy
+       instance, tạo mới tinh, tự thử lại 1 lần; vẫn kẹt thì trả giao diện
+       về trạng thái bấm được + báo rõ (cổng đọc lại tự chuyển sang xếp thẻ
+       từ cho máy chấm) — KHÔNG bao giờ treo im lặng nữa. */
+var SRHOLD = null;
+function srHold(rec){
+  if(!rec) return;
+  var h = { rec: rec, done: false };
+  SRHOLD = h;
+  var clear = function(){ h.done = true; if(SRHOLD === h) SRHOLD = null; };
+  try{ rec.addEventListener("end", clear); }catch(e){}
+  setTimeout(clear, 1500);   /* chốt an toàn: onend không về thì tối đa 1,5s là nhả */
+}
+function srWhenFree(cb){
+  (function poll(){
+    var h = SRHOLD;
+    if(!h || h.done){ cb(); return; }
+    setTimeout(poll, 70);
+  })();
+}
 function stopSpeakNow(){
   SRGEN++;
-  if(SRREC){ try{ SRREC.abort(); }catch(e){} SRREC = null; }
+  if(SRREC){
+    var r = SRREC; SRREC = null;
+    srHold(r);   /* phiên cũ phải onend xong phiên mới mới được start */
+    try{ r.stop(); }catch(e){ try{ r.abort(); }catch(e2){} }
+  }
 }
 
 /* ---------- MODE 3: speak ---------- */
@@ -2255,6 +2355,7 @@ function renderSpeak(item){
      trước khi chạm vào giao diện hay chấm điểm. */
   var rec = null, recState = "idle";
   var hasFinal = false, userStopped = false, recError = "", restartCount = 0, startQueued = false, freshNext = false;
+  var wdTimer = null, capTimer = null, wdRetried = false;   /* v31: chó canh start kẹt + chốt phiên treo */
   function alive(){ return myGen === SRGEN; }
   function setMicIdle(label){
     micBtn.classList.remove("rec"); micBtn.textContent = label || "🎙️ Bấm để nói";
@@ -2273,13 +2374,29 @@ function renderSpeak(item){
     SRREC = rec;
     var self = rec;   /* sự kiện về trễ của instance đã bị thay thế → bỏ qua hết */
     rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 3;
+    /* v31: phiên "active" quá 25 giây mà không kết quả/không kết thúc = treo:
+       dừng nhẹ, trả nút về bấm được (đi đường userStopped trong onend) */
+    function capFire(){
+      if(rec !== self || !alive()) return;
+      if(recState !== "active") return;
+      userStopped = true;
+      status.textContent = "🎙️ Máy nghe lâu quá mà chưa rõ — mình dừng ở đây nhé. Bấm 🎙️ và nói lại, nói to và chậm hơn chút!";
+      try{ rec.stop(); }catch(e){ recState = "idle"; setMicIdle("🎙️ Bấm để nói"); }
+    }
+    function armCap(){
+      if(capTimer) clearTimeout(capTimer);
+      capTimer = setTimeout(capFire, 25000);
+    }
     rec.onstart = function(){
       if(rec !== self || !alive()) return;
       recState = "active";
+      if(wdTimer){ clearTimeout(wdTimer); wdTimer = null; }   /* start đã sống: tắt chó canh */
+      armCap();
       micBtn.classList.add("rec"); micBtn.textContent = "🔴 Đang nghe… bấm để dừng";
     };
     rec.onresult = function(ev){
       if(rec !== self || !alive()) return;
+      armCap();   /* còn có kết quả về = phiên còn sống, gia hạn chốt treo */
       var interim = "", finalAlts = null;
       for(var i = ev.resultIndex; i < ev.results.length; i++){
         var r = ev.results[i];
@@ -2303,6 +2420,8 @@ function renderSpeak(item){
       if(rec !== self) return;   /* instance cũ đã bị thay: không đụng vào phiên mới */
       var wasMine = (SRREC === rec);
       recState = "idle";
+      if(wdTimer){ clearTimeout(wdTimer); wdTimer = null; }
+      if(capTimer){ clearTimeout(capTimer); capTimer = null; }
       if(!alive()){ if(wasMine) SRREC = null; return; }   /* phiên của câu cũ: im lặng rút lui */
       if(startQueued){ startQueued = false; doStart(); return; }  /* có lượt start đang chờ: chạy ngay */
       if(hasFinal || state.locked){ setMicIdle("🎙️ Nói lại lần nữa"); return; }
@@ -2327,19 +2446,56 @@ function renderSpeak(item){
     if(!alive()) return;
     if(recState === "starting" || recState === "active") return;   /* không bao giờ start chồng */
     if(recState === "stopping"){ startQueued = true; return; }     /* chờ onend của phiên trước */
+    /* v31: phiên của câu trước phải onend xong mới start — start sớm hơn
+       là dính trạng thái kẹt câm của dịch vụ nghe trên Android */
+    srWhenFree(function(){ doStartNow(); });
+  }
+  function armWatchdog(r){
+    if(wdTimer) clearTimeout(wdTimer);
+    wdTimer = setTimeout(function(){
+      wdTimer = null;
+      if(!alive() || rec !== r) return;
+      if(recState !== "starting") return;   /* onstart/onend đã về = không kẹt */
+      /* START KẸT: 2,5 giây không onstart, không lỗi, không kết thúc —
+         hủy instance kẹt, tạo mới tinh, tự thử lại đúng 1 lần */
+      if(SRREC === r) SRREC = null;
+      try{ r.abort(); }catch(e){}
+      if(rec === r) rec = null;
+      recState = "idle";
+      if(!wdRetried){
+        wdRetried = true;
+        status.textContent = "🎙️ Máy chưa kịp mở micro — cô đang mở lại giúp em, em chờ một chút rồi nói nhé…";
+        micBtn.classList.add("rec"); micBtn.textContent = "🔴 Đang mở lại micro…";
+        setTimeout(function(){ if(alive() && !state.locked && !userStopped && !hasFinal) doStart(); }, 450);
+      } else {
+        /* vẫn kẹt lần 2: trả nút về bấm được + báo rõ — không treo im lặng;
+           bé vẫn còn nút Bỏ qua câu này để học tiếp */
+        setMicIdle("🎙️ Bấm để nói");
+        if(live) live.classList.remove("show");
+        status.textContent = "Máy chưa phản hồi được lúc này — em chờ vài giây rồi bấm 🎙️ thử lại nhé. Nếu vẫn không được, nhờ bố mẹ tắt mở lại trang game, hoặc bấm «Bỏ qua câu này» để học tiếp câu sau.";
+      }
+    }, 2500);
+  }
+  function doStartNow(){
+    if(!alive()) return;
+    if(recState === "starting" || recState === "active") return;   /* không bao giờ start chồng */
+    if(recState === "stopping"){ startQueued = true; return; }     /* chờ onend của phiên trước */
     if(freshNext){
       freshNext = false;
       if(rec){ try{ rec.abort(); }catch(e){} if(SRREC === rec) SRREC = null; rec = null; }
     }
     var r = ensureRec();
     recState = "starting";
+    armWatchdog(r);
     try{ r.start(); }
     catch(e){
       /* instance kẹt trạng thái (InvalidStateError): bỏ hẳn, tạo mới, thử lại đúng 1 lần */
+      if(wdTimer){ clearTimeout(wdTimer); wdTimer = null; }
       if(SRREC === r) SRREC = null; rec = null; recState = "idle";
       try{
-        var r2 = ensureRec(); recState = "starting"; r2.start();
+        var r2 = ensureRec(); recState = "starting"; armWatchdog(r2); r2.start();
       }catch(e2){
+        if(wdTimer){ clearTimeout(wdTimer); wdTimer = null; }
         recState = "idle"; setMicIdle("🎙️ Bấm để nói");
         status.textContent = "Chưa mở được micro lúc này — em chờ 1 giây rồi bấm 🎙️ thử lại nhé. Nếu vẫn không được, nhờ bố mẹ mở game bằng Chrome rồi thử lại.";
       }
@@ -2347,9 +2503,14 @@ function renderSpeak(item){
   }
   function doStop(){
     userStopped = true; startQueued = false;
+    if(wdTimer){ clearTimeout(wdTimer); wdTimer = null; }
+    if(capTimer){ clearTimeout(capTimer); capTimer = null; }
     if(rec && (recState === "active" || recState === "starting")){
       recState = "stopping";
       try{ rec.stop(); }catch(e){ recState = "idle"; }
+      /* v31: onend của phiên kẹt có thể không bao giờ về — chốt 900ms tự
+         nhả trạng thái stopping, kẻo nút micro chết cứng từ đó về sau */
+      setTimeout(function(){ if(recState === "stopping") recState = "idle"; }, 900);
     }
     setMicIdle("🎙️ Bấm để nói");
   }
@@ -2365,7 +2526,7 @@ function renderSpeak(item){
        tiếng mẫu không bao giờ lọt vào micro giữa lúc bé đang nói nữa */
     AUDIOSEQ++;
     try{ if(player && !player.paused) player.pause(); if(currentAudio && currentAudio !== player && !currentAudio.paused) currentAudio.pause(); }catch(e){}
-    hasFinal = false; userStopped = false; recError = ""; restartCount = 0; startQueued = false;
+    hasFinal = false; userStopped = false; recError = ""; restartCount = 0; startQueued = false; wdRetried = false;
     micBtn.classList.add("rec"); micBtn.textContent = "🔴 Đang nghe… bấm để dừng";
     status.textContent = "Đang nghe — nói câu tiếng Anh ở trên ngay bây giờ… Nếu em nói chưa xong mà máy ngắt, máy sẽ tự nghe tiếp, em cứ nói hết câu nhé!";
     if(live){ live.classList.add("show"); live.innerHTML = "🎙️ Máy đang nghe: <b>…</b>"; }
