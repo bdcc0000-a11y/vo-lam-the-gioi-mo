@@ -394,12 +394,12 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
 .fbp-count{font-weight:800;font-size:14.5px;flex:1;min-width:180px}
 .fbp-foot .btn{margin-left:auto}
 
-/* ===== v28: DẢI NGHE LẠI CÂU MẪU — hiện sau khi đóng popup nhận xét, trước câu mới ===== */
-#replayStrip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:330;background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px;align-items:center;gap:10px;flex-wrap:wrap;width:min(600px,94vw);box-shadow:0 14px 34px rgba(0,0,0,.4)}
-#replayStrip .rs-label{font-weight:800;font-size:13.5px;color:#FBBF24;white-space:nowrap}
-#replayStrip .rs-sentence{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:16.5px;flex:1;min-width:170px}
-#replayStrip .rs-skip{background:#F59E0B;color:#1A1200;border:none;border-radius:999px;padding:9px 15px;font-weight:800;font-size:13.5px;min-height:40px;white-space:nowrap}
-#replayStrip .rs-skip:active{transform:scale(.96)}
+/* ===== v30: CỔNG ĐỌC LẠI CÂU VỪA RỒI — màn chặn giữa luồng sau popup nhận xét.
+   Bé phải TỰ ĐỌC TO câu đáp án vừa làm, máy chấm ≥50% mới qua câu mới.
+   (Thay hẳn dải nghe-lại-tự-phát #replayStrip của v28/v29.) ===== */
+#readGate{position:fixed;inset:0;z-index:340;background:rgba(5,12,24,.72);align-items:center;justify-content:center;padding:14px}
+.rg-card{position:relative;width:min(560px,100%);background:var(--surface);border:2.5px solid var(--teal);border-radius:18px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.5);max-height:92vh;overflow:auto;animation:pop .3s}
+.rg-title{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:21px;margin-bottom:2px}
 
 /* ===== PHONE-ONLY: hide the Cô Echo bubble + step/streak row at the top of the
    exercise card on phones so a question starts straight at the listening bar.
@@ -647,7 +647,7 @@ html.eq-phone #gameCard #mhud{display:none!important}
     <p style="margin:0 0 6px"><b>Vườn hoa buổi học:</b> mỗi câu trả lời đúng (từ 70% trở lên), một bông hoa 🌱 nở thành 🌻. Sai thì hoa đứng yên — học lại câu đó ở vòng sau là hoa nở thôi!</p>
     <p style="margin:0 0 6px"><b>Chuỗi đúng 🔥:</b> trả lời đúng liên tiếp sẽ nhân điểm XP (×2 khi đúng 3 câu liền, ×3 khi đúng 5 câu liền) — giữ chuỗi càng dài, lên cấp càng nhanh!</p>
     <p style="margin:0"><b>Tính sao theo độ chính xác:</b> điểm trung bình của chặng ≥ 90% = 3 ⭐ • ≥ 75% = 2 ⭐ • đạt ≥ 70% là qua chặng = 1 ⭐. Trả lời đúng mỗi câu còn được +1 💧 nước tưới cho nông trại nữa!</p>
-    <p style="margin:6px 0 0"><b>🔊 Nghe lại &amp; 🎁 quà 100%:</b> đọc xong nhận xét, máy sẽ đọc lại câu mẫu 1 lần kèm chữ để em nhớ lâu hơn. Câu nào đạt chuẩn 100% là nhận ngay 1 quà nông trại ngẫu nhiên (hạt giống, 💧 nước, xu, 🪵 gỗ hoặc 🪨 đá) cộng thẳng vào kho!</p>
+    <p style="margin:6px 0 0"><b>📖 Đọc lại &amp; 🎁 quà 100%:</b> đọc xong nhận xét, em phải tự đọc lại câu đáp án vừa làm cho máy chấm — đọc đúng từ một nửa câu (50%) trở lên mới qua được câu tiếp theo (máy nào không có micro thì xếp lại câu bằng thẻ từ, máy chấm đúng mới qua). Câu nào đạt chuẩn 100% là nhận ngay 1 quà nông trại ngẫu nhiên (hạt giống, 💧 nước, xu, 🪵 gỗ hoặc 🪨 đá) cộng thẳng vào kho!</p>
   </div><br>
   <button id="resetProgressBtn" style="margin-top:10px;background:var(--surface);color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;font-size:12.5px;min-height:38px">🔄 Làm mới tiến trình (chơi lại từ đầu)</button></footer>
 </main>
@@ -704,12 +704,25 @@ html.eq-phone #gameCard #mhud{display:none!important}
   </div>
 </div>
 
-<!-- v28: DẢI NGHE LẠI CÂU MẪU — đóng popup nhận xét xong, máy đọc lại câu mẫu
-     1 lần ở tốc độ 1× kèm chữ của câu, nghe xong (hoặc bấm Qua luôn) mới qua câu kế. -->
-<div id="replayStrip" style="display:none" role="status" aria-live="polite">
-  <span class="rs-label">🔊 Nghe lại câu mẫu cho nhớ nhé…</span>
-  <span class="rs-sentence" id="rsSentence"></span>
-  <button class="rs-skip" id="rsSkip">Qua luôn ▸</button>
+<!-- v30: CỔNG ĐỌC LẠI CÂU VỪA RỒI — đóng popup nhận xét xong KHÔNG qua câu mới
+     ngay: bé phải TỰ ĐỌC TO câu đáp án vừa làm, máy chấm đúng ≥50% số từ mới
+     mở cổng qua câu kế. Máy không có nhận diện giọng nói → xếp thẻ từ lại câu đó. -->
+<div id="readGate" style="display:none" role="dialog" aria-modal="true" aria-label="Đọc lại câu vừa rồi">
+  <div class="rg-card">
+    <div class="rg-title">📖 Đọc lại câu vừa rồi</div>
+    <p class="sub" style="margin:0 0 6px">Nghe mẫu trước rồi đọc to câu này cho máy nghe — đọc đúng từ một nửa câu (50%) trở lên là qua, rồi mình mới học câu tiếp theo nhé!</p>
+    <p class="target" id="rgSentence"></p>
+    <p class="vi" id="rgVi"></p>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn btn-ghost" id="rgListen">🔊 Nghe mẫu</button>
+      <button class="btn btn-mic" id="rgMic">🎤 Bấm để đọc</button>
+    </div>
+    <div class="live-heard" id="rgLive" aria-live="polite"></div>
+    <p class="sub" id="rgStatus" style="margin-top:10px"></p>
+    <div id="rgTiles" style="display:none"></div>
+    <div class="feedback" id="rgFb"></div>
+    <div class="actions"><button class="btn btn-primary" id="rgContinue" style="display:none">Tiếp tục →</button></div>
+  </div>
 </div>
 
 <audio id="player" preload="auto"></audio>
@@ -1752,90 +1765,317 @@ function showFbPopup(){
     left--;
     if(left > 0){ cnt.innerHTML = "📖 Đọc kỹ nhận xét của cô nhé… còn <b>" + left + "</b> giây"; return; }
     clearInterval(fbpIv); fbpIv = null;
-    cnt.textContent = "✔ Đọc xong rồi — nghe cô đọc lại câu mẫu nhé…";
+    cnt.textContent = "✔ Đọc xong rồi — giờ em đọc lại câu vừa rồi cho cô nghe nhé…";
     x.style.display = ""; nx.style.display = "";         /* đủ 3 giây: mở ✕ + nút kế tiếp */
-    /* v29: TỰ ĐỘNG đọc lại ngay khi hết 3 giây đọc nhận xét — trước đây phải
-       chờ bé bấm "Bài kế tiếp →" bước nghe lại mới chạy, bé cứ ngồi chờ ở
-       popup là không bao giờ nghe thấy (đúng như người dùng báo "chưa thấy").
-       Giờ hết 3 giây là popup tự đóng và máy đọc lại luôn; bé bấm ✕ / Bài
-       kế tiếp trong lúc chờ cũng đi cùng đường này (go tự hủy hẹn giờ). */
+    /* v30: hết 3 giây đọc nhận xét, popup tự đóng rồi mở CỔNG ĐỌC LẠI —
+       bé phải tự đọc lại câu đáp án, máy chấm đạt mới qua câu mới. Bé bấm
+       ✕ / "Bài kế tiếp →" trong lúc chờ cũng đi cùng đường này (go tự hủy
+       hẹn giờ). KHÔNG còn bước máy tự phát lại câu mẫu như v28/v29. */
     if(fbpAuto) clearTimeout(fbpAuto);
     fbpAuto = setTimeout(function(){ fbpAuto = null; go(); }, 800);
   }, 1000);
   var go = function(){
     if(fbpAuto){ clearTimeout(fbpAuto); fbpAuto = null; }
-    closeFbPopup(); replayThenAdvance();
+    closeFbPopup(); readGateThenAdvance();
   };
   x.onclick = go;
   nx.onclick = go;
 }
-/* ---------- v28 + v29: NGHE LẠI CÂU MẪU 1 LẦN SAU NHẬN XÉT ----------
-   v29: bước này TỰ chạy ngay khi đếm ngược 3 giây của popup nhận xét kết
-   thúc (popup tự đóng) — không còn chờ bé bấm ✕ / "Bài kế tiếp →" nữa;
-   bấm hai nút đó trong lúc chờ cũng vào cùng bước này.
-   Vào bước này → CHƯA qua câu mới ngay:
-   hiện dải #replayStrip (có cả chữ của câu mẫu) và phát lại audio câu vừa làm
-   đúng 1 lần ở tốc độ 1× bằng chính player hiện có (volume=1, muteSfx như mọi
-   lần phát mẫu). Audio ended → advance(); chốt an toàn 10 giây vẫn
-   advance() nếu audio treo; riêng lỗi BỊ CHẶN tự phát thì KHÔNG chuyển
-   câu — giữ dải và mời bé chạm để nghe (xem tryPlay); nút "Qua luôn ▸"
-   → dừng phát và advance() ngay.
-   Chỉ chạy SAU khi popup đóng — phiên micro đã kết thúc từ lúc chấm xong,
-   không đụng gì tới quản lý phiên nói (SRGEN/stopSpeakNow chỉ được gọi để
-   dọn sạch, không start phiên mới). Câu cuối chặng cũng qua bước này rồi mới
-   hiện màn kết quả (advance tự lo). */
-function replayThenAdvance(){
+/* ---------- v30: CỔNG ĐỌC LẠI CÂU VỪA RỒI — BÉ TỰ ĐỌC, MÁY CHẤM ----------
+   Thay hẳn cơ chế v28/v29 (đóng popup → máy TỰ PHÁT lại câu mẫu): ý đúng là
+   bé phải TỰ ĐỌC LẠI câu đáp án vừa làm, máy chấm xong mới được qua.
+   Luồng: popup nhận xét đóng (bé bấm ✕ / "Bài kế tiếp →", hoặc popup tự đóng
+   sau 3 giây như cũ) → hiện màn cổng #readGate, CHƯA qua câu mới:
+   - Hiện TO câu đáp án vừa làm + nút 🔊 Nghe mẫu (player hiện có).
+   - Nút 🎤 Bấm để đọc: bé đọc to, máy chấm bằng ĐÚNG bộ chấm Nói hiện tại
+     (scoreTranscript: chấm mờ, xét 3 phương án, viết tắt) với phiên micro
+     sạch riêng của cổng (stopSpeakNow/SRGEN như mọi câu mới — không tái
+     phát lỗi "câu 1 được, câu 2 lỗi").
+   - Đạt = đúng ≥50% số từ → hiện kết quả chấm + tô màu từ đúng/sai, nút
+     "Tiếp tục →" sáng lên và tự qua câu mới sau 1,2 giây.
+   - Chưa đạt → chỉ rõ từ chưa rõ, đọc lại KHÔNG GIỚI HẠN, không trừ gì —
+     nhưng chưa đạt là CHƯA qua được (cổng bắt buộc).
+   - Điểm cổng chỉ để luyện đọc: KHÔNG gọi scoreQuestion — không cộng/trừ
+     điểm chặng, sao hay quà 100% của câu gốc (đã tính ở bước nhận xét).
+   - Máy không hỗ trợ nhận diện giọng nói → cổng đổi thành XẾP THẺ TỪ lại
+     câu vừa rồi do máy chấm (đạt ≥70% như bài Xếp từ) — tuyệt đối không
+     tự chấm.
+   - Câu cuối chặng: qua cổng xong advance() mới hiện màn kết quả như cũ. */
+var RG = { open:false, passed:false };
+function readGateThenAdvance(){
   var item = G.curItem;
-  if(!item || !item.audio){ advance(); return; }
-  stopSpeakNow();   /* dọn sạch mọi phiên micro còn sót của câu vừa làm */
-  var strip = document.getElementById("replayStrip");
-  var sent = document.getElementById("rsSentence");
-  var label = strip ? strip.querySelector(".rs-label") : null;
-  if(sent) sent.textContent = "“" + item.en + "”";
-  if(label) label.textContent = "🔊 Nghe lại câu mẫu cho nhớ nhé…";
-  if(strip) strip.style.display = "flex";
-  var done = false;
-  function onEnd(){ finish(); }
-  var timer = null;
-  /* Chốt an toàn 10 giây (v28 để 5 giây — có câu mẫu dài gần 5 giây, cộng thời
-     gian nạp file là bị cắt cụt giữa câu). */
-  function armSafety(){ clearTimeout(timer); timer = setTimeout(finish, 10000); }
-  function finish(){
-    if(done) return; done = true;
-    clearTimeout(timer);
-    player.removeEventListener("ended", onEnd);
-    if(strip){ strip.style.display = "none"; strip.onclick = null; }
-    try{ if(!player.ended) player.pause(); }catch(e){}
+  if(!item){ advance(); return; }
+  stopSpeakNow();            /* phiên micro mới sạch cho cổng đọc lại */
+  var myGen = SRGEN;         /* mã phiên của riêng cổng này */
+  RG.open = true; RG.passed = false;
+  var gate = document.getElementById("readGate");
+  var sentEl = document.getElementById("rgSentence");
+  var viEl = document.getElementById("rgVi");
+  var fb = document.getElementById("rgFb");
+  var status = document.getElementById("rgStatus");
+  var live = document.getElementById("rgLive");
+  var micBtn = document.getElementById("rgMic");
+  var listenBtn = document.getElementById("rgListen");
+  var contBtn = document.getElementById("rgContinue");
+  var tilesBox = document.getElementById("rgTiles");
+  var target = words(item.en);
+  var gateStopRec = null;    /* doStop của phiên micro cổng, để nút Nghe mẫu dừng ghi âm */
+  sentEl.textContent = item.en;
+  viEl.textContent = "🇻🇳 " + item.vi;
+  fb.className = "feedback"; fb.innerHTML = "";
+  live.classList.remove("show"); live.innerHTML = "";
+  contBtn.style.display = "none";
+  tilesBox.style.display = "none"; tilesBox.innerHTML = "";
+  micBtn.classList.remove("rec"); micBtn.textContent = "🎤 Bấm để đọc";
+  gate.style.display = "flex";
+  var sup = ('webkitSpeechRecognition' in window) || ('SpeechRecognition' in window);
+  var autoTimer = null;
+  function finishGate(){
+    if(!RG.open) return;
+    RG.open = false;
+    if(autoTimer){ clearTimeout(autoTimer); autoTimer = null; }
+    stopSpeakNow();
+    try{ if(player && !player.paused) player.pause(); }catch(e){}
+    gate.style.display = "none";
     advance();
   }
-  var skip = document.getElementById("rsSkip");
-  if(skip) skip.onclick = function(ev){ if(ev && ev.stopPropagation) ev.stopPropagation(); finish(); };
-  player.addEventListener("ended", onEnd);
-  if(loadedSrc !== item.audio){ player.src = item.audio; loadedSrc = item.audio; }
-  else { try{ player.currentTime = 0; }catch(e){} }
-  player.volume = 1;   /* luôn phát ở âm lượng tối đa như mọi lần phát câu mẫu */
-  muteSfx();
-  player.playbackRate = 1;   /* nghe lại luôn ở 1×, bất kể đang chọn tốc độ nào */
-  currentAudio = player;
-  syncPlayUI();
-  armSafety();
-  var tryPlay = function(){
-    var pr = player.play();
-    if(pr && pr.catch) pr.catch(function(){
-      if(done) return;
-      /* v29: trình duyệt CHẶN tự phát tiếng — hay gặp khi bước này chạy tự
-         động sau 3 giây (không nằm trong thao tác chạm) trên điện thoại.
-         Trước đây lỗi này bị nuốt mất và chốt an toàn lặng lẽ chuyển câu,
-         bé không nghe được gì mà game vẫn chạy tiếp. Giờ: hủy chốt an toàn,
-         giữ nguyên dải nghe lại và mời bé chạm vào dải để nghe (chạm là
-         thao tác người dùng thật nên chắc chắn phát được); bấm "Qua luôn ▸"
-         vẫn bỏ qua được như cũ. */
-      clearTimeout(timer);
-      if(label) label.textContent = "🔊 Bấm vào đây để nghe lại câu mẫu nhé!";
-      if(strip) strip.onclick = function(){ if(done) return; armSafety(); tryPlay(); };
-    });
+  contBtn.onclick = finishGate;
+  function colorSentence(okFlags){
+    sentEl.innerHTML = item.en.split(" ").map(function(raw, i){
+      var clean = raw.replace(/<[^>]*>/g, "");
+      return okFlags[i] ? '<span class="w-ok">' + clean + '</span>' : '<span class="w-bad">' + clean + '</span>';
+    }).join(" ");
+  }
+  function passGate(html){
+    if(RG.passed) return;
+    RG.passed = true;
+    stopSpeakNow();
+    micBtn.classList.remove("rec"); micBtn.textContent = "🎤 Đọc lại";
+    fb.className = "feedback show good";
+    fb.innerHTML = html;
+    contBtn.style.display = "";
+    sfx("good");
+    autoTimer = setTimeout(finishGate, 1200);   /* đạt: tự qua câu mới sau 1,2 giây */
+  }
+  /* 🔊 Nghe mẫu: phát lại audio câu vừa làm bằng player hiện có (1×) */
+  listenBtn.onclick = function(){
+    if(RG.passed) return;
+    if(gateStopRec) gateStopRec();
+    AUDIOSEQ++;
+    if(loadedSrc !== item.audio){ player.src = item.audio; loadedSrc = item.audio; }
+    else { try{ player.currentTime = 0; }catch(e){} }
+    player.volume = 1; muteSfx();
+    player.playbackRate = 1; currentAudio = player;
+    var pr = player.play(); if(pr && pr.catch) pr.catch(function(){});
   };
-  tryPlay();
+  if(!sup){
+    /* Không có nhận diện giọng nói: cổng = xếp thẻ từ lại câu vừa rồi */
+    micBtn.style.display = "none";
+    status.textContent = "Máy này không chấm nói bằng micro được — em xếp lại câu bằng thẻ từ bên dưới nhé, máy chấm đúng mới qua được!";
+    buildGateTiles();
+  } else {
+    micBtn.style.display = "";
+    status.textContent = "Bấm 🔊 Nghe mẫu để nghe giọng mẫu trước, rồi bấm 🎤 và đọc to cả câu nhé. Đọc đúng từ một nửa câu trở lên là qua — chưa đạt thì đọc lại thoải mái, cô chờ em!";
+    setupGateMic();
+  }
+  function buildGateTiles(){
+    var targetWords = item.en.replace(/[.!?]/g, "").split(" ");
+    var tiles = shuffle(targetWords.map(function(w, i){ return { w:w, i:i }; }));
+    var picked = [];
+    tilesBox.style.display = "";
+    tilesBox.innerHTML = '<div class="answerbox" id="rgAnswerBox"><span class="empty">Câu của em sẽ hiện ở đây… chạm các thẻ từ bên dưới 👇</span></div>' +
+      '<div class="tiles" id="rgTileBox">' + tiles.map(function(t, k){ return '<button class="tile" data-k="' + k + '">' + t.w + '</button>'; }).join("") + '</div>' +
+      '<div class="actions"><button class="btn btn-primary" id="rgCheckBtn">Kiểm tra ✓</button><button class="btn btn-ghost" id="rgClearBtn">↩️ Xếp lại từ đầu</button></div>';
+    var box = document.getElementById("rgAnswerBox");
+    function redraw(){
+      box.innerHTML = picked.length ? picked.map(function(p){ return '<span class="aw">' + p.w + '</span>'; }).join("") : '<span class="empty">Câu của em sẽ hiện ở đây… chạm các thẻ từ bên dưới 👇</span>';
+    }
+    var tileBtns = tilesBox.querySelectorAll(".tile");
+    tileBtns.forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if(RG.passed || btn.classList.contains("used")) return;
+        btn.classList.add("used");
+        picked.push(tiles[parseInt(btn.getAttribute("data-k"), 10)]);
+        tone(660, 0, .07, "sine", .06);
+        redraw();
+      });
+    });
+    document.getElementById("rgClearBtn").addEventListener("click", function(){
+      if(RG.passed) return;
+      picked = [];
+      tileBtns.forEach(function(b){ b.classList.remove("used"); });
+      redraw();
+    });
+    document.getElementById("rgCheckBtn").addEventListener("click", function(){
+      if(RG.passed) return;
+      if(picked.length < targetWords.length){
+        fb.className = "feedback show bad";
+        fb.innerHTML = "Em xếp thiếu từ rồi — hãy chạm đủ " + targetWords.length + " thẻ từ nhé! 🧩";
+        return;
+      }
+      var okFlags = targetWords.map(function(w, i){ return picked[i].w === w; });
+      var okCount = okFlags.filter(Boolean).length;
+      var pct = Math.round(okCount / targetWords.length * 100);
+      colorSentence(okFlags);
+      if(pct >= 70){
+        passGate('<span class="score">🎉 Xếp đúng câu rồi! ' + pct + '% — đúng ' + okCount + '/' + targetWords.length + ' từ</span><div style="margin-top:6px">Em vừa tự xếp lại đúng câu đáp án — nhớ lâu hơn hẳn đó! Giờ mình qua câu tiếp theo nhé.</div>');
+      } else {
+        var missed = targetWords.filter(function(w, i){ return !okFlags[i]; });
+        fb.className = "feedback show bad";
+        fb.innerHTML = '<span class="score">💪 Chưa đạt — mới đúng ' + okCount + '/' + targetWords.length + ' từ (' + pct + '%), cần từ 70% mới qua.</span>' +
+          '<div style="margin-top:6px">Các từ chưa đúng chỗ: <b>' + missed.join(", ") + '</b> — nhìn câu mẫu ở trên, bấm ↩️ Xếp lại rồi xếp cho khớp nhé. Xếp lại mấy lần cũng được!</div>';
+      }
+    });
+  }
+  function setupGateMic(){
+    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    /* Cùng kỷ luật phiên với bài Nói: trạng thái idle → starting → active →
+       stopping, handler nào cũng kiểm tra alive() (đúng mã phiên + cổng còn
+       mở) trước khi chạm giao diện hay chấm điểm. */
+    var rec = null, recState = "idle";
+    var hasFinal = false, userStopped = false, recError = "", restartCount = 0, startQueued = false, freshNext = false;
+    function alive(){ return RG.open && myGen === SRGEN; }
+    function setMicIdle(label){
+      micBtn.classList.remove("rec"); micBtn.textContent = label || "🎤 Bấm để đọc";
+    }
+    function gateErrMsg(code){
+      if(code === "no-speech") return "Cô chưa nghe thấy gì, em đọc to hơn chút nhé 🎤";
+      if(code === "audio-capture") return "Cô không tìm thấy micro của máy — nhờ bố mẹ kiểm tra micro rồi bấm 🎤 thử lại nhé.";
+      if(code === "not-allowed" || code === "service-not-allowed") return "Micro đang bị chặn — nhờ bố mẹ hoặc thầy cô bấm biểu tượng ổ khóa/micro trên thanh địa chỉ và chọn Cho phép micro, rồi bấm 🎤 thử lại nhé.";
+      if(code === "network") return "Máy nghe nói cần có mạng — em kiểm tra Wi-Fi/4G rồi bấm 🎤 thử lại nhé.";
+      if(code === "aborted") return "Máy đã dừng nghe — bấm 🎤 để đọc lại nhé.";
+      return "Máy chưa nghe rõ (lỗi: " + code + "). Em đọc chậm, to và rõ hơn rồi bấm 🎤 thử lại nhé.";
+    }
+    function gateScore(alts){
+      var best = null;
+      alts.forEach(function(said){
+        var r = scoreTranscript(item, said);
+        if(!best || r.pct > best.pct) best = { pct:r.pct, origOk:r.origOk, said:said };
+      });
+      var okFlags = best.origOk;
+      var okCount = okFlags.filter(Boolean).length;
+      var missed = target.filter(function(w, i){ return !okFlags[i]; });
+      colorSentence(okFlags);
+      if(best.pct >= 50){
+        passGate('<span class="score">' + (best.pct >= 100 ? "🏆 Đọc chuẩn hết cả câu! " : best.pct >= 80 ? "🌟 Đọc rất rõ! " : "🎉 Đạt rồi! ") + 'Em đọc đúng ' + okCount + '/' + target.length + ' từ (' + best.pct + '%)</span>' +
+          '<div class="heard">Máy nghe em đọc: <b>“' + esc(best.said) + '”</b></div>' +
+          (missed.length ? '<div style="margin-top:6px">Có mấy từ máy nghe chưa rõ: <b>' + missed.join(", ") + '</b> — lần sau đọc chậm các từ này hơn một chút nhé. Còn lại em đọc rất tốt!</div>' : '<div style="margin-top:6px">Em đọc đúng mọi từ. Quá giỏi! 🌟</div>') +
+          '<div style="margin-top:6px">Giờ mình qua câu tiếp theo nhé…</div>');
+        mascotSay("Đọc lại đạt rồi! Đọc to thành tiếng thế này là nhớ câu lâu lắm đó. Qua câu tiếp theo nào!");
+      } else {
+        fb.className = "feedback show bad";
+        fb.innerHTML = '<span class="score">💪 Chưa đạt — em mới đọc đúng ' + okCount + '/' + target.length + ' từ (' + best.pct + '%), cần đúng từ một nửa câu (50%) mới qua được.</span>' +
+          '<div class="heard">Máy nghe em đọc: <b>“' + esc(best.said) + '”</b></div>' +
+          (missed.length ? '<div style="margin-top:6px">Máy chưa nghe rõ các từ: <b>' + missed.join(", ") + '</b> — bấm 🔊 Nghe mẫu, đọc chậm từng từ rồi bấm 🎤 Đọc lại cả câu. Đọc lại mấy lần cũng được, cô chờ em!</div>' : '<div style="margin-top:6px">Bấm 🎤 Đọc lại lần nữa, đọc to và chậm hơn nhé!</div>');
+        setMicIdle("🎤 Đọc lại");
+      }
+    }
+    function ensureRec(){
+      if(rec) return rec;
+      rec = new Rec();
+      SRREC = rec;
+      var self = rec;   /* sự kiện về trễ của instance đã bị thay thế → bỏ qua hết */
+      rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 3;
+      rec.onstart = function(){
+        if(rec !== self || !alive()) return;
+        recState = "active";
+        micBtn.classList.add("rec"); micBtn.textContent = "🔴 Đang nghe… bấm để dừng";
+      };
+      rec.onresult = function(ev){
+        if(rec !== self || !alive()) return;
+        var interim = "", finalAlts = null;
+        for(var i = ev.resultIndex; i < ev.results.length; i++){
+          var r = ev.results[i];
+          if(r.isFinal){ finalAlts = []; for(var k = 0; k < r.length; k++) finalAlts.push(r[k].transcript || ""); }
+          else if(r[0]) interim += r[0].transcript;
+        }
+        if(interim && live){ live.classList.add("show"); live.innerHTML = "🎙️ Máy đang nghe: <b>“" + esc(interim) + "”</b>"; }
+        if(finalAlts && finalAlts.length){
+          hasFinal = true;
+          if(live){ live.classList.add("show"); live.innerHTML = "🎙️ Máy nghe em đọc: <b>“" + esc(finalAlts[0]) + "”</b>"; }
+          gateScore(finalAlts);
+        }
+      };
+      rec.onerror = function(e){
+        if(rec !== self || !alive()) return;
+        recError = e.error || "";
+        if(recError === "aborted" && userStopped) return;
+        if(recError) status.textContent = gateErrMsg(recError);
+      };
+      rec.onend = function(){
+        if(rec !== self) return;   /* instance cũ đã bị thay: không đụng vào phiên mới */
+        var wasMine = (SRREC === rec);
+        recState = "idle";
+        if(!alive()){ if(wasMine) SRREC = null; return; }   /* phiên của cổng/câu cũ: im lặng rút lui */
+        if(startQueued){ startQueued = false; doStart(); return; }
+        if(hasFinal || RG.passed){ setMicIdle("🎤 Đọc lại"); return; }
+        if(userStopped){ setMicIdle("🎤 Bấm để đọc"); return; }
+        if(recError === "not-allowed" || recError === "service-not-allowed" || recError === "audio-capture"){
+          setMicIdle("🎤 Bấm để đọc"); return;   /* lỗi cứng: chờ xử lý micro rồi bấm lại */
+        }
+        if(restartCount < 4){
+          restartCount++;
+          if(recError === "network") freshNext = true;   /* lỗi mạng: lần nghe tiếp dùng instance mới tinh */
+          status.textContent = "🎙️ Máy nghe tiếp lần " + (restartCount + 1) + "… em đọc lại câu ở trên nhé — đọc to, chậm và rõ từng từ thôi!";
+          micBtn.classList.add("rec"); micBtn.textContent = "🔴 Đang nghe…";
+          setTimeout(function(){ if(alive() && !RG.passed && !userStopped && !hasFinal) doStart(); }, 300);
+          return;
+        }
+        setMicIdle("🎤 Đọc lại");
+        status.textContent = "Cô chưa nghe thấy gì, em đọc to hơn chút nhé 🎤 Bấm 🎤 Đọc lại để thử lại — đọc chậm từng từ và để điện thoại gần miệng hơn một chút.";
+      };
+      return rec;
+    }
+    function doStart(){
+      if(!alive()) return;
+      if(recState === "starting" || recState === "active") return;   /* không bao giờ start chồng */
+      if(recState === "stopping"){ startQueued = true; return; }     /* chờ onend của phiên trước */
+      if(freshNext){
+        freshNext = false;
+        if(rec){ try{ rec.abort(); }catch(e){} if(SRREC === rec) SRREC = null; rec = null; }
+      }
+      var r = ensureRec();
+      recState = "starting";
+      try{ r.start(); }
+      catch(e){
+        /* instance kẹt trạng thái: bỏ hẳn, tạo mới, thử lại đúng 1 lần */
+        if(SRREC === r) SRREC = null; rec = null; recState = "idle";
+        try{
+          var r2 = ensureRec(); recState = "starting"; r2.start();
+        }catch(e2){
+          recState = "idle"; setMicIdle("🎤 Bấm để đọc");
+          status.textContent = "Chưa mở được micro lúc này — em chờ 1 giây rồi bấm 🎤 thử lại nhé. Nếu vẫn không được, nhờ bố mẹ mở game bằng Chrome rồi thử lại.";
+        }
+      }
+    }
+    function doStop(){
+      userStopped = true; startQueued = false;
+      if(rec && (recState === "active" || recState === "starting")){
+        recState = "stopping";
+        try{ rec.stop(); }catch(e){ recState = "idle"; }
+      }
+      setMicIdle("🎤 Bấm để đọc");
+    }
+    gateStopRec = doStop;
+    micBtn.onclick = function(){
+      if(RG.passed || !RG.open) return;
+      if(recState === "active" || recState === "starting"){
+        doStop();
+        if(live) live.classList.remove("show");
+        status.textContent = "Đã dừng nghe. Bấm 🎤 khi em sẵn sàng đọc nhé!";
+        return;
+      }
+      /* Hủy lịch tự phát audio mẫu + tắt tiếng mẫu đang phát: tiếng mẫu
+         không bao giờ lọt vào micro giữa lúc bé đang đọc */
+      AUDIOSEQ++;
+      try{ if(player && !player.paused) player.pause(); }catch(e){}
+      hasFinal = false; userStopped = false; recError = ""; restartCount = 0; startQueued = false;
+      micBtn.classList.add("rec"); micBtn.textContent = "🔴 Đang nghe… bấm để dừng";
+      status.textContent = "Đang nghe — đọc to câu tiếng Anh ở trên ngay bây giờ… Nếu em đọc chưa xong mà máy ngắt, máy sẽ tự nghe tiếp, em cứ đọc hết câu nhé!";
+      if(live){ live.classList.add("show"); live.innerHTML = "🎙️ Máy đang nghe: <b>…</b>"; }
+      doStart();
+    };
+  }
 }
 function renderQuestion(){
   header();
