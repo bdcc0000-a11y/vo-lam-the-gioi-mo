@@ -394,6 +394,13 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
 .fbp-count{font-weight:800;font-size:14.5px;flex:1;min-width:180px}
 .fbp-foot .btn{margin-left:auto}
 
+/* ===== v28: DẢI NGHE LẠI CÂU MẪU — hiện sau khi đóng popup nhận xét, trước câu mới ===== */
+#replayStrip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:330;background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px;align-items:center;gap:10px;flex-wrap:wrap;width:min(600px,94vw);box-shadow:0 14px 34px rgba(0,0,0,.4)}
+#replayStrip .rs-label{font-weight:800;font-size:13.5px;color:#FBBF24;white-space:nowrap}
+#replayStrip .rs-sentence{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:16.5px;flex:1;min-width:170px}
+#replayStrip .rs-skip{background:#F59E0B;color:#1A1200;border:none;border-radius:999px;padding:9px 15px;font-weight:800;font-size:13.5px;min-height:40px;white-space:nowrap}
+#replayStrip .rs-skip:active{transform:scale(.96)}
+
 /* ===== PHONE-ONLY: hide the Cô Echo bubble + step/streak row at the top of the
    exercise card on phones so a question starts straight at the listening bar.
    The flower progress bar (#arena) stays visible on every screen size.
@@ -640,6 +647,7 @@ html.eq-phone #gameCard #mhud{display:none!important}
     <p style="margin:0 0 6px"><b>Vườn hoa buổi học:</b> mỗi câu trả lời đúng (từ 70% trở lên), một bông hoa 🌱 nở thành 🌻. Sai thì hoa đứng yên — học lại câu đó ở vòng sau là hoa nở thôi!</p>
     <p style="margin:0 0 6px"><b>Chuỗi đúng 🔥:</b> trả lời đúng liên tiếp sẽ nhân điểm XP (×2 khi đúng 3 câu liền, ×3 khi đúng 5 câu liền) — giữ chuỗi càng dài, lên cấp càng nhanh!</p>
     <p style="margin:0"><b>Tính sao theo độ chính xác:</b> điểm trung bình của chặng ≥ 90% = 3 ⭐ • ≥ 75% = 2 ⭐ • đạt ≥ 70% là qua chặng = 1 ⭐. Trả lời đúng mỗi câu còn được +1 💧 nước tưới cho nông trại nữa!</p>
+    <p style="margin:6px 0 0"><b>🔊 Nghe lại &amp; 🎁 quà 100%:</b> đọc xong nhận xét, máy sẽ đọc lại câu mẫu 1 lần kèm chữ để em nhớ lâu hơn. Câu nào đạt chuẩn 100% là nhận ngay 1 quà nông trại ngẫu nhiên (hạt giống, 💧 nước, xu, 🪵 gỗ hoặc 🪨 đá) cộng thẳng vào kho!</p>
   </div><br>
   <button id="resetProgressBtn" style="margin-top:10px;background:var(--surface);color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;font-size:12.5px;min-height:38px">🔄 Làm mới tiến trình (chơi lại từ đầu)</button></footer>
 </main>
@@ -694,6 +702,14 @@ html.eq-phone #gameCard #mhud{display:none!important}
     <div class="fbp-bar"><i id="fbpBarFill" style="width:100%"></i></div>
     <div class="fbp-foot"><span class="fbp-count" id="fbpCount"></span><button class="btn btn-primary" id="fbpNext" style="display:none">Bài kế tiếp →</button></div>
   </div>
+</div>
+
+<!-- v28: DẢI NGHE LẠI CÂU MẪU — đóng popup nhận xét xong, máy đọc lại câu mẫu
+     1 lần ở tốc độ 1× kèm chữ của câu, nghe xong (hoặc bấm Qua luôn) mới qua câu kế. -->
+<div id="replayStrip" style="display:none" role="status" aria-live="polite">
+  <span class="rs-label">🔊 Nghe lại câu mẫu cho nhớ nhé…</span>
+  <span class="rs-sentence" id="rsSentence"></span>
+  <button class="rs-skip" id="rsSkip">Qua luôn ▸</button>
 </div>
 
 <audio id="player" preload="auto"></audio>
@@ -1220,11 +1236,11 @@ function showPop(text, cls){
   var d = document.createElement("div"); d.className = "xppop" + (cls ? " " + cls : ""); d.textContent = text;
   card.appendChild(d); setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 1250);
 }
-function confetti(){
+function confetti(n){
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var box = document.getElementById("cfetti"); if(!box) return;
   var colors = ["#F59E0B","#0E7A6B","#15803D","#E8930C","#12315E","#DC2626"];
-  for(var i=0;i<30;i++){
+  for(var i=0;i<(n||30);i++){
     var s = document.createElement("span"); s.className = "cf";
     s.style.left = (Math.random()*98) + "%";
     s.style.background = colors[i % colors.length];
@@ -1314,10 +1330,39 @@ function scoreQuestion(pct, isSpeak){
   if(correct) mascotSay(pick(CHEERS) + (mult > 1 ? " Chuỗi đúng ×" + mult + " — XP nhân " + mult + "!" : ""));
   else if(partial) mascotSay("Khá rồi, được một nửa! Nhìn những từ màu đỏ — đó là từ mình cần luyện thêm nhé.");
   else mascotSay(pick(OOPS));
+  /* v28: chuẩn 100% tuyệt đối → quà nông trại ngẫu nhiên + pháo giấy nhỏ ăn mừng */
+  _lastPerfectGift = (pct === 100) ? grantPerfectGift() : null;
+  if(_lastPerfectGift){ sfx("coin"); confetti(14); }
   updateStats(); updateMHud(); renderFlowers();
   return { gained:gained, mult:mult, correct:correct, partial:partial };
 }
 function multNote(res){ return res.mult > 1 ? ' <span style="font-size:14px">(Chuỗi đúng ×' + res.mult + ')</span>' : ''; }
+
+/* ---------- v28: QUÀ NÔNG TRẠI KHI ĐẠT CHUẨN 100% Ở MỘT CÂU ----------
+   pct === 100 tuyệt đối (Nghe & Chọn đúng ngay lần đầu / Xếp từ đúng hết ở lần
+   nộp đầu / Nói máy chấm đủ 100% từ) → tặng 1 quà ngẫu nhiên, cộng THẲNG vào
+   kho nông trại (G.seeds / G.water / G.coins / G.wood / G.stone) và lưu ngay
+   qua updateStats() của scoreQuestion. Đá là quà hiếm nhất. */
+var _lastPerfectGift = null;
+function randomSeedKey(){
+  var r = Math.random() * 100;
+  return r < 30 ? "cai" : (r < 55 ? "carot" : (r < 75 ? "cachua" : (r < 87 ? "ngo" : (r < 95 ? "duahau" : "hoamai"))));
+}
+function grantPerfectGift(){
+  if(!G.seeds) G.seeds = { cai:0, carot:0, cachua:0, ngo:0, duahau:0, hoamai:0 };
+  var r = Math.random() * 100, label;
+  if(r < 40){ var k = randomSeedKey(); G.seeds[k] = (G.seeds[k]||0) + 1; label = "+1 hạt " + SEEDS[k].name + " " + SEEDS[k].emoji; }
+  else if(r < 60){ G.water = (G.water||0) + 2; label = "+2 💧 nước tưới"; }
+  else if(r < 80){ G.coins += 15; label = "+15 xu 🪙"; }
+  else if(r < 92){ G.wood = (G.wood||0) + 1; label = "+1 gỗ 🪵"; }
+  else { G.stone = (G.stone||0) + 1; label = "+1 đá 🪨 (quà hiếm!)"; }
+  if(G.inMission){ if(!G.mGifts) G.mGifts = []; G.mGifts.push(label); }
+  return label;
+}
+function giftLineHTML(){
+  if(!_lastPerfectGift) return "";
+  return '<div style="margin-top:10px;background:#FFF3C4;border:1.5px dashed #B7791F;border-radius:10px;padding:9px 12px;font-weight:800">🎁 Chuẩn 100%! Quà nông trại: ' + _lastPerfectGift + '<br><span style="font-weight:700;font-size:13px">Quà đã cộng thẳng vào kho nông trại — qua tab 🌻 Nông trại là thấy!</span></div>';
+}
 
 /* ---------- TIẾN BỘ HỌC TẬP: CẤP ĐỘ & VƯỜN HOA BUỔI HỌC ---------- */
 function heroLevel(){ return Math.floor(state.xp/100)+1; }
@@ -1499,7 +1544,7 @@ function buildPlan(m){
 function loadMission(i, scroll){
   var gc0 = document.getElementById("gameCard"); if(gc0) gc0.style.display = "";
   G.inMission = true; G.missionIdx = i; G.plan = buildPlan(MISSIONS[i]);
-  G.q = 0; G.combo = 0; G.mCorrect = 0; G.mAnswered = 0; G.mPcts = []; G.flowerResults = []; state.locked = false; G.waterRun = 0;
+  G.q = 0; G.combo = 0; G.mCorrect = 0; G.mAnswered = 0; G.mPcts = []; G.flowerResults = []; state.locked = false; G.waterRun = 0; G.mGifts = []; G.curItem = null;
   renderBriefing();
   if(scroll) scrollToExercise();
 }
@@ -1570,6 +1615,7 @@ function renderMissionComplete(){
     '<div class="stars">' + starStr(stars) + '</div>' +
     '<p style="color:var(--muted)">Độ chính xác: <b style="color:var(--ink)">' + avg + '%</b> • Đúng <b style="color:var(--ink)">' + G.mCorrect + '/' + G.plan.length + '</b> câu (9 câu • 3 bước) • 🌻 ' + G.flowerResults.filter(Boolean).length + ' hoa đã nở • Thưởng chặng: <b style="color:var(--ink)">🪙 +' + bonus + ' xu</b> • Tổng: <b style="color:var(--ink)">' + state.xp + ' XP</b></p>' +
     '<p style="font-weight:800;background:var(--green-bg);border:1.5px solid var(--green);border-radius:12px;padding:9px 13px;max-width:520px;margin:10px auto">' + farmReward + '</p>' +
+    (G.mGifts && G.mGifts.length ? '<p style="font-weight:800;background:#FFF3C4;border:1.5px dashed #B7791F;border-radius:12px;padding:9px 13px;max-width:520px;margin:10px auto">🎁 Quà chuẩn 100%: ' + G.mGifts.length + ' món — ' + G.mGifts.join(" • ") + '</p>' : '') +
     (allDone ? '<p style="max-width:520px;margin:10px auto;color:var(--muted)">Em đã học xong toàn bộ Học kỳ 1 lớp 6! 🏅 Hãy chơi lại các chặng để săn đủ 18 ⭐ và ôn bài mỗi ngày nhé.</p>' :
       '<p style="max-width:520px;margin:10px auto;color:var(--muted)">' + (firstTime && hasNext ? "Chặng tiếp theo — <b>" + MISSIONS[next].name + "</b> — đã mở khóa trên bản đồ! 🔓" : "Chơi lại chặng này để nâng sao, hoặc tiến tới chặng tiếp theo.") + '</p>') +
     '<div class="actions" style="justify-content:center">' +
@@ -1708,9 +1754,51 @@ function showFbPopup(){
     cnt.textContent = "✔ Đọc xong rồi — qua bài tiếp theo nào!";
     x.style.display = ""; nx.style.display = "";         /* đủ 3 giây: mở ✕ + nút kế tiếp */
   }, 1000);
-  var go = function(){ closeFbPopup(); advance(); };
+  var go = function(){ closeFbPopup(); replayThenAdvance(); };
   x.onclick = go;
   nx.onclick = go;
+}
+/* ---------- v28: NGHE LẠI CÂU MẪU 1 LẦN SAU NHẬN XÉT ----------
+   Popup nhận xét đóng (✕ hoặc "Bài kế tiếp →") → CHƯA qua câu mới ngay:
+   hiện dải #replayStrip (có cả chữ của câu mẫu) và phát lại audio câu vừa làm
+   đúng 1 lần ở tốc độ 1× bằng chính player hiện có (volume=1, muteSfx như mọi
+   lần phát mẫu). Audio ended → advance(); audio lỗi/bị chặn → chốt an toàn
+   5 giây vẫn advance(); nút "Qua luôn ▸" → dừng phát và advance() ngay.
+   Chỉ chạy SAU khi popup đóng — phiên micro đã kết thúc từ lúc chấm xong,
+   không đụng gì tới quản lý phiên nói (SRGEN/stopSpeakNow chỉ được gọi để
+   dọn sạch, không start phiên mới). Câu cuối chặng cũng qua bước này rồi mới
+   hiện màn kết quả (advance tự lo). */
+function replayThenAdvance(){
+  var item = G.curItem;
+  if(!item || !item.audio){ advance(); return; }
+  stopSpeakNow();   /* dọn sạch mọi phiên micro còn sót của câu vừa làm */
+  var strip = document.getElementById("replayStrip");
+  var sent = document.getElementById("rsSentence");
+  if(sent) sent.textContent = "“" + item.en + "”";
+  if(strip) strip.style.display = "flex";
+  var done = false;
+  function onEnd(){ finish(); }
+  var timer = setTimeout(finish, 5000);   /* chốt an toàn: tối đa 5 giây */
+  function finish(){
+    if(done) return; done = true;
+    clearTimeout(timer);
+    player.removeEventListener("ended", onEnd);
+    if(strip) strip.style.display = "none";
+    try{ if(!player.ended) player.pause(); }catch(e){}
+    advance();
+  }
+  var skip = document.getElementById("rsSkip");
+  if(skip) skip.onclick = finish;
+  player.addEventListener("ended", onEnd);
+  if(loadedSrc !== item.audio){ player.src = item.audio; loadedSrc = item.audio; }
+  else { try{ player.currentTime = 0; }catch(e){} }
+  player.volume = 1;   /* luôn phát ở âm lượng tối đa như mọi lần phát câu mẫu */
+  muteSfx();
+  player.playbackRate = 1;   /* nghe lại luôn ở 1×, bất kể đang chọn tốc độ nào */
+  currentAudio = player;
+  syncPlayUI();
+  var p = player.play();
+  if(p && p.catch) p.catch(function(){ /* bị chặn/lỗi file: chốt 5 giây phía trên vẫn chuyển câu */ });
 }
 function renderQuestion(){
   header();
@@ -1718,6 +1806,7 @@ function renderQuestion(){
   if(G.inMission){ var cur = G.plan[G.q]; item = cur.item; mode = cur.mode; }
   else { item = state.queue[state.idx]; mode = state.mode; }
   G.curMode = mode;
+  G.curItem = item;   /* v28: câu đang làm — dùng cho bước nghe lại câu mẫu sau nhận xét */
   header();
   setupFlowers();
   if(mode==="listen") renderListen(item);
@@ -1752,7 +1841,7 @@ function renderListen(item){
       if(ok) state.doneIds[item.id]=true;
       var fb = document.getElementById("fb");
       fb.className = "feedback show " + (ok?"good":"bad");
-      fb.innerHTML = (ok ? '<span class="score">🎉 Chính xác! +'+res.gained+' XP'+multNote(res)+'</span><br>Nghĩa: '+item.vi : '<span class="score">Chưa đúng rồi!</span><br>Câu đúng là: <b>'+item.en+'</b><br>Nghĩa: '+item.vi) + '<div class="tip" style="margin-bottom:0"><b>💡 Mẹo phát âm:</b> '+item.focus+'</div>';
+      fb.innerHTML = (ok ? '<span class="score">🎉 Chính xác! +'+res.gained+' XP'+multNote(res)+'</span><br>Nghĩa: '+item.vi : '<span class="score">Chưa đúng rồi!</span><br>Câu đúng là: <b>'+item.en+'</b><br>Nghĩa: '+item.vi) + '<div class="tip" style="margin-bottom:0"><b>💡 Mẹo phát âm:</b> '+item.focus+'</div>' + giftLineHTML();
       document.getElementById("nextSlot").innerHTML = nextBtnHTML(); bindNext(); updateStats();
     });
   });
@@ -1828,7 +1917,7 @@ function renderTiles(item){
     if(pct >= 70) state.doneIds[item.id] = true;
     fb.className = "feedback show " + (pct >= 70 ? "good" : "bad"); fb.style.background = "";
     fb.innerHTML = '<span class="score">' + (pct >= 100 ? "🏆 Xếp đúng hết! " : pct >= 70 ? "🎉 Rất tốt! " : pct >= 40 ? "💪 Khá rồi! " : "🌱 Cố lên! ") + pct + '% đúng • +' + res.gained + ' XP' + multNote(res) + '</span>' +
-      '<div class="diff">Câu đúng: ' + diffHtml + '</div><div style="margin-top:6px">Nghĩa: ' + item.vi + '</div><div class="tip" style="margin-bottom:0"><b>💡 Mẹo:</b> ' + item.focus + '</div>';
+      '<div class="diff">Câu đúng: ' + diffHtml + '</div><div style="margin-top:6px">Nghĩa: ' + item.vi + '</div><div class="tip" style="margin-bottom:0"><b>💡 Mẹo:</b> ' + item.focus + '</div>' + giftLineHTML();
     document.getElementById("nextSlot").innerHTML = nextBtnHTML(); bindNext(); updateStats();
   });
 }
@@ -2100,7 +2189,7 @@ function scoreSpeech(item, saidOrAlts){
     fb.innerHTML = '<span class="score">'+(pct>=100?"🏆 Phát âm xuất sắc! ":pct>=80?"🌟 Nói rất rõ! ":"🎉 Đạt rồi! Em nói tốt lắm! ")+pct+'% • +'+res.gained+' XP'+multNote(res)+'</span>' +
       '<div class="heard">Máy nghe em nói: <b>“'+esc(said)+'”</b></div>' +
       (missed.length ? '<div style="margin-top:6px">Có mấy từ máy nghe chưa rõ: <b>'+missed.join(", ")+'</b> — lần sau nói chậm các từ này hơn một chút nhé. Còn lại em nói rất tốt!</div>' : '<div style="margin-top:6px">Em nói đúng mọi từ. Quá giỏi! 🌟</div>') +
-      '<div class="tip" style="margin-bottom:0"><b>💡 Mẹo phát âm:</b> '+item.focus+'</div>';
+      '<div class="tip" style="margin-bottom:0"><b>💡 Mẹo phát âm:</b> '+item.focus+'</div>' + giftLineHTML();
     document.getElementById("nextSlot").innerHTML = nextBtnHTML(); bindNext(); updateStats();
   } else {
     /* Chưa đạt: không khóa, không trừ gì — bé nghe mẫu rồi bấm micro nói lại ngay */
