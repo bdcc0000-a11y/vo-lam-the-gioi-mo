@@ -292,6 +292,54 @@ textarea:focus,input:focus{outline:none;border-color:var(--teal)}
 .unit .gr{margin-top:8px;font-size:13px;font-weight:700}
 .unit.soon{opacity:.6}
 
+/* ===== GAME FEEL: SCENE, FX, RAGE, LOOT, QUESTS ===== */
+.battle{background:linear-gradient(180deg,#BFE7FF 0%,#EAF8FF 58%,#8ED081 58%,#74B963 100%);color:#1D2B16}
+.battle.th-u1{background:linear-gradient(180deg,#AEE3FF 0%,#EAF8FF 58%,#7FC96B 58%,#63AC52 100%)}
+.battle.th-u2{background:linear-gradient(180deg,#FFE0B0 0%,#FFF3DC 58%,#D9A066 58%,#C08247 100%)}
+.battle.th-u3{background:linear-gradient(180deg,#FFC9E6 0%,#FFF0F8 58%,#9AD67E 58%,#7FBF63 100%)}
+.battle.th-u4{background:linear-gradient(180deg,#C4ECFF 0%,#EFFAFF 58%,#A9BFA3 58%,#8CA887 100%)}
+.battle.th-u5{background:linear-gradient(180deg,#9FEBFF 0%,#EFFFFF 58%,#F2D492 58%,#E0B95F 100%)}
+.battle.th-u6{background:linear-gradient(180deg,#FFD9A0 0%,#FFF1D6 58%,#DE5B4B 58%,#C24334 100%)}
+.battle.bossfight{background:linear-gradient(180deg,#FFC9A3 0%,#FFEFE0 58%,#C96F4A 58%,#A8542F 100%)}
+.battle .b-name{color:#1D2B16}
+.battle .b-hptext{color:#3C5A34}
+.battle .b-hp{background:rgba(255,255,255,.85)}
+.b-shadow{width:62px;height:13px;margin:1px auto 0;border-radius:50%;background:rgba(23,48,28,.28)}
+.b-shadow.big{width:96px;height:16px}
+.b-fig{animation:idleBob 2.4s ease-in-out infinite}
+@keyframes idleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.b-fig.enter{animation:enterR .55s cubic-bezier(.2,1.35,.4,1)}
+@keyframes enterR{from{transform:translateX(80px) scale(.5);opacity:0}}
+.proj{position:absolute;top:36px;font-size:30px;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.proj.big{font-size:54px;top:20px}
+.burst{position:absolute;top:14px;font-size:46px;z-index:4;pointer-events:none;animation:burstPop .5s ease-out forwards}
+@keyframes burstPop{0%{transform:scale(.3) rotate(-14deg);opacity:0}30%{opacity:1}100%{transform:scale(1.55) rotate(10deg);opacity:0}}
+.flash{position:absolute;inset:0;background:#FFF3B0;opacity:0;pointer-events:none;z-index:3}
+.flash.go{animation:flashGo .38s ease-out}
+@keyframes flashGo{0%{opacity:.8}100%{opacity:0}}
+.dmgnum.loot{left:31%;right:auto;color:#92600A;font-size:19px}
+.rage-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.rage-lab{font-weight:800;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.rage{flex:1;min-width:110px;height:16px;background:var(--surface2);border:2px solid var(--line);border-radius:99px;overflow:hidden}
+.rage i{display:block;height:100%;background:linear-gradient(90deg,#F59E0B,#DC2626);border-radius:99px;transition:width .45s}
+.rage.full{border-color:#F59E0B;box-shadow:0 0 0 3px rgba(245,158,11,.4)}
+.super-btn{border:none;border-radius:999px;padding:10px 18px;font-weight:800;font-family:"Baloo 2",sans-serif;font-size:15px;background:#F59E0B;color:#431407;box-shadow:0 4px 0 #B45309;min-height:44px}
+.super-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #B45309}
+.super-btn:disabled{opacity:.38;filter:grayscale(.7);box-shadow:none;cursor:not-allowed}
+.super-btn:not(:disabled){animation:pulse .9s infinite}
+.stop.current .node::after{content:"🧑‍🎓";position:absolute;top:-27px;left:50%;transform:translateX(-50%);font-size:23px;animation:bobY 1s ease-in-out infinite}
+@keyframes bobY{0%,100%{margin-top:0}50%{margin-top:-6px}}
+.quests{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px}
+.quest{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.quest h3{font-size:16px}
+.quest p{margin:4px 0 10px;color:var(--muted);font-size:13.5px}
+.qbar{height:12px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.qbar i{display:block;height:100%;background:#F59E0B;border-radius:99px;transition:width .4s}
+.quest .qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap}
+.quest .qprog-t{font-weight:800;font-size:13.5px}
+.quest.done{border-color:var(--green)}
+.quest.claimed{opacity:.62}
+
 footer{color:var(--muted);font-size:13px;text-align:center;margin-top:36px}
 @media(max-width:560px){ .modes{grid-template-columns:1fr 1fr 1fr;gap:8px} .mode-btn{padding:10px 8px}.mode-btn b{font-size:13px}.mode-btn span{display:none}.card{padding:16px}
 .b-fig{font-size:46px}.b-fig.bossfig{font-size:62px}.b-vs{font-size:17px;padding-top:14px}.dmgnum{font-size:18px}.dmgnum.crit{font-size:23px}
@@ -304,6 +352,48 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:36px}
 .player .pinfo .psub{display:none}
 .speeds{margin-left:auto} }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== v7 COMPACT GAME SHELL + GAME FEEL ===== */
+.hero{padding:12px 0 10px;margin-bottom:10px;border-radius:0 0 20px 20px}
+.hero h1{font-size:clamp(22px,4.5vw,30px);margin:8px 0 4px}
+.hero p{font-size:13.5px;max-width:760px}
+.hero .questline{display:none}
+.hero .badge{font-size:11px;padding:5px 10px}
+#gameCard{border:3px solid #F59E0B;box-shadow:0 16px 36px rgba(232,147,12,.28)}
+.journey{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.journey::before{display:none}
+.stop{flex-direction:column;align-items:stretch;gap:8px;margin:0}
+.node{width:54px;height:54px;flex:0 0 54px;font-size:26px;margin:0 auto}
+.node .chk{width:22px;height:22px;font-size:12px;border-width:2px}
+.scard{padding:10px 12px;text-align:center}
+.scard h3{font-size:15.5px}
+.scard p{display:none}
+.scard .place{font-size:10.5px}
+.scard .sfoot{justify-content:center;margin-top:8px;gap:8px}
+.sreward{display:none}
+.sstars{font-size:15px}
+.scard .btn{padding:9px 12px;font-size:13.5px;min-height:40px}
+.xtabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 4px}
+.xtab{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;font-family:"Baloo 2",sans-serif;box-shadow:var(--shadow)}
+.xtab.active{background:#F59E0B;border-color:#F59E0B;color:#1A1200}
+.xpanel{display:none;margin-top:12px!important}
+.xpanel.open{display:block}
+.battle{min-height:196px;align-items:center}
+.battle::after{content:"✨ ⭐ ✨";position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:13px;letter-spacing:10px;opacity:.75;pointer-events:none}
+.b-fig{font-size:78px}
+.b-fig.bossfig{font-size:106px}
+.b-vs{font-size:27px;animation:pop 1.1s ease-in-out infinite;text-shadow:0 2px 0 rgba(255,255,255,.7)}
+.opt{border-width:3px;border-radius:16px;box-shadow:0 3px 0 var(--line);font-size:16.5px}
+.mascot{margin-bottom:10px}
+.mavatar{width:46px;height:46px;flex-basis:46px;font-size:25px}
+.mbubble{font-size:13.5px;padding:8px 12px}
+footer{margin-top:22px}
+@media(max-width:560px){
+  .journey{grid-template-columns:repeat(2,1fr)}
+  .b-fig{font-size:60px}.b-fig.bossfig{font-size:82px}
+  .battle{min-height:164px}
+  .xtab{padding:9px 12px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -324,23 +414,13 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:36px}
 
 <header class="hero">
   <div class="wrap">
-    <span class="badge">📚 TIẾNG ANH LỚP 6 • SÁCH GLOBAL SUCCESS • CÂU NGẮN DỄ HỌC</span>
-    <h1>Học tiếng Anh lớp 6 <em>như chơi game</em> 🎮</h1>
-    <p>Game bám sát chương trình Tiếng Anh lớp 6 (sách Global Success — Kết nối tri thức): 6 Unit đầu của học kỳ 1, mỗi Unit là một chặng phiêu lưu. Câu tiếng Anh rất ngắn — chỉ 5 đến 7 từ — luôn có nghĩa tiếng Việt và từ vựng đi kèm, nghe lại bao nhiêu lần cũng được. Trả lời đúng là ra đòn đánh quái, trả lời sai thì nghe lại và làm lại. Học mà như chơi!</p>
-    <div class="questline">
-      <span>📖 Đúng chương trình lớp 6</span><span>🎧 Câu ngắn, nghe lại thoải mái</span><span>🧩 Xếp từ thay cho gõ chữ</span><span>⚔️ Đánh quái dễ thương</span><span>⭐ Dễ ăn 3 sao</span><span>🏆 8 huy hiệu</span>
-    </div>
+    <span class="badge">📚 LỚP 6 • GLOBAL SUCCESS • HỌC KỲ 1</span>
+    <h1>English Quest — <em>đánh quái học tiếng Anh</em> ⚔️</h1>
+    <p>Nghe câu ngắn → trả lời đúng để ra đòn → hạ quái, qua ải, săn 3 ⭐. Nghe lại thoải mái, sai cũng không sao!</p>
   </div>
 </header>
 
 <main class="wrap">
-  <!-- JOURNEY MAP -->
-  <section aria-label="Bản đồ hành trình">
-    <h2 style="font-size:24px">🗺️ Bản đồ 6 Unit — Học kỳ 1 lớp 6</h2>
-    <p style="color:var(--muted);margin:4px 0 16px;font-size:14.5px">Mỗi chặng là một Unit trong sách Tiếng Anh lớp 6, gồm 5 trận đấu nhỏ với các bạn quái dễ thương. Trả lời đúng để ra đòn; trả lời sai quái chỉ trừ ít HP thôi, đừng sợ! Học xong chặng này mới mở được chặng tiếp theo. Chơi lại chặng cũ bất cứ lúc nào để săn đủ 3 ⭐.</p>
-    <div class="journey" id="journey"></div>
-  </section>
-
   <!-- ARENA -->
   <section class="card" id="gameCard" aria-live="polite" style="margin-top:10px">
     <div class="cfetti" id="cfetti"></div>
@@ -363,8 +443,32 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:36px}
     <div class="achtoast" id="achToast"></div>
   </section>
 
+
+  <!-- JOURNEY MAP -->
+  <section aria-label="Bản đồ hành trình">
+    <h2 style="font-size:20px">🗺️ Chọn chặng — 6 Unit lớp 6</h2>
+    <p style="color:var(--muted);margin:4px 0 12px;font-size:14px">Qua chặng trước để mở chặng sau — bấm vào chặng là vào trận ngay ở Đấu trường phía trên!</p>
+    <div class="journey" id="journey"></div>
+  </section>
+
+  <!-- EXTRA TABS -->
+  <div class="xtabs" role="tablist" aria-label="Mục phụ — bấm để mở">
+    <button class="xtab" data-group="quests">🎯 Nhiệm vụ săn thưởng</button>
+    <button class="xtab" data-group="practice">🏋️ Sân tập tự do</button>
+    <button class="xtab" data-group="ach">🏆 Huy hiệu</button>
+    <button class="xtab" data-group="lib">📚 Thư viện 18 câu</button>
+    <button class="xtab" data-group="prog">📖 Chương trình &amp; bí kíp</button>
+  </div>
+
+  <!-- DAILY QUESTS -->
+  <section class="section xpanel" data-group="quests">
+    <h2>🎯 Nhiệm vụ săn thưởng</h2>
+    <p class="lead">Làm xong nhiệm vụ là bấm <b>Nhận thưởng</b> lấy xu vàng mua vật phẩm đánh Boss. Tiến độ tính trong phiên chơi này.</p>
+    <div class="quests" id="quests"></div>
+  </section>
+
   <!-- FREE PRACTICE -->
-  <section class="section">
+  <section class="section xpanel" data-group="practice">
     <h2>🏋️ Sân tập tự do</h2>
     <p class="lead">Ngoài các chặng theo Unit, em vào sân tập để luyện riêng từng kỹ năng. Ở sân tập có khiên bảo vệ nên không mất HP — sai thoải mái, vẫn được cộng XP!</p>
     <div class="modes" role="tablist" aria-label="Chế độ luyện tự do">
@@ -385,21 +489,21 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:36px}
   </section>
 
   <!-- ACHIEVEMENTS -->
-  <section class="section">
+  <section class="section xpanel" data-group="ach">
     <h2>🏆 Huy hiệu thành tích</h2>
     <p class="lead">Săn đủ 8 huy hiệu để trở thành Ngôi sao tiếng Anh lớp 6.</p>
     <div class="shelf" id="shelf"></div>
   </section>
 
   <!-- CURRICULUM -->
-  <section class="section">
+  <section class="section xpanel" data-group="prog">
     <h2>📚 Chương trình Tiếng Anh lớp 6 — Global Success</h2>
     <p class="lead">Sách giáo khoa Tiếng Anh 6 (bộ Kết nối tri thức với cuộc sống — Global Success) có 12 Unit cho cả năm học. Game này làm trước <b>Học kỳ 1: Unit 1–6</b> — mỗi Unit là một chặng chơi ở bản đồ phía trên. Unit 7–12 thuộc học kỳ 2, sẽ là phần tiếp theo của game.</p>
     <div class="units" id="units"></div>
   </section>
 
   <!-- HOW -->
-  <section class="section">
+  <section class="section xpanel" data-group="prog">
     <h2>Bí kíp học giỏi tiếng Anh</h2>
     <p class="lead">Cách học chuẩn của học sinh giỏi: nghe nhiều lần → xếp từ → nói to theo mẫu → ôn lại ngày hôm sau.</p>
     <div class="how">
@@ -412,13 +516,13 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:36px}
   </section>
 
   <!-- LIBRARY -->
-  <section class="section">
+  <section class="section xpanel" data-group="lib">
     <h2>📚 Thư viện 18 câu mẫu lớp 6</h2>
     <p class="lead">18 câu ngắn của 6 Unit học kỳ 1 — bấm nghe từng câu bất cứ lúc nào để luyện tai và nói nhại theo. Giọng đọc chậm, rõ, dễ bắt chước.</p>
     <div class="lib" id="lib"></div>
   </section>
 
-  <footer>Chương trình: Tiếng Anh lớp 6 — Global Success (Kết nối tri thức) • Giọng đọc tiếng Anh Mỹ, thu chậm cho học sinh • Chế độ Nói cần trình duyệt Chrome/Edge và cho phép dùng micro • Điểm, xu và tiến trình chỉ tính trong phiên chơi này</footer>
+  <footer>English Quest Lớp 6 — Global Success • Giọng Mỹ đọc chậm • Chế độ Nói cần Chrome/Edge + micro • Tiến trình tính trong phiên chơi này</footer>
 </main>
 
 <audio id="player" preload="auto"></audio>
@@ -561,7 +665,7 @@ var ACH = [
 ];
 
 var state = { mode:"listen", topic:"all", queue:[], idx:0, xp:0, streak:0, bestStreak:0, correct:0, answered:0, doneIds:{}, speed:1, locked:false };
-var G = { coins:0, inMission:false, missionIdx:-1, plan:[], q:0, php:100, shield:false, heals:0, enemy:null, combo:0, bestCombo:0, mCorrect:0, mAnswered:0, stars:{}, done:{}, ach:{}, curMode:"listen" };
+var G = { coins:0, inMission:false, missionIdx:-1, plan:[], q:0, php:100, shield:false, heals:0, enemy:null, combo:0, bestCombo:0, mCorrect:0, mAnswered:0, stars:{}, done:{}, ach:{}, curMode:"listen", rage:0, bag:{ potion:1, shield:0 }, kills:0 };
 var player = document.getElementById("player");
 var stage = document.getElementById("stage");
 var currentAudio = null;
@@ -623,6 +727,7 @@ function confetti(){
 
 /* ---------- stats / HUD ---------- */
 function updateStats(){
+  var _ha = document.querySelector(".hud-av"); if(_ha) _ha.textContent = heroEmoji();
   document.getElementById("stXP").textContent = state.xp + " XP";
   document.getElementById("stCoins").textContent = G.coins;
   document.getElementById("stStreak").textContent = state.streak;
@@ -675,8 +780,10 @@ function unlockAch(id){
 function scoreQuestion(pct){
   state.answered++;
   var correct = pct >= 70, partial = !correct && pct >= 40;
-  if(correct){ state.correct++; state.streak++; G.combo++; }
-  else { state.streak = 0; G.combo = 0; }
+  if(correct){ state.correct++; state.streak++; G.combo++; Q.correct++; G.rage = Math.min(100, G.rage + 34); }
+  else if(partial){ G.rage = Math.min(100, G.rage + 17); }
+  else { state.streak = 0; G.combo = 0; G.rage = Math.max(0, G.rage - 10); }
+  renderQuests();
   if(state.streak > state.bestStreak) state.bestStreak = state.streak;
   if(G.combo > G.bestCombo) G.bestCombo = G.combo;
   var mult = G.combo >= 5 ? 3 : (G.combo >= 3 ? 2 : 1);
@@ -695,7 +802,8 @@ function scoreQuestion(pct){
   if(correct) mascotSay(pick(CHEERS) + (mult > 1 ? " Combo ×" + mult + " — XP nhân " + mult + "!" : ""));
   else if(partial) mascotSay("Khá rồi, được một nửa! Nhìn những từ màu đỏ — đó là từ mình cần luyện thêm nhé.");
   else mascotSay(pick(OOPS) + (G.inMission && G.php <= 30 && G.php > 0 ? " Cẩn thận — HP chỉ còn " + G.php + "! Dùng xu mua 🧪 Bình máu để hồi sức nhé!" : ""));
-  updateStats(); updateMHud();
+  if(correct && G.rage >= 100 && G.enemy && G.enemy.hp > 0) mascotSay("🔥 THANH NỘ ĐÃ ĐẦY 100/100! Sang câu tiếp theo, nhớ bấm nút 💥 SIÊU CHIÊU trong đấu trường để tung đòn lửa siêu mạnh vào quái nhé!");
+  updateStats(); updateMHud(); updateRageUI();
   return { gained:gained, mult:mult, correct:correct, partial:partial, combat:combat };
 }
 function multNote(res){ return res.mult > 1 ? ' <span style="font-size:14px">(Combo ×' + res.mult + ')</span>' : ''; }
@@ -710,6 +818,121 @@ function floatNum(side, text, cls){
   fx.appendChild(s);
   setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 1250);
 }
+/* ---------- GAME FEEL: hero growth, rage, projectiles, loot, quests ---------- */
+function heroLevel(){ return Math.floor(state.xp/100)+1; }
+function heroEmoji(){ var l = heroLevel(); return l>=5 ? "🧙" : (l>=3 ? "🦸" : "🧑‍🎓"); }
+function heroAtk(){ return 10 + (heroLevel()-1)*2; }
+function updateRageUI(){
+  var f = document.getElementById("rageFill"), r = document.getElementById("rageBar"), sb = document.getElementById("superBtn"), rt = document.getElementById("rageTxt");
+  if(f) f.style.width = G.rage + "%";
+  if(r) r.classList.toggle("full", G.rage >= 100);
+  if(rt) rt.textContent = "🔥 Nộ " + G.rage + "/100";
+  if(sb) sb.disabled = state.locked || G.rage < 100 || !G.enemy || G.enemy.hp <= 0;
+}
+function flashFx(){ var f = document.getElementById("bflash"); if(!f) return; f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+function burstFx(onEnemy, big){
+  var box = document.getElementById("battleBox"); if(!box) return;
+  var b = document.createElement("span");
+  b.className = "burst"; b.textContent = big ? "💥" : "✨";
+  b.style.left = onEnemy ? "63%" : "19%";
+  if(big) b.style.fontSize = "66px";
+  box.appendChild(b);
+  setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); }, 520);
+}
+function shootFx(fromHero, big){
+  var box = document.getElementById("battleBox"); if(!box) return;
+  var s = document.createElement("span");
+  s.className = "proj" + (big ? " big" : "");
+  s.textContent = big ? "🔥" : (fromHero ? "⚡" : "💢");
+  var from = fromHero ? 21 : 65, to = fromHero ? 65 : 21;
+  s.style.left = from + "%";
+  box.appendChild(s);
+  if(s.animate){
+    s.animate([
+      { left: from + "%", transform: "translateY(0)" },
+      { left: ((from+to)/2) + "%", transform: "translateY(-18px)" },
+      { left: to + "%", transform: "translateY(0)" }
+    ], { duration: big ? 480 : 340, easing: "ease-in", fill: "forwards" });
+  } else { s.style.left = to + "%"; }
+  setTimeout(function(){ burstFx(fromHero, big); if(s.parentNode) s.parentNode.removeChild(s); }, big ? 470 : 330);
+}
+function killEnemy(e, dmg){
+  e.hp = 0;
+  var bonus = e.boss ? 12 : 3; G.coins += bonus;
+  showPop("🪙 +" + bonus, "coin");
+  G.kills++; Q.kills = G.kills;
+  unlockAch("slay"); if(e.boss) unlockAch("bossslayer");
+  var lootTxt = "", roll = Math.random();
+  if(e.boss || roll < 0.30){ G.bag.potion++; lootTxt = " Rơi thêm 🧪 <b>Bình máu ×1</b> vào 🎒 Túi đồ!"; }
+  else if(roll < 0.55){ G.bag.shield++; lootTxt = " Rơi thêm 🛡️ <b>Khiên phép ×1</b> vào 🎒 Túi đồ!"; }
+  else if(roll < 0.70){ G.coins += 10; lootTxt = " Nhặt thêm 💎 <b>Ngọc quý +10 xu</b>!"; }
+  setTimeout(function(){ floatNum("enemy", "🎁 CHIẾN LỢI PHẨM!", "loot"); }, 520);
+  blog("💥 Đòn đánh " + dmg + " sát thương — <b>HẠ GỤC " + e.name + "!</b> Chiến lợi phẩm: +" + bonus + " xu 🪙." + lootTxt + (e.boss ? " BOSS CHẶNG ĐÃ GỤC NGÃ! 👑" : ""));
+  tone(1568,0,.12,"square",.07); tone(2093,.1,.2,"square",.07);
+  renderQuests(); refreshSkillBtns(); updateRageUI(); updateStats();
+}
+function useSuper(){
+  if(state.locked || G.rage < 100 || !G.enemy || G.enemy.hp <= 0) return;
+  G.rage = 0;
+  var e = G.enemy;
+  var dmg = 55 + (heroLevel()-1)*5;
+  var heroFig = document.getElementById("heroFig"), enemyFig = document.getElementById("enemyFig");
+  if(heroFig){ heroFig.classList.add("lunge"); setTimeout(function(){ heroFig.classList.remove("lunge"); }, 480); }
+  shootFx(true, true); flashFx();
+  var box = document.getElementById("battleBox");
+  if(box){ box.classList.add("hurt"); setTimeout(function(){ box.classList.remove("hurt"); }, 460); }
+  tone(392,0,.2,"sawtooth",.1); tone(784,.12,.25,"sawtooth",.09); tone(1568,.24,.3,"square",.07);
+  e.hp -= dmg;
+  setTimeout(function(){
+    if(enemyFig){ enemyFig.classList.add("hit"); setTimeout(function(){ enemyFig.classList.remove("hit"); }, 480); }
+    floatNum("enemy", "-" + dmg + " 💥 SIÊU CHIÊU!", "crit");
+  }, 470);
+  if(e.hp <= 0){
+    setTimeout(function(){ if(enemyFig) enemyFig.classList.add("die"); }, 520);
+    killEnemy(e, dmg);
+  } else {
+    blog("💥💥 <b>SIÊU CHIÊU NỘ KHÍ!</b> Quả cầu lửa của bạn thiêu đốt " + e.name + ": <b>-" + dmg + " HP</b>! Quái còn " + e.hp + " HP. Thanh Nộ đã cạn — trả lời đúng tiếp để nạp lại nhé!");
+  }
+  mascotSay("SIÊU CHIÊU!!! 💥 Đòn lửa mạnh quá đi! Học giỏi thì đánh cũng giỏi — đúng chất game thủ tiếng Anh!");
+  updateArenaBars(); updateRageUI(); updateStats();
+}
+
+/* ---------- DAILY QUESTS (session) ---------- */
+var QUESTS = [
+ {id:"q_correct", icon:"🎯", name:"Tay nghe siêu đẳng", desc:"Trả lời đúng 10 câu (cả trong chặng lẫn sân tập)", target:10, reward:20},
+ {id:"q_kills", icon:"⚔️", name:"Dũng sĩ diệt quái", desc:"Hạ gục 3 con quái trong các trận đấu", target:3, reward:25},
+ {id:"q_stage", icon:"🗺️", name:"Chinh phục bản đồ", desc:"Hoàn thành 1 chặng bất kỳ trên bản đồ 6 Unit", target:1, reward:30},
+ {id:"q_combo", icon:"🔥", name:"Bậc thầy Combo", desc:"Đạt chuỗi 5 câu đúng liên tiếp", target:5, reward:25}
+];
+var Q = { correct:0, kills:0, stages:0, claimed:{} };
+function questVal(q){
+  if(q.id==="q_correct") return Q.correct;
+  if(q.id==="q_kills") return Q.kills;
+  if(q.id==="q_stage") return Q.stages;
+  return G.bestCombo;
+}
+function renderQuests(){
+  var el = document.getElementById("quests"); if(!el) return;
+  el.innerHTML = QUESTS.map(function(q){
+    var raw = questVal(q), v = Math.min(raw, q.target), done = raw >= q.target, claimed = !!Q.claimed[q.id];
+    return '<div class="quest' + (done ? " done" : "") + (claimed ? " claimed" : "") + '"><h3>' + q.icon + " " + q.name + '</h3><p>' + q.desc + '</p>' +
+    '<div class="qbar"><i style="width:' + (v/q.target*100) + '%"></i></div>' +
+    '<div class="qfoot"><span class="qprog-t">' + v + "/" + q.target + (claimed ? " • ✔ Đã nhận" : (done ? " • 🎉 Hoàn thành!" : "")) + '</span>' +
+    (claimed ? '<span style="font-weight:800;color:var(--green)">🪙 +' + q.reward + '</span>' : '<button class="btn btn-amber" data-claim="' + q.id + '"' + (done ? "" : " disabled") + ' style="padding:8px 14px;font-size:13.5px;min-height:40px">Nhận 🪙 ' + q.reward + ' xu</button>') + '</div></div>';
+  }).join("");
+  el.querySelectorAll("[data-claim]").forEach(function(b){
+    b.addEventListener("click", function(){ claimQuest(b.getAttribute("data-claim")); });
+  });
+}
+function claimQuest(id){
+  var q = null; QUESTS.forEach(function(x){ if(x.id===id) q = x; });
+  if(!q || Q.claimed[id] || questVal(q) < q.target) return;
+  Q.claimed[id] = true; G.coins += q.reward;
+  sfx("coin"); confetti(); showPop("🪙 +" + q.reward, "coin");
+  mascotSay("Nhận thưởng nhiệm vụ <b>" + q.name + "</b>: +" + q.reward + " xu! Để dành xu mua vật phẩm cho trận Boss nhé!");
+  updateStats(); renderQuests(); refreshSkillBtns();
+}
+
 function setupBattle(){
   var arena = document.getElementById("arena");
   arena.style.display = "block";
@@ -730,29 +953,37 @@ function setupBattle(){
 function renderArena(logText){
   var arena = document.getElementById("arena");
   var e = G.enemy; if(!e) { arena.style.display = "none"; return; }
-  var lvl = Math.floor(state.xp/100)+1;
+  var lvl = heroLevel();
   var heroPct = G.inMission ? Math.max(0, G.php) : 100;
+  var theme = G.inMission ? MISSIONS[G.missionIdx].topic : "free";
   arena.innerHTML =
-   '<div class="battle' + (e.boss ? " bossfight" : "") + '" id="battleBox">' +
-    '<div class="b-side"><div class="b-fig" id="heroFig">🧑‍🎓</div><div class="b-name" id="heroName">Bạn • Level ' + lvl + (G.shield ? ' 🛡️' : '') + '</div>' +
+   '<div class="battle th-' + theme + (e.boss ? " bossfight" : "") + '" id="battleBox">' +
+    '<div class="flash" id="bflash"></div>' +
+    '<div class="b-side"><div class="b-fig" id="heroFig">' + heroEmoji() + '</div><div class="b-shadow"></div><div class="b-name" id="heroName">Bạn • Lv ' + lvl + ' ⚔️' + heroAtk() + (G.shield ? ' 🛡️' : '') + '</div>' +
     '<div class="b-hp"><i id="heroHp" style="width:' + heroPct + '%"></i></div><div class="b-hptext" id="heroHpTxt">' + (G.inMission ? ("HP " + Math.max(0,G.php) + "/100") : "HP luyện tập ∞") + '</div></div>' +
     '<div class="b-vs">VS</div>' +
-    '<div class="b-side"><div class="b-fig' + (e.boss ? " bossfig" : "") + '" id="enemyFig">' + e.emoji + '</div><div class="b-name">' + (e.boss ? "👑 " : "") + e.name + '</div>' +
+    '<div class="b-side"><div class="b-fig' + (e.boss ? " bossfig" : "") + '" id="enemyFig">' + e.emoji + '</div><div class="b-shadow' + (e.boss ? " big" : "") + '"></div><div class="b-name">' + (e.boss ? "👑 " : "") + e.name + '</div>' +
     '<div class="b-hp foe"><i id="enemyHp" style="width:' + Math.max(0, e.hp/e.max*100) + '%"></i></div><div class="b-hptext" id="enemyHpTxt">HP ' + Math.max(0,e.hp) + '/' + e.max + '</div></div>' +
     '<div class="b-fx" id="bfx"></div></div>' +
    '<div class="b-log" id="blog">' + logText + '</div>' +
-   (G.inMission ? '<div class="b-skills"><span class="b-skill-t">⚡ Kỹ năng:</span>' +
-     '<button class="b-skill" id="healBtn">🧪 Bình máu +35 HP • 15 xu</button>' +
-     '<button class="b-skill" id="shieldBtn">🛡️ Khiên phép • 10 xu</button></div>' : '');
-  var hb = document.getElementById("healBtn"), sb = document.getElementById("shieldBtn");
+   '<div class="rage-row"><span class="rage-lab" id="rageTxt">🔥 Nộ ' + G.rage + '/100</span><div class="rage' + (G.rage>=100 ? " full" : "") + '" id="rageBar"><i id="rageFill" style="width:' + G.rage + '%"></i></div><button class="super-btn" id="superBtn">💥 SIÊU CHIÊU</button></div>' +
+   (G.inMission ? '<div class="b-skills"><span class="b-skill-t">🎒 Túi đồ:</span>' +
+     '<button class="b-skill" id="healBtn">🧪 Bình máu</button>' +
+     '<button class="b-skill" id="shieldBtn">🛡️ Khiên phép</button></div>' : '');
+  var hb = document.getElementById("healBtn"), sb = document.getElementById("shieldBtn"), sup = document.getElementById("superBtn");
   if(hb) hb.addEventListener("click", useHeal);
   if(sb) sb.addEventListener("click", useShield);
-  refreshSkillBtns();
+  if(sup) sup.addEventListener("click", useSuper);
+  var ef = document.getElementById("enemyFig");
+  if(ef){ ef.classList.add("enter"); setTimeout(function(){ ef.classList.remove("enter"); }, 580); }
+  refreshSkillBtns(); updateRageUI();
 }
 function refreshSkillBtns(){
   var hb = document.getElementById("healBtn"), sb = document.getElementById("shieldBtn");
-  if(hb){ hb.disabled = state.locked || G.coins < 15 || G.php >= 100 || G.heals >= 2; hb.textContent = "🧪 Bình máu +35 HP • 15 xu" + (G.heals >= 2 ? " (đã dùng hết)" : " (còn " + (2-G.heals) + ")"); }
-  if(sb){ sb.disabled = state.locked || G.coins < 10 || G.shield; sb.textContent = "🛡️ Khiên phép • 10 xu" + (G.shield ? " (đang bật)" : ""); }
+  if(hb){ var fp = G.bag.potion > 0; hb.disabled = state.locked || G.php >= 100 || G.heals >= 2 || (!fp && G.coins < 15);
+    hb.textContent = "🧪 Bình máu +35 HP • " + (fp ? ("túi còn " + G.bag.potion + " — dùng miễn phí") : "mua 15 xu") + (G.heals >= 2 ? " (hết lượt dùng)" : ""); }
+  if(sb){ var fs = G.bag.shield > 0; sb.disabled = state.locked || G.shield || (!fs && G.coins < 10);
+    sb.textContent = "🛡️ Khiên phép • " + (fs ? ("túi còn " + G.bag.shield + " — dùng miễn phí") : "mua 10 xu") + (G.shield ? " (đang bật)" : ""); }
 }
 function updateArenaBars(){
   var e = G.enemy; if(!e) return;
@@ -764,8 +995,11 @@ function updateArenaBars(){
   if(ht && G.inMission) ht.textContent = "HP " + Math.max(0,G.php) + "/100";
 }
 function useHeal(){
-  if(state.locked || !G.inMission || G.coins < 15 || G.php >= 100 || G.heals >= 2) return;
-  G.coins -= 15; G.heals++; G.php = Math.min(100, G.php + 35);
+  if(state.locked || !G.inMission || G.php >= 100 || G.heals >= 2) return;
+  if(G.bag.potion > 0){ G.bag.potion--; }
+  else if(G.coins >= 15){ G.coins -= 15; }
+  else return;
+  G.heals++; G.php = Math.min(100, G.php + 35);
   sfx("coin");
   renderArena("🧪 Bạn uống <b>Bình máu</b>: hồi phục lên <b>" + G.php + "/100 HP</b>. Còn " + G.coins + " xu 🪙 — giữ xu cho trận Boss nhé!");
   floatNum("hero", "+35 HP", "heal");
@@ -773,8 +1007,11 @@ function useHeal(){
   mascotSay("Hồi máu khôn ngoan đấy! HP đầy là tự tin đánh Boss hẳn lên.");
 }
 function useShield(){
-  if(state.locked || !G.inMission || G.coins < 10 || G.shield) return;
-  G.coins -= 10; G.shield = true;
+  if(state.locked || !G.inMission || G.shield) return;
+  if(G.bag.shield > 0){ G.bag.shield--; }
+  else if(G.coins >= 10){ G.coins -= 10; }
+  else return;
+  G.shield = true;
   sfx("unlock");
   renderArena("🛡️ <b>Khiên phép đã bật!</b> Đòn đánh trả tiếp theo của quái sẽ bị chặn sạch. Yên tâm trả lời câu này thật chuẩn nhé!");
   updateStats(); updateMHud();
@@ -786,47 +1023,47 @@ function resolveCombat(pct){
   var heroFig = document.getElementById("heroFig"), enemyFig = document.getElementById("enemyFig");
   function lunge(el, cls){ if(!el) return; el.classList.add(cls); setTimeout(function(){ el.classList.remove(cls); }, 480); }
   function hitFx(el){ if(!el) return; el.classList.add("hit"); setTimeout(function(){ el.classList.remove("hit"); }, 480); }
-  if(pct >= 50){
-    var dmg = pct + Math.max(0, G.combo - 1) * 3;
+  if(pct >= 50 && e.hp > 0){
+    var dmg = pct + Math.max(0, G.combo - 1) * 3 + (heroAtk() - 10);
     if(pct >= 100){ dmg = Math.round(dmg * 1.3); info.crit = true; }
     info.dmg = dmg; e.hp -= dmg;
-    lunge(heroFig, "lunge"); hitFx(enemyFig);
-    floatNum("enemy", "-" + dmg + (info.crit ? " 💥 CHÍ MẠNG!" : ""), info.crit ? "crit" : "");
+    lunge(heroFig, "lunge"); shootFx(true, info.crit);
+    if(info.crit) flashFx();
+    tone(720,0,.08,"square",.05);
+    (function(dd, cr){ setTimeout(function(){ hitFx(enemyFig); floatNum("enemy", "-" + dd + (cr ? " 💥 CHÍ MẠNG!" : ""), cr ? "crit" : ""); }, 330); })(dmg, info.crit);
     if(e.hp <= 0){
-      e.hp = 0; info.killed = true;
-      if(enemyFig) enemyFig.classList.add("die");
-      var bonus = e.boss ? 12 : 3; G.coins += bonus;
-      showPop("🪙 +" + bonus, "coin");
-      unlockAch("slay"); if(e.boss) unlockAch("bossslayer");
-      blog("💥 Đòn đánh " + dmg + " sát thương — <b>HẠ GỤC " + e.name + "!</b> Chiến lợi phẩm: +" + bonus + " xu 🪙." + (e.boss ? " BOSS CHẶNG ĐÃ GỤC NGÃ! 👑" : ""));
-      tone(1568,0,.12,"square",.07); tone(2093,.1,.2,"square",.07);
+      info.killed = true;
+      setTimeout(function(){ if(enemyFig) enemyFig.classList.add("die"); }, 360);
+      killEnemy(e, dmg);
     } else {
       blog("⚔️ Đòn đánh trúng " + e.name + ": <b>-" + dmg + " HP</b>" + (info.crit ? " — ĐÒN CHÍ MẠNG!" : "") + " Quái còn " + e.hp + " HP.");
     }
   }
-  if(pct < 70 && !info.killed){
+  if(pct < 70 && !info.killed && e.hp > 0){
     var edmg = pct < 50 ? (e.boss ? 12 : 8) : (e.boss ? 6 : 4);
     var prefix = pct >= 50 ? ("⚔️ Bạn gây -" + info.dmg + " HP, nhưng " + e.name + " vẫn kịp phản công: ") : ("😖 " + e.name + " tấn công bạn: ");
-    lunge(enemyFig, "lungeL");
+    lunge(enemyFig, "lungeL"); shootFx(false, false);
     if(!G.inMission){
       info.blocked = true;
       blog("🛡️ " + e.name + " lao tới phản công — <b>Khiên luyện tập chặn sạch!</b> Ở sân tập bạn không mất HP. Vào chặng thật thì đòn này trừ HP thật đấy!");
     } else if(G.shield){
       G.shield = false; info.blocked = true;
       var hn = document.getElementById("heroName");
-      if(hn) hn.textContent = "Bạn • Level " + (Math.floor(state.xp/100)+1);
+      if(hn) hn.textContent = "Bạn • Lv " + heroLevel() + " ⚔️" + heroAtk();
       floatNum("hero", "🛡️ CHẶN!", "block");
       blog(prefix + "<b>Khiên phép đã chặn toàn bộ sát thương!</b> Khiên vỡ sau đòn này. HP vẫn nguyên " + G.php + "/100.");
     } else {
       G.php -= edmg; if(G.php < 0) G.php = 0; info.taken = edmg;
-      hitFx(heroFig);
-      floatNum("hero", "-" + edmg + " HP", "hurt");
-      var box = document.getElementById("battleBox");
-      if(box){ box.classList.add("hurt"); setTimeout(function(){ box.classList.remove("hurt"); }, 460); }
+      (function(dd){ setTimeout(function(){
+        hitFx(heroFig);
+        floatNum("hero", "-" + dd + " HP", "hurt");
+        var box = document.getElementById("battleBox");
+        if(box){ box.classList.add("hurt"); setTimeout(function(){ box.classList.remove("hurt"); }, 460); }
+      }, 330); })(edmg);
       blog(prefix + "bạn mất <b>-" + edmg + " HP</b> (còn " + G.php + "/100)." + (pct >= 50 ? " Muốn quái không phản công, hãy đúng từ 70% trở lên!" : (G.php <= 30 && G.php > 0 ? " ⚠️ HP nguy cấp — cân nhắc dùng 🧪 Bình máu!" : "")));
     }
   }
-  updateArenaBars(); refreshSkillBtns();
+  updateArenaBars(); refreshSkillBtns(); updateRageUI();
   return info;
 }
 
@@ -930,7 +1167,7 @@ function buildPlan(m){
 }
 function loadMission(i, scroll){
   G.inMission = true; G.missionIdx = i; G.plan = buildPlan(MISSIONS[i]);
-  G.q = 0; G.php = 100; G.shield = false; G.heals = 0; G.enemy = null; G.combo = 0; G.mCorrect = 0; G.mAnswered = 0; state.locked = false;
+  G.q = 0; G.php = 100; G.shield = false; G.heals = 0; G.enemy = null; G.combo = 0; G.mCorrect = 0; G.mAnswered = 0; state.locked = false; G.rage = 0;
   renderBriefing();
   if(scroll) document.getElementById("gameCard").scrollIntoView({behavior:"smooth", block:"start"});
 }
@@ -950,7 +1187,7 @@ function renderBriefing(){
   var best = G.stars[G.missionIdx] || 0;
   stage.innerHTML = '<div class="brief"><div class="bic">' + m.icon + '</div>' +
     '<div class="bplace">Chặng ' + (G.missionIdx+1) + ' • ' + m.place + '</div><h2>' + m.name + '</h2><p>' + m.desc + '</p>' +
-    '<div class="rules"><span>⚔️ 5 trận đấu nhỏ: mỗi câu là một đòn đánh quái</span><span>🛡️ Bạn có 100 HP — trả lời sai quái đánh trả trừ HP (Boss trừ 12)</span><span>💥 Đúng 100% = đòn CHÍ MẠNG hạ quái ngay</span><span>🔥 Đúng liên tiếp: Combo nhân XP ×2, ×3</span><span>⭐ HP còn ≥ 70 = 3 sao</span><span>🧩 Bài Xếp từ: chạm thẻ từ theo thứ tự, không phải gõ chữ</span><span>🧪 Dùng xu mua Bình máu &amp; Khiên phép ngay trong trận</span></div>' +
+    '<div class="rules"><span>⚔️ Đúng = ra đòn • Sai = quái đánh trả</span><span>💥 Đúng 100% = CHÍ MẠNG</span><span>🔥 Đúng liên tiếp nạp Nộ → bấm 💥 SIÊU CHIÊU</span><span>⭐ Giữ HP ≥ 70 = 3 sao • 🎁 Hạ quái rơi đồ vào Túi đồ</span></div>' +
     (best ? '<p style="margin-top:10px">Kỷ lục chặng này: <span class="sstars" style="font-size:21px">' + starStr(best) + '</span></p>' : '') +
     '<div class="actions" style="justify-content:center"><button class="btn ' + (m.boss ? "btn-boss" : "btn-amber") + '" id="startBtn" style="font-size:17px;padding:14px 28px">' + (m.boss ? "🧧 THÁCH ĐẤU BOSS TẾT" : "🚀 Bắt đầu chặng " + (G.missionIdx+1)) + '</button></div></div>';
   document.getElementById("startBtn").addEventListener("click", function(){ sfx("unlock"); renderQuestion(); });
@@ -968,6 +1205,7 @@ function renderMissionComplete(){
   if(m.boss) unlockAch("boss");
   var allDone = MISSIONS.every(function(_,i){ return !!G.done[i]; });
   if(allDone) unlockAch("world");
+  Q.stages++; renderQuests();
   sfx("win"); confetti();
   document.getElementById("qMeta").textContent = "🏁 MISSION COMPLETE — HOÀN THÀNH CHẶNG";
   document.getElementById("qCount").textContent = "Chặng " + (G.missionIdx+1) + " / " + MISSIONS.length;
@@ -1012,7 +1250,7 @@ function startRound(){
   exitToFree();
   var p = pool();
   state.queue = shuffle(p).slice(0, Math.min(10, p.length));
-  state.idx = 0; state.locked = false; G.combo = 0;
+  state.idx = 0; state.locked = false; G.combo = 0; G.rage = 0;
   mascotSay("Vào sân tập nào! Nghe bằng tai, xếp từ bằng tay, nói thật to. Sai cũng không mất HP đâu — khiên luyện tập chặn hết, cứ thử hết mình nhé!");
   renderQuestion();
 }
@@ -1320,7 +1558,22 @@ document.querySelectorAll("#topics .chip").forEach(function(c){
   });
 });
 
-renderLib(); renderAch(); renderMap(); renderUnits(); updateStats(); loadMission(0, false);
+
+/* ---------- extra tabs: one panel group open at a time ---------- */
+document.querySelectorAll(".xtab").forEach(function(t){
+  t.addEventListener("click", function(){
+    var g = t.getAttribute("data-group");
+    var wasOpen = t.classList.contains("active");
+    document.querySelectorAll(".xtab").forEach(function(x){ x.classList.remove("active"); });
+    document.querySelectorAll(".xpanel").forEach(function(p){ p.classList.remove("open"); });
+    if(!wasOpen){
+      t.classList.add("active");
+      document.querySelectorAll('.xpanel[data-group="' + g + '"]').forEach(function(p){ p.classList.add("open"); });
+    }
+  });
+});
+
+renderLib(); renderAch(); renderMap(); renderUnits(); renderQuests(); updateStats(); loadMission(0, false);
 </script>
 </body>
 </html>
