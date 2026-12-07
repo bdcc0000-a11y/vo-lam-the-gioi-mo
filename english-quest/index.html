@@ -353,7 +353,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ===== v7 COMPACT GAME SHELL ===== */
-#gameCard{border:3px solid #F59E0B;box-shadow:0 16px 36px rgba(232,147,12,.28)}
+#gameCard{border:3px solid #F59E0B;box-shadow:0 16px 36px rgba(232,147,12,.28);scroll-margin-top:84px}
 .xtabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 4px}
 .xtab{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:800;font-size:14px;font-family:"Baloo 2",sans-serif;box-shadow:var(--shadow)}
 .xtab.active{background:#F59E0B;border-color:#F59E0B;color:#1A1200}
@@ -1139,6 +1139,9 @@ function foClearTimers(){ for(var i=0;i<foTimers.length;i++) clearTimeout(foTime
 function closeFightOverlay(){
   foClearTimers();
   var o = document.getElementById("fightOverlay"); if(o) o.style.display = "none";
+  /* Nếu câu mới đã nạp trong lúc hoạt cảnh đang chiếu (vd bấm Bỏ qua ở chế độ Nói),
+     đóng overlay xong thì cuộn lên đầu bài tập mới luôn. */
+  if(window._pendingExerciseScroll){ window._pendingExerciseScroll = false; scrollToExercise(); }
 }
 function foFloat(side, text, cls){
   var fx = document.getElementById("foFx"); if(!fx) return;
@@ -1474,6 +1477,15 @@ function renderMissionFail(){
   updateMHud();
 }
 
+/* ---------- auto-scroll to the exercise on every new question ---------- */
+function scrollToExercise(){
+  var gc = document.getElementById("gameCard"); if(!gc) return;
+  var o = document.getElementById("fightOverlay");
+  if(o && o.style.display === "flex") window._pendingExerciseScroll = true;
+  var doScroll = function(){ gc.scrollIntoView({behavior:"smooth", block:"start"}); };
+  if(window.requestAnimationFrame) requestAnimationFrame(doScroll); else doScroll();
+}
+
 /* ---------- round flow ---------- */
 function startRound(){
   var gc1 = document.getElementById("gameCard"); if(gc1) gc1.style.display = "";
@@ -1512,13 +1524,13 @@ function nextBtnHTML(){
 function advance(){
   state.locked = false;
   if(G.inMission){
-    if(G.php <= 0){ renderMissionFail(); return; }
+    if(G.php <= 0){ renderMissionFail(); scrollToExercise(); return; }
     G.q++;
-    if(G.q >= G.plan.length){ renderMissionComplete(); return; }
+    if(G.q >= G.plan.length){ renderMissionComplete(); scrollToExercise(); return; }
     renderQuestion(); return;
   }
   state.idx++;
-  if(state.idx >= state.queue.length) renderResult(); else renderQuestion();
+  if(state.idx >= state.queue.length){ renderResult(); scrollToExercise(); } else renderQuestion();
 }
 function bindNext(){
   var n = document.getElementById("nextBtn"); if(!n) return;
@@ -1535,6 +1547,8 @@ function renderQuestion(){
   if(mode==="listen") renderListen(item);
   else if(mode==="tiles") renderTiles(item);
   else renderSpeak(item);
+  /* Câu mới đã nạp xong: tự cuộn lên đầu thẻ bài tập để bé thấy ngay, khỏi tự kéo lên */
+  scrollToExercise();
 }
 
 /* ---------- MODE 1: listen & choose ---------- */
