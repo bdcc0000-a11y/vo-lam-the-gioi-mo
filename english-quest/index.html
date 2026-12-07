@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" href="data:,"/>
-<title>English Listening & Speaking Game</title>
+<title>English Quest Lớp 6 — Học tiếng Anh qua game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -267,6 +267,31 @@ textarea:focus,input:focus{outline:none;border-color:var(--teal)}
 .how div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 .how b{display:block;margin-bottom:4px;font-size:15px}
 .how p{margin:0;color:var(--muted);font-size:13.5px}
+/* WORD TILES */
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.tile{border:2px solid var(--teal);background:var(--surface2);color:var(--ink);border-radius:12px;padding:10px 15px;font-weight:800;font-size:16.5px;min-height:48px}
+.tile:active{transform:scale(.95)}
+.tile.used{opacity:.25;pointer-events:none}
+.answerbox{min-height:58px;border:2px dashed var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface)}
+.answerbox .aw{background:var(--teal);color:#fff;border-radius:10px;padding:7px 12px;font-weight:800;font-size:16px}
+.answerbox .empty{color:var(--muted);font-size:14px;font-weight:600}
+
+/* VOCAB CHIPS */
+.vocab{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:2px 0 12px;font-weight:700;font-size:13.5px}
+.vocab span{background:var(--amber-bg);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700}
+.vocab span b{color:var(--gold)}
+@media(prefers-color-scheme:dark){.vocab span b{color:#FBBF24}}
+
+/* CURRICULUM */
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.unit{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
+.unit .uno{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-dark)}
+@media(prefers-color-scheme:dark){.unit .uno{color:#2DD4BF}}
+.unit b.t{display:block;font-size:16.5px;font-family:"Baloo 2",sans-serif;margin:2px 0 4px}
+.unit p{margin:0;color:var(--muted);font-size:13.5px}
+.unit .gr{margin-top:8px;font-size:13px;font-weight:700}
+.unit.soon{opacity:.6}
+
 footer{color:var(--muted);font-size:13px;text-align:center;margin-top:36px}
 @media(max-width:560px){ .modes{grid-template-columns:1fr 1fr 1fr;gap:8px} .mode-btn{padding:10px 8px}.mode-btn b{font-size:13px}.mode-btn span{display:none}.card{padding:16px}
 .b-fig{font-size:46px}.b-fig.bossfig{font-size:62px}.b-vs{font-size:17px;padding-top:14px}.dmgnum{font-size:18px}.dmgnum.crit{font-size:23px}
@@ -286,7 +311,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:36px}
 <!-- GAME HUD -->
 <div class="hud">
   <div class="hud-in">
-    <div class="hud-av">🦅</div>
+    <div class="hud-av">🦉</div>
     <div class="hud-lvl">
       <div class="lt"><span id="lvlTxt">Level 1 • Starter</span><span id="stXP">0 XP</span></div>
       <div class="hud-bar"><i id="lvlBar" style="width:4%"></i></div>
@@ -299,11 +324,11 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:36px}
 
 <header class="hero">
   <div class="wrap">
-    <span class="badge">🇺🇸 ENGLISH QUEST • GIỌNG MỸ CHUẨN • A2 → C1</span>
-    <h1>Hành trình <em>xuyên lục địa</em>: vừa chơi vừa giỏi tiếng Anh</h1>
-    <p>Bạn là nhà thám hiểm ngôn ngữ, đồng hành cùng Đại úy Echo 🦅 bay qua 6 chặng nước Mỹ. Mỗi chặng là một chuỗi trận đấu thật: mỗi câu nghe — chép — nói là một đòn đánh quái, trả lời sai quái sẽ đánh trả trừ HP của bạn. Qua chặng để mở khóa chặng tiếp theo, giữ HP ≥ 80 để ăn 3 ⭐, và trận cuối là BOSS phỏng vấn Pro đang chờ bạn hạ gục.</p>
+    <span class="badge">📚 TIẾNG ANH LỚP 6 • SÁCH GLOBAL SUCCESS • CÂU NGẮN DỄ HỌC</span>
+    <h1>Học tiếng Anh lớp 6 <em>như chơi game</em> 🎮</h1>
+    <p>Game bám sát chương trình Tiếng Anh lớp 6 (sách Global Success — Kết nối tri thức): 6 Unit đầu của học kỳ 1, mỗi Unit là một chặng phiêu lưu. Câu tiếng Anh rất ngắn — chỉ 5 đến 7 từ — luôn có nghĩa tiếng Việt và từ vựng đi kèm, nghe lại bao nhiêu lần cũng được. Trả lời đúng là ra đòn đánh quái, trả lời sai thì nghe lại và làm lại. Học mà như chơi!</p>
     <div class="questline">
-      <span>🗺️ 6 chặng mở khóa dần</span><span>⚔️ Đánh quái bằng tiếng Anh</span><span>🛡️ 100 HP mỗi chặng</span><span>💥 Đòn chí mạng khi đúng 100%</span><span>🔥 Combo nhân XP ×2 ×3</span><span>🏆 8 huy hiệu thành tích</span>
+      <span>📖 Đúng chương trình lớp 6</span><span>🎧 Câu ngắn, nghe lại thoải mái</span><span>🧩 Xếp từ thay cho gõ chữ</span><span>⚔️ Đánh quái dễ thương</span><span>⭐ Dễ ăn 3 sao</span><span>🏆 8 huy hiệu</span>
     </div>
   </div>
 </header>
@@ -311,8 +336,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:36px}
 <main class="wrap">
   <!-- JOURNEY MAP -->
   <section aria-label="Bản đồ hành trình">
-    <h2 style="font-size:24px">🗺️ Bản đồ hành trình</h2>
-    <p style="color:var(--muted);margin:4px 0 16px;font-size:14.5px">Mỗi chặng là 5 trận đấu liên tiếp với quái và Boss chặng — trả lời đúng để tấn công, trả lời sai là bị đánh trả trừ HP, hết HP là thua trận. Hoàn thành một chặng để mở khóa chặng kế tiếp. Chơi lại chặng cũ bất cứ lúc nào để săn đủ 3 ⭐ và luyện thêm XP.</p>
+    <h2 style="font-size:24px">🗺️ Bản đồ 6 Unit — Học kỳ 1 lớp 6</h2>
+    <p style="color:var(--muted);margin:4px 0 16px;font-size:14.5px">Mỗi chặng là một Unit trong sách Tiếng Anh lớp 6, gồm 5 trận đấu nhỏ với các bạn quái dễ thương. Trả lời đúng để ra đòn; trả lời sai quái chỉ trừ ít HP thôi, đừng sợ! Học xong chặng này mới mở được chặng tiếp theo. Chơi lại chặng cũ bất cứ lúc nào để săn đủ 3 ⭐.</p>
     <div class="journey" id="journey"></div>
   </section>
 
@@ -320,8 +345,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:36px}
   <section class="card" id="gameCard" aria-live="polite" style="margin-top:10px">
     <div class="cfetti" id="cfetti"></div>
     <div class="mascot">
-      <div class="mavatar">🦅</div>
-      <div class="mbubble" id="mBubble"><b>Đại úy Echo:</b> Chào nhà thám hiểm! Chọn chặng 1 trên bản đồ để bắt đầu hành trình nhé. Nghe kỹ, nói to, đừng sợ sai!</div>
+      <div class="mavatar">🦉</div>
+      <div class="mbubble" id="mBubble"><b>Cô Echo:</b> Chào em! Mình cùng học Tiếng Anh lớp 6 nhé. Chọn Chặng 1 — Unit 1: Trường mới của em — để bắt đầu. Nghe kỹ, nói to, sai cũng không sao đâu!</div>
     </div>
     <div class="mhud" id="mhud" style="display:none">
       <span class="hearts" id="hearts"></span>
@@ -341,163 +366,188 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:36px}
   <!-- FREE PRACTICE -->
   <section class="section">
     <h2>🏋️ Sân tập tự do</h2>
-    <p class="lead">Ngoài hành trình, bạn có thể vào thẳng sân tập để đấu quái luyện kỹ năng riêng — quái phản công cũng bị khiên luyện tập chặn hết nên không mất HP, vẫn cộng XP và giữ lửa combo.</p>
+    <p class="lead">Ngoài các chặng theo Unit, em vào sân tập để luyện riêng từng kỹ năng. Ở sân tập có khiên bảo vệ nên không mất HP — sai thoải mái, vẫn được cộng XP!</p>
     <div class="modes" role="tablist" aria-label="Chế độ luyện tự do">
       <button class="mode-btn active" data-mode="listen"><span class="ic">🎧</span><b>1. Nghe &amp; Chọn</b><span>Nghe rồi chọn câu đúng</span></button>
-      <button class="mode-btn" data-mode="dictation"><span class="ic">✍️</span><b>2. Nghe &amp; Chép</b><span>Nghe và gõ lại chính tả</span></button>
+      <button class="mode-btn" data-mode="tiles"><span class="ic">🧩</span><b>2. Nghe &amp; Xếp từ</b><span>Chạm thẻ từ theo đúng thứ tự</span></button>
       <button class="mode-btn" data-mode="speak"><span class="ic">🎙️</span><b>3. Nói &amp; Chấm điểm</b><span>Nói theo mẫu, chấm từng từ</span></button>
     </div>
     <div class="topics" id="topics">
-      <button class="chip active" data-topic="all">🌍 Tất cả</button>
-      <button class="chip" data-topic="daily">💬 Hằng ngày</button>
-      <button class="chip" data-topic="travel">✈️ Du lịch</button>
-      <button class="chip" data-topic="food">🍽️ Ăn uống</button>
-      <button class="chip" data-topic="stay">🏨 Khách sạn &amp; Sân bay</button>
-      <button class="chip" data-topic="work">💼 Công việc</button>
-      <button class="chip" data-topic="pro">🏆 Phỏng vấn Pro</button>
+      <button class="chip active" data-topic="all">📚 Tất cả Unit</button>
+      <button class="chip" data-topic="u1">🎒 Unit 1</button>
+      <button class="chip" data-topic="u2">🏠 Unit 2</button>
+      <button class="chip" data-topic="u3">👯 Unit 3</button>
+      <button class="chip" data-topic="u4">🏘️ Unit 4</button>
+      <button class="chip" data-topic="u5">🏖️ Unit 5</button>
+      <button class="chip" data-topic="u6">🧧 Unit 6</button>
     </div>
-    <p class="lead" style="margin:0">👆 Chọn chế độ hoặc chủ đề là vòng luyện bắt đầu ngay trong Đấu trường phía trên.</p>
+    <p class="lead" style="margin:0">👆 Chọn chế độ hoặc Unit là vòng luyện bắt đầu ngay trong Đấu trường phía trên.</p>
   </section>
 
   <!-- ACHIEVEMENTS -->
   <section class="section">
     <h2>🏆 Huy hiệu thành tích</h2>
-    <p class="lead">Săn đủ 8 huy hiệu để trở thành huyền thoại xuyên lục địa.</p>
+    <p class="lead">Săn đủ 8 huy hiệu để trở thành Ngôi sao tiếng Anh lớp 6.</p>
     <div class="shelf" id="shelf"></div>
+  </section>
+
+  <!-- CURRICULUM -->
+  <section class="section">
+    <h2>📚 Chương trình Tiếng Anh lớp 6 — Global Success</h2>
+    <p class="lead">Sách giáo khoa Tiếng Anh 6 (bộ Kết nối tri thức với cuộc sống — Global Success) có 12 Unit cho cả năm học. Game này làm trước <b>Học kỳ 1: Unit 1–6</b> — mỗi Unit là một chặng chơi ở bản đồ phía trên. Unit 7–12 thuộc học kỳ 2, sẽ là phần tiếp theo của game.</p>
+    <div class="units" id="units"></div>
   </section>
 
   <!-- HOW -->
   <section class="section">
-    <h2>Bí kíp lên trình nhanh</h2>
-    <p class="lead">Quy trình chuẩn của người học giao tiếp quốc tế: nghe → chép → nói nhại (shadowing) → tự nói.</p>
+    <h2>Bí kíp học giỏi tiếng Anh</h2>
+    <p class="lead">Cách học chuẩn của học sinh giỏi: nghe nhiều lần → xếp từ → nói to theo mẫu → ôn lại ngày hôm sau.</p>
     <div class="how">
-      <div><b>🎧 Nghe 3 lần</b><p>Lần 1 nghe ý chính, lần 2 nghe từng từ, lần 3 bấm tốc độ 0.75× để bắt âm nối (ví dụ: “wanna”, “gonna”, nối âm cuối).</p></div>
-      <div><b>🗣️ Nói to, đừng nói thầm</b><p>Phát âm chỉ tiến bộ khi cơ miệng vận động thật. Bấm mic, nói rõ từng từ, xem từ nào bị gạch đỏ thì luyện riêng từ đó.</p></div>
-      <div><b>🔗 Chú ý nối âm &amp; trọng âm</b><p>Người Mỹ nối âm cuối với từ sau: “check in” nghe như “che-kin”. Mỗi câu đều có mẹo phát âm ở phần gợi ý bên dưới.</p></div>
-      <div><b>⚔️ Đánh quái bằng kiến thức</b><p>Trả lời đúng từ 80% trở lên, quái không phản công được; đúng tuyệt đối 100% là đòn CHÍ MẠNG hạ quái ngay lập tức. Dưới 80%, quái sẽ đánh trả trừ HP — để dành xu mua 🧪 Bình máu và 🛡️ Khiên phép cho trận Boss.</p></div>
-      <div><b>🔁 Lặp lại cách quãng</b><p>Hôm nay qua một chặng, mai chơi lại đúng chặng đó để săn 3 ⭐ — não sẽ nhớ mẫu câu như phản xạ.</p></div>
+      <div><b>🎧 Nghe đi nghe lại</b><p>Mỗi câu chỉ có 5–7 từ thôi. Nghe lần 1 để hiểu ý, lần 2 nghe từng từ, lần 3 bấm tốc độ 0.5× 🐢 nghe thật chậm. Bấm nút 🔁 Nghe lại bao nhiêu lần cũng được, không trừ điểm!</p></div>
+      <div><b>🧩 Xếp từ như xếp hình</b><p>Ở bài Nghe &amp; Xếp từ, em chỉ cần chạm vào các thẻ từ theo đúng thứ tự — không phải gõ chữ, không lo sai chính tả.</p></div>
+      <div><b>🗣️ Nói to thành tiếng</b><p>Đọc nhại theo giọng mẫu thật to. Nói thầm thì miệng không quen được đâu. Từ nào bị gạch đỏ là từ mình cần nói lại.</p></div>
+      <div><b>📖 Học đúng Unit ở trường</b><p>Game học đúng thứ tự sách giáo khoa: Unit 1 Trường mới → Unit 6 Tết. Ở trường học tới Unit nào, về nhà chơi chặng đó là nhớ bài ngay.</p></div>
+      <div><b>🔁 Ôn lại để nhớ lâu</b><p>Hôm nay qua một chặng, mai chơi lại đúng chặng đó để săn 3 ⭐ — não sẽ nhớ câu tiếng Anh như phản xạ.</p></div>
     </div>
   </section>
 
   <!-- LIBRARY -->
   <section class="section">
-    <h2>📚 Thư viện 18 mẫu câu vàng</h2>
-    <p class="lead">Bấm nghe từng câu bất cứ lúc nào để luyện tai và nói nhại theo. Giọng nữ &amp; giọng nam Mỹ xen kẽ như ngoài đời thật.</p>
+    <h2>📚 Thư viện 18 câu mẫu lớp 6</h2>
+    <p class="lead">18 câu ngắn của 6 Unit học kỳ 1 — bấm nghe từng câu bất cứ lúc nào để luyện tai và nói nhại theo. Giọng đọc chậm, rõ, dễ bắt chước.</p>
     <div class="lib" id="lib"></div>
   </section>
 
-  <footer>Giọng đọc: American English (US) • Chế độ Nói cần trình duyệt Chrome/Edge và cho phép dùng micro • Điểm, xu và tiến trình hành trình chỉ tính trong phiên chơi này</footer>
+  <footer>Chương trình: Tiếng Anh lớp 6 — Global Success (Kết nối tri thức) • Giọng đọc tiếng Anh Mỹ, thu chậm cho học sinh • Chế độ Nói cần trình duyệt Chrome/Edge và cho phép dùng micro • Điểm, xu và tiến trình chỉ tính trong phiên chơi này</footer>
 </main>
 
 <audio id="player" preload="auto"></audio>
 
 <script>
 var DATA = [
- {id:1, topic:"daily", topicVi:"Hằng ngày", level:"A2", audio:"assets/audio/s01.mp3", voice:"Giọng nữ Mỹ",
-  en:"Could you say that again a little more slowly, please?",
-  vi:"Bạn có thể nói lại chậm hơn một chút được không?",
-  focus:"Mẹo: “Could you” đọc nối thành /kʊdʒə/ — nghe gần như “cud-ja”. Đây là câu cứu nguy số 1 khi chưa nghe kịp."},
- {id:2, topic:"daily", topicVi:"Hằng ngày", level:"A2", audio:"assets/audio/s02.mp3", voice:"Giọng nam Mỹ",
-  en:"That sounds great. Let's catch up this weekend.",
-  vi:"Nghe hay đó. Cuối tuần này mình gặp nhau nhé.",
-  focus:"Mẹo: “catch up” = gặp gỡ trò chuyện sau lâu ngày không gặp. “Let's” đọc nhanh, đừng tách rời."},
- {id:3, topic:"daily", topicVi:"Hằng ngày", level:"A2", audio:"assets/audio/s03.mp3", voice:"Giọng nữ Mỹ",
-  en:"I'm running a bit late. I'll be there in ten minutes.",
-  vi:"Mình hơi trễ một chút. Mình sẽ có mặt trong 10 phút nữa.",
-  focus:"Mẹo: “a bit” = một chút. “I'll” đọc là /aɪl/ — một âm duy nhất, đừng đọc thành “ai quill”."},
- {id:4, topic:"travel", topicVi:"Du lịch", level:"B1", audio:"assets/audio/s04.mp3", voice:"Giọng nam Mỹ",
-  en:"I'd like to check in. I have a reservation under the name Nguyen.",
-  vi:"Tôi muốn nhận phòng. Tôi đã đặt chỗ dưới tên Nguyen.",
-  focus:"Mẹo: “I'd like to” là cách nói lịch sự thay cho “I want”. “under the name” = đứng tên ai khi đặt chỗ."},
- {id:5, topic:"travel", topicVi:"Du lịch", level:"B1", audio:"assets/audio/s05.mp3", voice:"Giọng nữ Mỹ",
-  en:"Could you tell me how to get to the nearest subway station?",
-  vi:"Bạn có thể chỉ tôi cách đến ga tàu điện ngầm gần nhất không?",
-  focus:"Mẹo: “nearest” trọng âm ở âm đầu: NEAR-est. “subway” ở Mỹ = tàu điện ngầm (ở Anh gọi là underground)."},
- {id:6, topic:"travel", topicVi:"Du lịch", level:"B1", audio:"assets/audio/s06.mp3", voice:"Giọng nam Mỹ",
-  en:"My flight was delayed, so I'll arrive two hours later than planned.",
-  vi:"Chuyến bay của tôi bị hoãn, nên tôi sẽ đến muộn hơn dự kiến hai tiếng.",
-  focus:"Mẹo: “delayed” đọc /dɪˈleɪd/ — trọng âm âm 2. “than planned” = so với kế hoạch."},
- {id:7, topic:"food", topicVi:"Ăn uống", level:"A2", audio:"assets/audio/s07.mp3", voice:"Giọng nữ Mỹ",
-  en:"Could we have a table for two by the window, please?",
-  vi:"Cho chúng tôi một bàn hai người cạnh cửa sổ được không?",
-  focus:"Mẹo: “a table for two” là mẫu câu cố định khi vào nhà hàng. “by the window” = cạnh cửa sổ."},
- {id:8, topic:"food", topicVi:"Ăn uống", level:"B1", audio:"assets/audio/s08.mp3", voice:"Giọng nam Mỹ",
-  en:"I'll have the grilled salmon with a side of vegetables.",
-  vi:"Cho tôi cá hồi nướng kèm rau củ ăn kèm.",
-  focus:"Mẹo: “salmon” — chữ L CÂM! Đọc là /ˈsæmən/ “sá-mần”. “I'll have…” là cách gọi món chuẩn Mỹ."},
- {id:9, topic:"food", topicVi:"Ăn uống", level:"A2", audio:"assets/audio/s09.mp3", voice:"Giọng nữ Mỹ",
-  en:"Could you bring us the check, please? We're in a hurry.",
-  vi:"Cho chúng tôi hóa đơn được không? Chúng tôi đang vội.",
-  focus:"Mẹo: Ở Mỹ, hóa đơn nhà hàng gọi là “the check” (ở Anh là “the bill”). “in a hurry” = đang vội."},
- {id:10, topic:"stay", topicVi:"Khách sạn & Sân bay", level:"A2", audio:"assets/audio/s10.mp3", voice:"Giọng nam Mỹ",
-  en:"Is breakfast included in the room rate?",
-  vi:"Bữa sáng có bao gồm trong giá phòng không?",
-  focus:"Mẹo: “included” đọc /ɪnˈkluːdɪd/, trọng âm âm 2. “room rate” = giá phòng theo đêm."},
- {id:11, topic:"stay", topicVi:"Khách sạn & Sân bay", level:"A2", audio:"assets/audio/s11.mp3", voice:"Giọng nữ Mỹ",
-  en:"I need a taxi to the airport at five in the morning.",
-  vi:"Tôi cần một chiếc taxi ra sân bay lúc 5 giờ sáng.",
-  focus:"Mẹo: Nói giờ + “in the morning” để tránh nhầm sáng/tối. Người Mỹ cũng hay nói “5 a.m.”"},
- {id:12, topic:"stay", topicVi:"Khách sạn & Sân bay", level:"B1", audio:"assets/audio/s12.mp3", voice:"Giọng nam Mỹ",
-  en:"Where can I find the baggage claim area?",
-  vi:"Khu vực nhận hành lý ở đâu vậy?",
-  focus:"Mẹo: “baggage claim” = băng chuyền nhận hành lý ký gửi. Trọng âm: BAG-gage CLAIM."},
- {id:13, topic:"work", topicVi:"Công việc", level:"B1", audio:"assets/audio/s13.mp3", voice:"Giọng nữ Mỹ",
-  en:"Let's schedule a meeting to discuss the project timeline.",
-  vi:"Hãy lên lịch một cuộc họp để bàn về tiến độ dự án.",
-  focus:"Mẹo: “schedule” giọng Mỹ đọc /ˈskedʒuːl/ “SKÉ-juồ” (giọng Anh đọc khác hẳn). “timeline” = tiến độ/mốc thời gian."},
- {id:14, topic:"work", topicVi:"Công việc", level:"B1", audio:"assets/audio/s14.mp3", voice:"Giọng nam Mỹ",
-  en:"I really appreciate your feedback. It helps me improve a lot.",
-  vi:"Tôi thật sự cảm ơn góp ý của bạn. Nó giúp tôi tiến bộ rất nhiều.",
-  focus:"Mẹo: “appreciate” đọc /əˈpriːʃieɪt/, 4 âm tiết, trọng âm âm 2. Đây là câu cảm ơn trang trọng hơn “thank you”."},
- {id:15, topic:"work", topicVi:"Công việc", level:"B2", audio:"assets/audio/s15.mp3", voice:"Giọng nữ Mỹ",
-  en:"Could you send me the report by the end of the day?",
-  vi:"Bạn gửi tôi bản báo cáo trước cuối ngày được không?",
-  focus:"Mẹo: “by the end of the day” = hạn chót cuối ngày làm việc — cụm từ dân văn phòng quốc tế dùng mỗi ngày."},
- {id:16, topic:"pro", topicVi:"Phỏng vấn Pro", level:"B2", audio:"assets/audio/s16.mp3", voice:"Giọng nam Mỹ",
-  en:"I'm confident that my experience makes me a strong fit for this role.",
-  vi:"Tôi tự tin rằng kinh nghiệm của mình khiến tôi rất phù hợp với vị trí này.",
-  focus:"Mẹo: “a strong fit” = ứng viên cực kỳ phù hợp — cụm từ vàng trong phỏng vấn. “confident” trọng âm âm đầu: CON-fi-dent."},
- {id:17, topic:"pro", topicVi:"Phỏng vấn Pro", level:"B2", audio:"assets/audio/s17.mp3", voice:"Giọng nữ Mỹ",
-  en:"One of my strengths is working well with people from different cultures.",
-  vi:"Một trong những điểm mạnh của tôi là làm việc tốt với người đến từ nhiều nền văn hóa khác nhau.",
-  focus:"Mẹo: “strengths” có cụm phụ âm khó /strɛŋkθs/ — đọc chậm “streng-ths”. Mẫu “One of my strengths is…” mở đầu cực chuẩn."},
- {id:18, topic:"pro", topicVi:"Phỏng vấn Pro", level:"C1", audio:"assets/audio/s18.mp3", voice:"Giọng nam Mỹ",
-  en:"I'm looking forward to contributing to the team and growing with the company.",
-  vi:"Tôi mong được đóng góp cho đội ngũ và phát triển cùng công ty.",
-  focus:"Mẹo: Sau “look forward to” phải dùng V-ing: “to contributing”, KHÔNG dùng “to contribute”. Đây là lỗi kinh điển bị bắt trong phỏng vấn."}
+ {id:1, topic:"u1", topicVi:"Unit 1 • Trường mới của em", level:"A1", audio:"assets/audio/g01.mp3", voice:"Giọng nữ Mỹ",
+  en:"This is my new school.",
+  vi:"Đây là trường mới của em.",
+  vocab:"school = trường học • new = mới • this is = đây là",
+  focus:"“school” đọc là /skuːl/ (xờ-kun) — âm đầu là /sk/, đừng đọc thành “xì-cun” nhé."},
+ {id:2, topic:"u1", topicVi:"Unit 1 • Trường mới của em", level:"A1", audio:"assets/audio/g02.mp3", voice:"Giọng nam Mỹ",
+  en:"I have a new school bag.",
+  vi:"Em có một chiếc cặp sách mới.",
+  vocab:"have = có • school bag = cặp sách",
+  focus:"“bag” đọc là /bæɡ/ — mở miệng to như đang cười: “be-gờ”."},
+ {id:3, topic:"u1", topicVi:"Unit 1 • Trường mới của em", level:"A1", audio:"assets/audio/g03.mp3", voice:"Giọng nữ Mỹ",
+  en:"We play games at break time.",
+  vi:"Chúng em chơi trò chơi vào giờ ra chơi.",
+  vocab:"play = chơi • games = trò chơi • break time = giờ ra chơi",
+  focus:"“break time” là giờ ra chơi — khoảng thời gian vui nhất ở trường đó!"},
+ {id:4, topic:"u2", topicVi:"Unit 2 • Ngôi nhà của em", level:"A1", audio:"assets/audio/g04.mp3", voice:"Giọng nam Mỹ",
+  en:"My house is small but nice.",
+  vi:"Nhà em nhỏ nhưng đẹp.",
+  vocab:"house = ngôi nhà • small = nhỏ • nice = đẹp, dễ thương • but = nhưng",
+  focus:"“house” đọc là /haʊs/ (hao-xờ). Nhớ nhé: small but nice — nhỏ nhưng đẹp!"},
+ {id:5, topic:"u2", topicVi:"Unit 2 • Ngôi nhà của em", level:"A1", audio:"assets/audio/g05.mp3", voice:"Giọng nữ Mỹ",
+  en:"There is a small garden.",
+  vi:"Có một khu vườn nhỏ.",
+  vocab:"there is = có • garden = khu vườn",
+  focus:"Câu bắt đầu bằng “There is…” nghĩa là “Có…” — mẫu câu siêu quan trọng của Unit 2."},
+ {id:6, topic:"u2", topicVi:"Unit 2 • Ngôi nhà của em", level:"A1", audio:"assets/audio/g06.mp3", voice:"Giọng nam Mỹ",
+  en:"I live with my parents.",
+  vi:"Em sống cùng bố mẹ.",
+  vocab:"live = sống • with = cùng với • parents = bố mẹ",
+  focus:"“parents” đọc là /ˈpeərənts/ — nhấn mạnh âm đầu: PA-rents."},
+ {id:7, topic:"u3", topicVi:"Unit 3 • Bạn bè của em", level:"A1", audio:"assets/audio/g07.mp3", voice:"Giọng nữ Mỹ",
+  en:"My best friend is Mai.",
+  vi:"Bạn thân nhất của em là Mai.",
+  vocab:"best friend = bạn thân nhất",
+  focus:"“friend” đọc là /frend/ — hai chữ “ie” chỉ đọc thành /e/ ngắn thôi."},
+ {id:8, topic:"u3", topicVi:"Unit 3 • Bạn bè của em", level:"A1", audio:"assets/audio/g08.mp3", voice:"Giọng nam Mỹ",
+  en:"She is kind and funny.",
+  vi:"Bạn ấy tốt bụng và vui tính.",
+  vocab:"she = cô ấy, bạn ấy (nữ) • kind = tốt bụng • funny = vui tính",
+  focus:"“kind” và “funny” là hai từ tả tính cách — học thuộc cả cặp này nhé."},
+ {id:9, topic:"u3", topicVi:"Unit 3 • Bạn bè của em", level:"A1", audio:"assets/audio/g09.mp3", voice:"Giọng nữ Mỹ",
+  en:"We study English together.",
+  vi:"Chúng em học tiếng Anh cùng nhau.",
+  vocab:"study = học • together = cùng nhau",
+  focus:"“study” đọc là /ˈstʌdi/ — “xờ-TA-đi”, nhấn mạnh âm đầu."},
+ {id:10, topic:"u4", topicVi:"Unit 4 • Khu phố của em", level:"A1", audio:"assets/audio/g10.mp3", voice:"Giọng nam Mỹ",
+  en:"My street is quiet and clean.",
+  vi:"Đường phố nhà em yên tĩnh và sạch sẽ.",
+  vocab:"street = đường phố • quiet = yên tĩnh • clean = sạch sẽ",
+  focus:"“quiet” đọc là /ˈkwaɪət/ — “QUAI-ợt”. Đừng nhầm với “quite” nhé."},
+ {id:11, topic:"u4", topicVi:"Unit 4 • Khu phố của em", level:"A1", audio:"assets/audio/g11.mp3", voice:"Giọng nữ Mỹ",
+  en:"There is a park near my house.",
+  vi:"Có một công viên gần nhà em.",
+  vocab:"park = công viên • near = gần",
+  focus:"“near my house” nghĩa là gần nhà em. Em còn nhớ mẫu “There is a…” ở Unit 2 không?"},
+ {id:12, topic:"u4", topicVi:"Unit 4 • Khu phố của em", level:"A1", audio:"assets/audio/g12.mp3", voice:"Giọng nam Mỹ",
+  en:"I go to school by bike.",
+  vi:"Em đi học bằng xe đạp.",
+  vocab:"go to school = đi học • by bike = bằng xe đạp",
+  focus:"Đi bằng phương tiện gì thì dùng “by”: by bike, by bus, by car."},
+ {id:13, topic:"u5", topicVi:"Unit 5 • Kỳ quan thiên nhiên", level:"A1", audio:"assets/audio/g13.mp3", voice:"Giọng nữ Mỹ",
+  en:"Ha Long Bay is very beautiful.",
+  vi:"Vịnh Hạ Long rất đẹp.",
+  vocab:"bay = vịnh • very = rất • beautiful = đẹp",
+  focus:"“beautiful” có 3 âm tiết: BEAU-ti-ful — nhấn mạnh âm đầu tiên."},
+ {id:14, topic:"u5", topicVi:"Unit 5 • Kỳ quan thiên nhiên", level:"A1", audio:"assets/audio/g14.mp3", voice:"Giọng nam Mỹ",
+  en:"The beach is long and sandy.",
+  vi:"Bãi biển dài và nhiều cát.",
+  vocab:"beach = bãi biển • long = dài • sandy = nhiều cát",
+  focus:"“beach” đọc là /biːtʃ/ — âm /iː/ kéo dài ra: “bi-i-chờ”."},
+ {id:15, topic:"u5", topicVi:"Unit 5 • Kỳ quan thiên nhiên", level:"A1", audio:"assets/audio/g15.mp3", voice:"Giọng nữ Mỹ",
+  en:"Fansipan is very high.",
+  vi:"Đỉnh Fansipan rất cao.",
+  vocab:"high = cao • mountain = núi",
+  focus:"Fansipan là “nóc nhà Đông Dương” — cao 3.143 mét! “high” đọc là /haɪ/, giống “hai”."},
+ {id:16, topic:"u6", topicVi:"Unit 6 • Tết của chúng ta", level:"A1", audio:"assets/audio/g16.mp3", voice:"Giọng nam Mỹ",
+  en:"Tet is my favourite holiday.",
+  vi:"Tết là ngày lễ em thích nhất.",
+  vocab:"favourite = thích nhất • holiday = ngày lễ",
+  focus:"“favourite” đọc là /ˈfeɪvərɪt/ — “FÂY-vờ-rịt”. Trong sách giáo khoa viết “favourite” có chữ u."},
+ {id:17, topic:"u6", topicVi:"Unit 6 • Tết của chúng ta", level:"A1", audio:"assets/audio/g17.mp3", voice:"Giọng nữ Mỹ",
+  en:"We eat banh chung at Tet.",
+  vi:"Chúng em ăn bánh chưng vào dịp Tết.",
+  vocab:"eat = ăn • at Tet = vào dịp Tết",
+  focus:"“banh chung” là từ tiếng Việt — người nước ngoài cũng gọi y như vậy đó!"},
+ {id:18, topic:"u6", topicVi:"Unit 6 • Tết của chúng ta", level:"A1", audio:"assets/audio/g18.mp3", voice:"Giọng nam Mỹ",
+  en:"I wish you a happy new year!",
+  vi:"Chúc bạn một năm mới vui vẻ!",
+  vocab:"wish = chúc • happy new year = chúc mừng năm mới",
+  focus:"Đây là câu chúc Tết quốc tế — nói câu này là ai cũng hiểu và mỉm cười."}
 ];
 
 var MISSIONS = [
- {topic:"daily", icon:"🌴", place:"Los Angeles, California", name:"Ngày đầu trên đất Mỹ",
-  desc:"Vừa đặt chân tới Mỹ! Chào hỏi, hẹn gặp bạn mới và xin người ta nói chậm lại — những câu sống còn đầu tiên của hành trình.",
-  modes:["listen","dictation","speak","listen","speak"], idxMap:[0,1,2,1,0]},
- {topic:"food", icon:"🍕", place:"Chicago, Illinois", name:"Vào quán như người bản xứ",
-  desc:"Đói bụng giữa thành phố lạ? Đặt bàn cạnh cửa sổ, gọi món chuẩn Mỹ và xin hóa đơn — ăn uống không còn lo ngôn ngữ.",
-  modes:["listen","speak","dictation","listen","speak"], idxMap:[0,1,2,1,0]},
- {topic:"travel", icon:"🗽", place:"New York City, New York", name:"Lạc giữa phố lớn",
-  desc:"New York rộng như mê cung: hỏi đường tới ga tàu, nhận phòng khách sạn và xử lý tình huống chuyến bay bị hoãn.",
-  modes:["dictation","listen","speak","listen","speak"], idxMap:[0,1,2,1,0]},
- {topic:"stay", icon:"✈️", place:"Orlando, Florida", name:"Sân bay & khách sạn",
-  desc:"Ngày di chuyển lớn: gọi taxi ra sân bay lúc 5 giờ sáng, hỏi bữa sáng và tìm khu nhận hành lý như dân du lịch sành sỏi.",
-  modes:["listen","dictation","speak","speak","listen"], idxMap:[0,1,2,1,0]},
- {topic:"work", icon:"💻", place:"Seattle, Washington", name:"Văn phòng quốc tế",
-  desc:"Bắt đầu công việc mới ở tập đoàn quốc tế: lên lịch họp, nhận góp ý và chốt deadline báo cáo như dân công sở Mỹ.",
-  modes:["listen","speak","dictation","speak","listen"], idxMap:[0,1,2,1,0]},
- {topic:"pro", icon:"👑", place:"Washington, D.C.", name:"BOSS — Phỏng vấn chung kết",
-  desc:"Trận đấu cuối của hành trình! Nhà tuyển dụng khó tính nhất nước Mỹ đang chờ. Nói chuẩn, nói tự tin — hạ gục Boss để hoàn thành chuyến xuyên lục địa.",
-  modes:["speak","dictation","speak","listen","speak"], idxMap:[0,1,2,1,0], boss:true}
+ {topic:"u1", icon:"🎒", place:"Unit 1 • Global Success", name:"My New School — Trường mới của em",
+  desc:"Ngày đầu tới trường mới! Ba câu siêu dễ về trường học, cặp sách và giờ ra chơi. Ngữ pháp: thì hiện tại đơn.",
+  modes:["listen","tiles","speak","listen","speak"], idxMap:[0,1,2,1,0]},
+ {topic:"u2", icon:"🏠", place:"Unit 2 • Global Success", name:"My House — Ngôi nhà của em",
+  desc:"Giới thiệu ngôi nhà của em bằng mẫu câu “There is…” — ngữ pháp quan trọng nhất của Unit 2.",
+  modes:["listen","speak","tiles","listen","speak"], idxMap:[0,1,2,1,0]},
+ {topic:"u3", icon:"👯", place:"Unit 3 • Global Success", name:"My Friends — Bạn bè của em",
+  desc:"Kể về bạn thân của em: tên là gì, tính cách thế nào, học cùng nhau ra sao. Ngữ pháp: động từ to be (is / are).",
+  modes:["tiles","listen","speak","listen","speak"], idxMap:[0,1,2,1,0]},
+ {topic:"u4", icon:"🏘️", place:"Unit 4 • Global Success", name:"My Neighbourhood — Khu phố của em",
+  desc:"Dạo một vòng quanh khu phố: đường phố yên tĩnh, công viên gần nhà và chiếc xe đạp đi học mỗi ngày.",
+  modes:["listen","tiles","speak","speak","listen"], idxMap:[0,1,2,1,0]},
+ {topic:"u5", icon:"🏖️", place:"Unit 5 • Global Success", name:"Natural Wonders — Kỳ quan thiên nhiên",
+  desc:"Đi du lịch tới Vịnh Hạ Long, bãi biển dài và đỉnh Fansipan hùng vĩ của Việt Nam mình!",
+  modes:["listen","speak","tiles","speak","listen"], idxMap:[0,1,2,1,0]},
+ {topic:"u6", icon:"🧧", place:"Unit 6 • Global Success", name:"BOSS — Our Tet Holiday — Tết của chúng ta",
+  desc:"Chặng cuối của học kỳ 1! Ăn bánh chưng, chúc Tết bằng tiếng Anh và hạ gục Boss Tết để nhận lì xì xu vàng.",
+  modes:["speak","tiles","speak","listen","speak"], idxMap:[0,1,2,1,0], boss:true}
 ];
 
 /* Mỗi chặng: 4 quái thường theo chủ đề + Boss chặng ở câu cuối */
 var ENEMIES = {
- daily:[["Quái Ngại Nói","🤐"],["Quái Quên Từ","🧠"],["Quái Nghe Lơ Mơ","😴"],["Quái Phát Âm Lệch","🌀"],["Chúa Tể Ngại Giao Tiếp","👺"]],
- food:[["Slime Sốt Cà","🍅"],["Quái Bụng Rỗng","👻"],["Quái Menu Dài Cả Mét","📜"],["Quái Cay Xé Lưỡi","🌶️"],["Đầu Bếp Khó Tính","👨‍🍳"]],
- travel:[["Quái Lạc Đường","🧭"],["Quái Tàu Điện Trễ","🚇"],["Quái Hành Lý Thất Lạc","🧳"],["Quái Mù Phương Hướng","🌀"],["Vua Mê Cung New York","🗽"]],
- stay:[["Quái Quên Hộ Chiếu","📕"],["Quái Đồng Hồ Lệch","⏰"],["Quái Khóa Phòng Kẹt","🔐"],["Quái Hành Lý Siêu Nặng","🧳"],["Quỷ Lễ Tân Khó Tính","🛎️"]],
- work:[["Quái Deadline Dí","📅"],["Quái Hộp Thư Đầy Ắp","📥"],["Quái Họp Hành Triền Miên","😵"],["Quái Báo Cáo Dài","📊"],["Sếp Khó Tính Tối Thượng","🕴️"]],
- pro:[["Phỏng Vấn Viên Lạnh Lùng","🧊"],["Quái Câu Hỏi Hóc Búa","❓"],["Quái Áp Lực Thời Gian","⏱️"],["Quái Hồi Hộp Run Tay","😰"],["VUA PHỎNG VẤN","👑"]]
+ u1:[["Quái Quên Cặp","🎒"],["Quái Ngáp Ngủ Đầu Giờ","🥱"],["Quái Lạc Lớp","🚪"],["Quái Quên Bút Chì","✏️"],["Boss Bảng Đen Khổng Lồ","📋"]],
+ u2:[["Slime Bụi Bặm","🟢"],["Quái Giường Lộn Xộn","🛏️"],["Quái Tủ Lạnh Trống Rỗng","🧊"],["Quái Ghế Bay","🪑"],["Boss Sofa Lười","🛋️"]],
+ u3:[["Quái Xấu Hổ","🙈"],["Quái Hay Giận","😤"],["Quái Ít Nói","🤐"],["Quái Cười Khúc Khích","🤭"],["Boss Bóng Ma Cô Đơn","👻"]],
+ u4:[["Quái Kẹt Xe","🚗"],["Quái Đèn Đỏ","🚦"],["Quái Vũng Nước","☔"],["Quái Biển Chỉ Đường Ngược","🪧"],["Boss Mê Cung Khu Phố","🌀"]],
+ u5:[["Quái Sóng Vỗ","🌊"],["Quái Cát Bay","🏜️"],["Quái Mây Mù","🌫️"],["Quái Vỏ Sò","🐚"],["Boss Núi Lửa Phun Trào","🌋"]],
+ u6:[["Quái Bánh Chưng Vuông","🟩"],["Quái Pháo Giấy","🎉"],["Quái Lì Xì Bay","🧧"],["Quái Mứt Tết","🍬"],["BOSS THẦN TÀI","🧧"]]
 };
-var FREE_FOES = [["Slime Luyện Nghe","🟢"],["Quái Từ Vựng","🧠"],["Bóng Ma Ngại Nói","👻"],["Quái Nghe Lơ Mơ","😴"],["Quái Phát Âm Lệch","🌀"],["Quái Lạc Đường","🧭"]];
+var FREE_FOES = [["Slime Từ Vựng","🟢"],["Quái Quên Từ","🧠"],["Quái Ngáp Ngủ","🥱"],["Quái Xấu Hổ","🙈"],["Quái Sóng Vỗ","🌊"],["Quái Bánh Chưng","🟩"]];
 
 var ACH = [
  {id:"first", icon:"🎯", name:"Phát đầu tiên", desc:"Trả lời đúng câu đầu tiên"},
@@ -506,8 +556,8 @@ var ACH = [
  {id:"perfect", icon:"💎", name:"Không mất máu", desc:"Qua một chặng với HP nguyên vẹn 100/100"},
  {id:"voice", icon:"🎙️", name:"Giọng vàng", desc:"Đạt 100% ở một câu Nói & Chấm điểm"},
  {id:"bossslayer", icon:"🐉", name:"Sát Boss", desc:"Hạ gục Boss của một chặng"},
- {id:"boss", icon:"👑", name:"Hạ gục Boss", desc:"Hoàn thành chặng Phỏng vấn chung kết"},
- {id:"world", icon:"🌍", name:"Xuyên lục địa", desc:"Hoàn thành cả 6 chặng hành trình"}
+ {id:"boss", icon:"👑", name:"Hạ gục Boss", desc:"Hoàn thành Chặng 6 — Our Tet Holiday (Tết)"},
+ {id:"world", icon:"🌍", name:"Ngôi sao học kỳ 1", desc:"Học xong cả 6 Unit của học kỳ 1"}
 ];
 
 var state = { mode:"listen", topic:"all", queue:[], idx:0, xp:0, streak:0, bestStreak:0, correct:0, answered:0, doneIds:{}, speed:1, locked:false };
@@ -547,9 +597,9 @@ function sfx(kind){
 }
 
 /* ---------- mascot & popups ---------- */
-var CHEERS = ["Tuyệt vời! Tai bạn bắt âm như radar vậy!", "Chính xác! Người bản xứ cũng phải gật gù.", "Quá đỉnh! Cứ đà này là bay thẳng tới chặng cuối.", "Đúng chuẩn Mỹ luôn! Tiếp tục nào!"];
-var OOPS = ["Suýt nữa thôi! Nghe lại mẹo phát âm rồi thử câu sau nhé.", "Không sao — sai là để nhớ lâu hơn. Tiến lên!", "Đừng nản! Đại úy Echo cũng từng sai cả trăm lần mới pro được."];
-function mascotSay(text){ document.getElementById("mBubble").innerHTML = "<b>Đại úy Echo:</b> " + text; }
+var CHEERS = ["Đúng rồi! Em giỏi quá! 🎉", "Chính xác! Cô tự hào về em!", "Tuyệt vời! Cứ thế này là em nhất lớp luôn!", "Hoan hô! Em nghe rất chuẩn!"];
+var OOPS = ["Suýt đúng rồi! Nghe lại một lần nữa rồi thử tiếp nhé.", "Không sao đâu — sai là để nhớ lâu hơn. Cố lên em!", "Đừng buồn! Cô Echo ngày xưa cũng sai hoài mới giỏi được."];
+function mascotSay(text){ document.getElementById("mBubble").innerHTML = "<b>Cô Echo:</b> " + text; }
 function showPop(text, cls){
   var card = document.getElementById("gameCard");
   var d = document.createElement("div"); d.className = "xppop" + (cls ? " " + cls : ""); d.textContent = text;
@@ -579,7 +629,7 @@ function updateStats(){
   document.getElementById("stDone").textContent = Object.keys(state.doneIds).length + "/18";
   var lvl = Math.floor(state.xp/100)+1, inLvl = state.xp%100;
   document.getElementById("lvlBar").style.width = Math.max(4,inLvl) + "%";
-  var names = ["Starter","Explorer","Communicator","Global Speaker","Pro International"];
+  var names = ["Mầm non","Thám hiểm nhí","Siêu nhí giao tiếp","Ngôi sao lớp 6","Huyền thoại tiếng Anh"];
   document.getElementById("lvlTxt").textContent = "Level " + lvl + " • " + names[Math.min(lvl-1,4)] + " — còn " + (100-inLvl) + " XP lên Level " + (lvl+1);
 }
 function updateMHud(){
@@ -624,7 +674,7 @@ function unlockAch(id){
 /* ---------- scoring core ---------- */
 function scoreQuestion(pct){
   state.answered++;
-  var correct = pct >= 80, partial = !correct && pct >= 50;
+  var correct = pct >= 70, partial = !correct && pct >= 40;
   if(correct){ state.correct++; state.streak++; G.combo++; }
   else { state.streak = 0; G.combo = 0; }
   if(state.streak > state.bestStreak) state.bestStreak = state.streak;
@@ -643,8 +693,8 @@ function scoreQuestion(pct){
   if(mult >= 3) unlockAch("combo3");
   sfx(correct ? "good" : (partial ? "mid" : "bad"));
   if(correct) mascotSay(pick(CHEERS) + (mult > 1 ? " Combo ×" + mult + " — XP nhân " + mult + "!" : ""));
-  else if(partial) mascotSay("Khá rồi, được một nửa! Đọc kỹ phần chữ đỏ là những từ cần luyện thêm nhé.");
-  else mascotSay(pick(OOPS) + (G.inMission && G.php <= 30 && G.php > 0 ? " Cẩn thận — HP chỉ còn " + G.php + "! Còn xu thì dùng 🧪 Bình máu ngay nhé!" : ""));
+  else if(partial) mascotSay("Khá rồi, được một nửa! Nhìn những từ màu đỏ — đó là từ mình cần luyện thêm nhé.");
+  else mascotSay(pick(OOPS) + (G.inMission && G.php <= 30 && G.php > 0 ? " Cẩn thận — HP chỉ còn " + G.php + "! Dùng xu mua 🧪 Bình máu để hồi sức nhé!" : ""));
   updateStats(); updateMHud();
   return { gained:gained, mult:mult, correct:correct, partial:partial, combat:combat };
 }
@@ -672,10 +722,10 @@ function setupBattle(){
     var f = FREE_FOES[Math.floor(Math.random()*FREE_FOES.length)];
     name = f[0]; emoji = f[1];
   }
-  G.enemy = { name:name, emoji:emoji, boss:boss, hp: boss ? 100 : 80, max: boss ? 100 : 80 };
+  G.enemy = { name:name, emoji:emoji, boss:boss, hp: boss ? 70 : 50, max: boss ? 70 : 50 };
   renderArena(boss
-    ? "👑 <b>BOSS CHẶNG XUẤT HIỆN: " + name + "!</b> Nó đánh trả đau hơn hẳn (sai mất 24 HP). Trả lời đúng 100% để tung đòn chí mạng hạ gục nó!"
-    : "⚔️ <b>" + name + "</b> xuất hiện! Trả lời đúng để tấn công — đúng từ 80% quái không phản công được, đúng 100% là đòn CHÍ MẠNG!");
+    ? "🧧 <b>BOSS CHẶNG: " + name + "!</b> Đừng sợ — Boss chỉ trừ ít HP thôi. Trả lời đúng 100% để tung đòn chí mạng nhé!"
+    : "⚔️ <b>" + name + "</b> xuất hiện! Trả lời đúng từ 70% là quái không đánh trả được, đúng 100% là đòn CHÍ MẠNG!");
 }
 function renderArena(logText){
   var arena = document.getElementById("arena");
@@ -754,8 +804,8 @@ function resolveCombat(pct){
       blog("⚔️ Đòn đánh trúng " + e.name + ": <b>-" + dmg + " HP</b>" + (info.crit ? " — ĐÒN CHÍ MẠNG!" : "") + " Quái còn " + e.hp + " HP.");
     }
   }
-  if(pct < 80 && !info.killed){
-    var edmg = pct < 50 ? (e.boss ? 24 : 16) : (e.boss ? 10 : 7);
+  if(pct < 70 && !info.killed){
+    var edmg = pct < 50 ? (e.boss ? 12 : 8) : (e.boss ? 6 : 4);
     var prefix = pct >= 50 ? ("⚔️ Bạn gây -" + info.dmg + " HP, nhưng " + e.name + " vẫn kịp phản công: ") : ("😖 " + e.name + " tấn công bạn: ");
     lunge(enemyFig, "lungeL");
     if(!G.inMission){
@@ -773,7 +823,7 @@ function resolveCombat(pct){
       floatNum("hero", "-" + edmg + " HP", "hurt");
       var box = document.getElementById("battleBox");
       if(box){ box.classList.add("hurt"); setTimeout(function(){ box.classList.remove("hurt"); }, 460); }
-      blog(prefix + "bạn mất <b>-" + edmg + " HP</b> (còn " + G.php + "/100)." + (pct >= 50 ? " Muốn quái không phản công, hãy đúng từ 80% trở lên!" : (G.php <= 30 && G.php > 0 ? " ⚠️ HP nguy cấp — cân nhắc dùng 🧪 Bình máu!" : "")));
+      blog(prefix + "bạn mất <b>-" + edmg + " HP</b> (còn " + G.php + "/100)." + (pct >= 50 ? " Muốn quái không phản công, hãy đúng từ 70% trở lên!" : (G.php <= 30 && G.php > 0 ? " ⚠️ HP nguy cấp — cân nhắc dùng 🧪 Bình máu!" : "")));
     }
   }
   updateArenaBars(); refreshSkillBtns();
@@ -825,7 +875,7 @@ function playerHTML(item){
     '<button class="replaybtn" id="listenAgainBtn" aria-label="Nghe lại từ đầu">🔁 Nghe lại</button>' +
     '<div class="wave">'+bars+'</div>' +
     '<div class="pinfo"><div style="font-weight:800;font-size:13.5px">'+item.voice+' • '+item.level+'</div><div class="psub" style="font-size:12px;color:#AFC3DE">Bấm ▶ để nghe, bấm 🔁 để nghe lại từ đầu — nghe bao nhiêu lần cũng được!</div><span class="listencount" id="listenCount"></span></div>' +
-    '<div class="speeds"><button data-speed="0.75" class="'+(state.speed===0.75?"active":"")+'">0.75×</button><button data-speed="1" class="'+(state.speed===1?"active":"")+'">1×</button></div></div>';
+    '<div class="speeds"><button data-speed="0.5" class="'+(state.speed===0.5?"active":"")+'">0.5× 🐢</button><button data-speed="0.75" class="'+(state.speed===0.75?"active":"")+'">0.75×</button><button data-speed="1" class="'+(state.speed===1?"active":"")+'">1×</button></div></div>';
 }
 function bindPlayer(item){
   listenCount = 0;
@@ -865,7 +915,7 @@ function renderMap(){
   j.querySelectorAll("[data-locked]").forEach(function(b){
     b.addEventListener("click", function(){
       var card = b.closest(".stop"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-      mascotSay("Chặng này đang khóa! Hoàn thành chặng trước đó đã, nhà thám hiểm.");
+      mascotSay("Chặng này chưa mở đâu em. Học xong chặng trước đã nhé!");
       document.getElementById("gameCard").scrollIntoView({behavior:"smooth", block:"center"});
       sfx("bad");
     });
@@ -896,20 +946,20 @@ function renderBriefing(){
   document.getElementById("qProg").style.width = "0%";
   document.getElementById("qPlane").style.left = "2%";
   updateMHud();
-  mascotSay(m.boss ? "Đây là trận cuối! Boss chỉ nể người nói chuẩn và tự tin. Hít sâu — bắt đầu nào!" : "Chặng " + (G.missionIdx+1) + ": " + m.name + ". Đánh bại 5 con quái, giữ HP ≥ 80 để ăn 3 ⭐ nhé!");
+  mascotSay(m.boss ? "Đây là chặng cuối của học kỳ 1! Hít sâu, tự tin lên — em làm được!" : "Chặng " + (G.missionIdx+1) + ": " + m.name + ". Đánh bại 5 con quái, giữ HP ≥ 70 để ăn 3 ⭐ nhé!");
   var best = G.stars[G.missionIdx] || 0;
   stage.innerHTML = '<div class="brief"><div class="bic">' + m.icon + '</div>' +
     '<div class="bplace">Chặng ' + (G.missionIdx+1) + ' • ' + m.place + '</div><h2>' + m.name + '</h2><p>' + m.desc + '</p>' +
-    '<div class="rules"><span>⚔️ 5 trận đấu: mỗi câu là một đòn đánh quái</span><span>🛡️ Bạn có 100 HP — trả lời sai quái đánh trả trừ HP (Boss trừ 24)</span><span>💥 Đúng 100% = đòn CHÍ MẠNG hạ quái ngay</span><span>🔥 Đúng liên tiếp: Combo nhân XP ×2, ×3</span><span>⭐ HP còn ≥ 80 = 3 sao</span><span>🧪 Dùng xu mua Bình máu &amp; Khiên phép ngay trong trận</span></div>' +
+    '<div class="rules"><span>⚔️ 5 trận đấu nhỏ: mỗi câu là một đòn đánh quái</span><span>🛡️ Bạn có 100 HP — trả lời sai quái đánh trả trừ HP (Boss trừ 12)</span><span>💥 Đúng 100% = đòn CHÍ MẠNG hạ quái ngay</span><span>🔥 Đúng liên tiếp: Combo nhân XP ×2, ×3</span><span>⭐ HP còn ≥ 70 = 3 sao</span><span>🧩 Bài Xếp từ: chạm thẻ từ theo thứ tự, không phải gõ chữ</span><span>🧪 Dùng xu mua Bình máu &amp; Khiên phép ngay trong trận</span></div>' +
     (best ? '<p style="margin-top:10px">Kỷ lục chặng này: <span class="sstars" style="font-size:21px">' + starStr(best) + '</span></p>' : '') +
-    '<div class="actions" style="justify-content:center"><button class="btn ' + (m.boss ? "btn-boss" : "btn-amber") + '" id="startBtn" style="font-size:17px;padding:14px 28px">' + (m.boss ? "👑 THÁCH ĐẤU BOSS" : "🚀 Bắt đầu chặng " + (G.missionIdx+1)) + '</button></div></div>';
+    '<div class="actions" style="justify-content:center"><button class="btn ' + (m.boss ? "btn-boss" : "btn-amber") + '" id="startBtn" style="font-size:17px;padding:14px 28px">' + (m.boss ? "🧧 THÁCH ĐẤU BOSS TẾT" : "🚀 Bắt đầu chặng " + (G.missionIdx+1)) + '</button></div></div>';
   document.getElementById("startBtn").addEventListener("click", function(){ sfx("unlock"); renderQuestion(); });
 }
 function renderMissionComplete(){
   var m = MISSIONS[G.missionIdx];
   if(currentAudio) currentAudio.pause();
   document.getElementById("arena").style.display = "none";
-  var stars = G.php >= 80 ? 3 : (G.php >= 45 ? 2 : 1);
+  var stars = G.php >= 70 ? 3 : (G.php >= 35 ? 2 : 1);
   var firstTime = !G.done[G.missionIdx];
   G.done[G.missionIdx] = true;
   if(!G.stars[G.missionIdx] || stars > G.stars[G.missionIdx]) G.stars[G.missionIdx] = stars;
@@ -923,14 +973,14 @@ function renderMissionComplete(){
   document.getElementById("qCount").textContent = "Chặng " + (G.missionIdx+1) + " / " + MISSIONS.length;
   document.getElementById("qProg").style.width = "100%";
   document.getElementById("qPlane").style.left = "98%";
-  mascotSay(allDone && m.boss ? "KHÔNG THỂ TIN ĐƯỢC! Bạn đã bay xuyên cả nước Mỹ và hạ gục Boss. Huyền thoại xuyên lục địa là đây! 🌍" : "Chặng " + (G.missionIdx+1) + " xong! " + (stars===3 ? "HP còn cao chót vót — phong độ hoàn hảo tuyệt đối!" : "Qua chặng rồi! Chơi lại, giữ HP cao hơn để săn đủ 3 ⭐ nhé."));
+  mascotSay(allDone && m.boss ? "KHÔNG THỂ TIN ĐƯỢC! Em đã học xong 6 Unit đầu của lớp 6 và hạ gục Boss Tết! Ngôi sao tiếng Anh là đây! 🌟" : "Chặng " + (G.missionIdx+1) + " xong! " + (stars===3 ? "HP còn cao chót vót — em giỏi quá!" : "Qua chặng rồi! Chơi lại, giữ HP cao hơn để săn đủ 3 ⭐ nhé."));
   var next = G.missionIdx + 1;
   var hasNext = next < MISSIONS.length;
-  var title = m.boss ? "👑 BOSS ĐÃ GỤC NGÃ!" : "Chặng hoàn thành! 🎉";
+  var title = m.boss ? "🧧 BOSS TẾT ĐÃ GỤC NGÃ!" : "Chặng hoàn thành! 🎉";
   stage.innerHTML = '<div class="result"><div class="big">' + (m.boss ? "🏆" : m.icon) + '</div><h2>' + title + '</h2>' +
     '<div class="stars">' + starStr(stars) + '</div>' +
     '<p style="color:var(--muted)">Đúng <b style="color:var(--ink)">' + G.mCorrect + '/5</b> câu • HP còn lại: <b style="color:var(--ink)">' + Math.max(0,G.php) + '/100 ❤️</b> • Thưởng chặng: <b style="color:var(--ink)">🪙 +' + bonus + ' xu</b> • Tổng: <b style="color:var(--ink)">' + state.xp + ' XP</b></p>' +
-    (allDone ? '<p style="max-width:520px;margin:10px auto;color:var(--muted)">Bạn đã hoàn thành toàn bộ hành trình xuyên lục địa! 🏅 Hãy chơi lại các chặng để săn đủ 18 ⭐ và giữ lửa luyện tập mỗi ngày.</p>' :
+    (allDone ? '<p style="max-width:520px;margin:10px auto;color:var(--muted)">Em đã học xong toàn bộ Học kỳ 1 lớp 6! 🏅 Hãy chơi lại các chặng để săn đủ 18 ⭐ và ôn bài mỗi ngày nhé.</p>' :
       '<p style="max-width:520px;margin:10px auto;color:var(--muted)">' + (firstTime && hasNext ? "Chặng tiếp theo — <b>" + MISSIONS[next].name + "</b> — đã mở khóa trên bản đồ! 🔓" : "Chơi lại chặng này để nâng sao, hoặc tiến tới chặng tiếp theo.") + '</p>') +
     '<div class="actions" style="justify-content:center">' +
     (hasNext ? '<button class="btn btn-amber" id="nextMissionBtn">➡️ Chặng ' + (next+1) + ': ' + MISSIONS[next].name + '</button>' : '') +
@@ -948,9 +998,9 @@ function renderMissionFail(){
   sfx("bad");
   document.getElementById("qMeta").textContent = "💔 MISSION FAILED — HP VỀ 0";
   document.getElementById("qCount").textContent = "Chặng " + (G.missionIdx+1) + " chưa qua";
-  mascotSay("HP về 0 rồi, nhưng đừng bỏ cuộc! Nghe lại thư viện mẫu câu của chặng này rồi quay lại phục thù — Đại úy Echo tin bạn làm được! 💪");
+  mascotSay("HP về 0 rồi, nhưng không sao hết! Nghe lại các câu mẫu của chặng này trong Thư viện bên dưới rồi quay lại chơi tiếp — Cô Echo tin em làm được! 💪");
   stage.innerHTML = '<div class="result"><div class="big">💔</div><h2>Kiệt sức rồi!</h2>' +
-    '<p style="color:var(--muted);max-width:520px;margin:10px auto">Bạn đã đúng <b style="color:var(--ink)">' + G.mCorrect + '/' + G.mAnswered + '</b> câu trong chặng <b style="color:var(--ink)">' + m.name + '</b>. XP kiếm được vẫn giữ nguyên — chỉ cần qua chặng là mở khóa tiếp. Mẹo phục thù: đúng từ 80% trở lên quái không phản công được, và nhớ để dành xu mua 🧪 Bình máu + 🛡️ Khiên phép cho trận Boss. Luyện lại các mẫu câu của chặng này trong Thư viện bên dưới, rồi thử lại với 100 HP đầy nhé!</p>' +
+    '<p style="color:var(--muted);max-width:520px;margin:10px auto">Em đã đúng <b style="color:var(--ink)">' + G.mCorrect + '/' + G.mAnswered + '</b> câu trong chặng <b style="color:var(--ink)">' + m.name + '</b>. XP kiếm được vẫn giữ nguyên — chỉ cần qua chặng là mở khóa tiếp. Mẹo cho lần sau: đúng từ 70% trở lên quái không phản công được, và nhớ để dành xu mua 🧪 Bình máu + 🛡️ Khiên phép cho trận Boss. Luyện lại các mẫu câu của chặng này trong Thư viện bên dưới, rồi thử lại với 100 HP đầy nhé!</p>' +
     '<div class="actions" style="justify-content:center"><button class="btn btn-amber" id="retryBtn">🔁 Thử lại chặng này</button><button class="btn btn-ghost" id="mapBtn2">🗺️ Về bản đồ</button></div></div>';
   document.getElementById("retryBtn").addEventListener("click", function(){ loadMission(G.missionIdx, false); });
   document.getElementById("mapBtn2").addEventListener("click", function(){ document.getElementById("journey").scrollIntoView({behavior:"smooth"}); });
@@ -963,11 +1013,11 @@ function startRound(){
   var p = pool();
   state.queue = shuffle(p).slice(0, Math.min(10, p.length));
   state.idx = 0; state.locked = false; G.combo = 0;
-  mascotSay("Vào sân tập đấu quái! Chọn đáp án bằng tai, chép bằng trí nhớ, nói bằng cả tự tin. Sai cũng không mất HP đâu — khiên luyện tập chặn hết, cứ thử hết mình!");
+  mascotSay("Vào sân tập nào! Nghe bằng tai, xếp từ bằng tay, nói thật to. Sai cũng không mất HP đâu — khiên luyện tập chặn hết, cứ thử hết mình nhé!");
   renderQuestion();
 }
 function header(){
-  var labels = { listen:"🎧 LISTEN & CHOOSE — NGHE & CHỌN", dictation:"✍️ DICTATION — NGHE & CHÉP", speak:"🎙️ SPEAK & SCORE — NÓI & CHẤM ĐIỂM" };
+  var labels = { listen:"🎧 LISTEN & CHOOSE — NGHE & CHỌN", tiles:"🧩 WORD TILES — NGHE & XẾP TỪ", speak:"🎙️ SPEAK & SCORE — NÓI & CHẤM ĐIỂM" };
   if(G.inMission){
     var m = MISSIONS[G.missionIdx];
     document.getElementById("qMeta").textContent = m.icon + " CHẶNG " + (G.missionIdx+1) + " • " + labels[G.curMode];
@@ -1013,17 +1063,18 @@ function renderQuestion(){
   header();
   setupBattle();
   if(mode==="listen") renderListen(item);
-  else if(mode==="dictation") renderDictation(item);
+  else if(mode==="tiles") renderTiles(item);
   else renderSpeak(item);
 }
 
 /* ---------- MODE 1: listen & choose ---------- */
 function renderListen(item){
-  var others = shuffle(DATA.filter(function(d){return d.id!==item.id;})).slice(0,3);
+  var others = shuffle(DATA.filter(function(d){return d.id!==item.id;})).slice(0,2);
   var opts = shuffle([item].concat(others));
-  var letters=["A","B","C","D"];
-  var h = '<p class="instruction">Nghe câu nói và chọn đúng câu bạn vừa nghe</p><p class="sub">Chủ đề: '+item.topicVi+' • Cấp độ '+item.level+' — đừng nhìn đáp án trước, hãy tin vào tai mình!</p>';
+  var letters=["A","B","C"];
+  var h = '<p class="instruction">Nghe câu nói và chọn đúng câu em vừa nghe</p><p class="sub">Chủ đề: '+item.topicVi+' • Cấp độ '+item.level+' — nghe kỹ rồi mới nhìn đáp án nhé. Nghe lại bao nhiêu lần cũng được!</p>';
   h += playerHTML(item);
+  h += vocabHTML(item);
   h += '<div class="options">';
   opts.forEach(function(o,i){ h += '<button class="opt" data-id="'+o.id+'"><span class="letter">'+letters[i]+'</span><span>'+o.en+'</span></button>'; });
   h += '</div><div class="feedback" id="fb"></div><div id="nextSlot"></div>';
@@ -1046,31 +1097,76 @@ function renderListen(item){
   });
 }
 
-/* ---------- MODE 2: dictation ---------- */
-function renderDictation(item){
-  var h = '<p class="instruction">Nghe và gõ lại chính xác câu tiếng Anh</p><p class="sub">Chủ đề: '+item.topicVi+' • Cấp độ '+item.level+' — không cần đúng dấu câu, nhưng phải đúng từng từ. Bí quá thì bấm 0.75× nghe chậm.</p>';
+/* ---------- vocab chips ---------- */
+function vocabHTML(item){
+  if(!item.vocab) return "";
+  var parts = item.vocab.split("•").map(function(p){
+    var kv = p.split("=");
+    if(kv.length < 2) return "<span>" + p.trim() + "</span>";
+    return "<span><b>" + kv[0].trim() + "</b> = " + kv.slice(1).join("=").trim() + "</span>";
+  });
+  return '<div class="vocab">📖 Từ vựng trong câu: ' + parts.join("") + '</div>';
+}
+
+/* ---------- MODE 2: listen & word tiles ---------- */
+function renderTiles(item){
+  var targetWords = item.en.replace(/[.!?]/g,"").split(" ");
+  var tiles = shuffle(targetWords.map(function(w,i){ return { w:w, i:i }; }));
+  var picked = [];
+  var h = '<p class="instruction">Nghe câu mẫu, rồi chạm vào các thẻ từ theo đúng thứ tự</p><p class="sub">Chủ đề: ' + item.topicVi + ' — không cần gõ chữ đâu, chỉ chạm thôi! Nghe lại bao nhiêu lần cũng được.</p>';
   h += playerHTML(item);
-  h += '<textarea id="dictInput" rows="3" placeholder="Gõ câu bạn nghe được vào đây… (ví dụ: Could you …)"></textarea>';
-  h += '<div class="actions"><button class="btn btn-primary" id="checkBtn">Kiểm tra ✓</button><button class="btn btn-ghost" id="hintBtn">💡 Gợi ý nghĩa</button><button class="btn btn-ghost" id="revealBtn">Xem đáp án' + (G.inMission ? " (quái đánh trả!)" : "") + '</button></div>';
+  h += vocabHTML(item);
+  h += '<div class="answerbox" id="answerBox"><span class="empty">Câu của em sẽ hiện ở đây… chạm các thẻ từ bên dưới 👇</span></div>';
+  h += '<div class="tiles" id="tileBox">';
+  tiles.forEach(function(t,k){ h += '<button class="tile" data-k="' + k + '">' + t.w + '</button>'; });
+  h += '</div>';
+  h += '<div class="actions"><button class="btn btn-primary" id="checkBtn">Kiểm tra ✓</button><button class="btn btn-ghost" id="clearBtn">↩️ Xếp lại từ đầu</button><button class="btn btn-ghost" id="hintBtn">💡 Gợi ý nghĩa</button></div>';
   h += '<div class="feedback" id="fb"></div><div id="nextSlot"></div>';
   stage.innerHTML = h; bindPlayer(item);
   var fb = document.getElementById("fb");
-  document.getElementById("hintBtn").addEventListener("click", function(){ fb.className="feedback show"; fb.style.background="var(--amber-bg)"; fb.innerHTML="🇻🇳 Nghĩa của câu: <b>"+item.vi+"</b> — nghe lại và đoán các từ tiếng Anh tương ứng."; });
-  document.getElementById("revealBtn").addEventListener("click", function(){ if(state.locked) return; state.locked=true; scoreQuestion(0); fb.className="feedback show bad"; fb.innerHTML='<span class="score">Đáp án:</span><br><b>'+item.en+'</b><br>Nghĩa: '+item.vi+'<div class="tip" style="margin-bottom:0"><b>💡 Mẹo:</b> '+item.focus+'</div>'; document.getElementById("nextSlot").innerHTML=nextBtnHTML(); bindNext(); });
+  var box = document.getElementById("answerBox");
+  function redraw(){
+    box.innerHTML = picked.length ? picked.map(function(p){ return '<span class="aw">' + p.w + '</span>'; }).join("") : '<span class="empty">Câu của em sẽ hiện ở đây… chạm các thẻ từ bên dưới 👇</span>';
+  }
+  var tileBtns = stage.querySelectorAll(".tile");
+  tileBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(state.locked || btn.classList.contains("used")) return;
+      btn.classList.add("used");
+      picked.push(tiles[parseInt(btn.getAttribute("data-k"),10)]);
+      tone(660,0,.07,"sine",.06);
+      redraw();
+    });
+  });
+  document.getElementById("clearBtn").addEventListener("click", function(){
+    if(state.locked) return;
+    picked = [];
+    tileBtns.forEach(function(b){ b.classList.remove("used"); });
+    redraw();
+  });
+  document.getElementById("hintBtn").addEventListener("click", function(){
+    fb.className = "feedback show"; fb.style.background = "var(--amber-bg)";
+    fb.innerHTML = "🇻🇳 Nghĩa của câu: <b>" + item.vi + "</b> — nghe lại rồi xếp các từ tiếng Anh cho khớp nghĩa nhé.";
+  });
   document.getElementById("checkBtn").addEventListener("click", function(){
     if(state.locked) return;
-    var typed = document.getElementById("dictInput").value;
-    if(!typed.trim()){ fb.className="feedback show bad"; fb.innerHTML="Hãy gõ thử câu bạn nghe được trước đã nhé! 🎧"; return; }
+    if(picked.length < targetWords.length){
+      fb.className = "feedback show bad"; fb.style.background = "";
+      fb.innerHTML = "Em xếp thiếu từ rồi — hãy chạm đủ " + targetWords.length + " thẻ từ nhé! 🧩";
+      return;
+    }
     state.locked = true;
-    var target = words(item.en), mine = words(typed);
     var okCount = 0, diffHtml = "";
-    target.forEach(function(w,i){ if(mine[i]===w){ okCount++; diffHtml += '<span class="ok">'+w+'</span> '; } else { diffHtml += '<span class="miss">'+w+'</span> '; } });
-    var pct = Math.round(okCount/target.length*100);
+    targetWords.forEach(function(w,i){
+      if(picked[i].w === w){ okCount++; diffHtml += '<span class="ok">' + w + '</span> '; }
+      else { diffHtml += '<span class="miss">' + w + '</span> '; }
+    });
+    var pct = Math.round(okCount/targetWords.length*100);
     var res = scoreQuestion(pct);
-    if(pct>=80) state.doneIds[item.id]=true;
-    fb.className = "feedback show " + (pct>=80?"good":"bad");
-    fb.innerHTML = '<span class="score">'+(pct>=95?"🏆 Xuất sắc! ":pct>=80?"🎉 Rất tốt! ":pct>=50?"💪 Khá rồi! ":"🌱 Cố lên! ")+pct+'% đúng • +'+res.gained+' XP'+multNote(res)+'</span>' +
-      '<div class="diff">Đáp án đúng: '+diffHtml+'</div><div class="heard">Bạn đã gõ: <b>'+esc(typed)+'</b></div><div style="margin-top:6px">Nghĩa: '+item.vi+'</div><div class="tip" style="margin-bottom:0"><b>💡 Mẹo phát âm:</b> '+item.focus+'</div>';
+    if(pct >= 70) state.doneIds[item.id] = true;
+    fb.className = "feedback show " + (pct >= 70 ? "good" : "bad"); fb.style.background = "";
+    fb.innerHTML = '<span class="score">' + (pct >= 100 ? "🏆 Xếp đúng hết! " : pct >= 70 ? "🎉 Rất tốt! " : pct >= 40 ? "💪 Khá rồi! " : "🌱 Cố lên! ") + pct + '% đúng • +' + res.gained + ' XP' + multNote(res) + '</span>' +
+      '<div class="diff">Câu đúng: ' + diffHtml + '</div><div style="margin-top:6px">Nghĩa: ' + item.vi + '</div><div class="tip" style="margin-bottom:0"><b>💡 Mẹo:</b> ' + item.focus + '</div>';
     document.getElementById("nextSlot").innerHTML = nextBtnHTML(); bindNext(); updateStats();
   });
 }
@@ -1078,13 +1174,14 @@ function renderDictation(item){
 /* ---------- MODE 3: speak ---------- */
 function renderSpeak(item){
   var sup = ('webkitSpeechRecognition' in window) || ('SpeechRecognition' in window);
-  var h = '<p class="instruction">Nghe mẫu, rồi bấm micro và nói lại câu này</p><p class="sub">Chủ đề: '+item.topicVi+' • Cấp độ '+item.level+' • Hệ thống chấm từng từ theo giọng Mỹ (en-US).</p>';
+  var h = '<p class="instruction">Nghe mẫu, rồi bấm micro và nói lại câu này</p><p class="sub">Chủ đề: '+item.topicVi+' • Cấp độ '+item.level+' • Câu rất ngắn — nói to, rõ từng từ nhé. Sai cũng không sao!</p>';
   h += playerHTML(item);
   h += '<p class="target" id="targetTxt">'+item.en+'</p><p class="vi">🇻🇳 '+item.vi+'</p>';
+  h += vocabHTML(item);
   h += '<div class="tip"><b>💡 Mẹo phát âm:</b> '+item.focus+'</div>';
   if(sup){
     h += '<div class="actions"><button class="btn btn-mic" id="micBtn">🎙️ Bấm để nói</button><button class="btn btn-ghost" id="skipBtn">Bỏ qua câu này' + (G.inMission ? " (quái đánh trả!)" : "") + '</button></div>';
-    h += '<p class="sub" id="micStatus" style="margin-top:10px">Cho phép dùng micro khi trình duyệt hỏi nhé. Nói rõ ràng, tốc độ vừa phải như người bản xứ.</p>';
+    h += '<p class="sub" id="micStatus" style="margin-top:10px">Nhờ bố mẹ hoặc thầy cô cho phép dùng micro khi trình duyệt hỏi nhé. Nói to và rõ từng từ.</p>';
   } else {
     h += '<div class="feedback show bad">⚠️ Trình duyệt này chưa hỗ trợ chấm nói (thường là Safari/Firefox). Hãy mở game bằng <b>Chrome</b> hoặc <b>Edge</b> để dùng micro chấm điểm. Trong lúc chờ, bạn vẫn nghe mẫu và nói nhại to theo — rồi tự đối chiếu từng từ ở trên.</div>';
     h += '<div class="actions"><button class="btn btn-ghost" id="skipBtn">Câu tiếp theo →</button></div>';
@@ -1129,10 +1226,10 @@ function scoreSpeech(item, said){
   var tt = document.getElementById("targetTxt"); if(tt) tt.innerHTML = colored;
   var missed = target.filter(function(w,i){ return !okFlags[i]; });
   var fb = document.getElementById("fb");
-  fb.className = "feedback show " + (pct>=80?"good":"bad");
-  fb.innerHTML = '<span class="score">'+(pct>=95?"🏆 Phát âm xuất sắc! ":pct>=80?"🎉 Nói rất chuẩn! ":pct>=50?"💪 Khá tốt! ":"🌱 Nghe mẫu rồi thử lại nhé! ")+pct+'% • +'+res.gained+' XP'+multNote(res)+'</span>' +
-    '<div class="heard">Máy nghe bạn nói: <b>“'+esc(said)+'”</b></div>' +
-    (missed.length ? '<div style="margin-top:6px">Từ cần luyện thêm: <b>'+missed.join(", ")+'</b> — bấm ▶ nghe mẫu, nói chậm từng từ rồi nói cả câu.</div>' : '<div style="margin-top:6px">Bạn nói đúng mọi từ. Quá pro! 🌍</div>') +
+  fb.className = "feedback show " + (pct>=70?"good":"bad");
+  fb.innerHTML = '<span class="score">'+(pct>=90?"🏆 Phát âm xuất sắc! ":pct>=70?"🎉 Nói rất chuẩn! ":pct>=40?"💪 Khá tốt! ":"🌱 Nghe mẫu rồi nói lại nhé! ")+pct+'% • +'+res.gained+' XP'+multNote(res)+'</span>' +
+    '<div class="heard">Máy nghe em nói: <b>“'+esc(said)+'”</b></div>' +
+    (missed.length ? '<div style="margin-top:6px">Từ cần luyện thêm: <b>'+missed.join(", ")+'</b> — bấm ▶ nghe mẫu, nói chậm từng từ rồi nói cả câu.</div>' : '<div style="margin-top:6px">Em nói đúng mọi từ. Quá giỏi! 🌟</div>') +
     '<div class="tip" style="margin-bottom:0"><b>💡 Mẹo phát âm:</b> '+item.focus+'</div>';
   document.getElementById("nextSlot").innerHTML = nextBtnHTML(); bindNext(); updateStats();
 }
@@ -1146,10 +1243,10 @@ function renderResult(){
   document.getElementById("qMeta").textContent = "🏁 RESULT — KẾT QUẢ VÒNG LUYỆN";
   if(currentAudio) currentAudio.pause();
   var acc = state.answered ? Math.round(state.correct/state.answered*100) : 0;
-  var stars = acc>=85 ? 3 : acc>=55 ? 2 : 1;
-  var title = acc>=85 ? "Trình độ Pro quốc tế! 🌍🏆" : acc>=55 ? "Giao tiếp vững vàng! 💪" : "Khởi đầu tốt — luyện tiếp nào! 🌱";
-  var msg = acc>=85 ? "Tai nghe nhạy, phản xạ nhanh. Cứ đà này, nói chuyện với người bản xứ ở bất cứ châu lục nào cũng tự tin." : acc>=55 ? "Bạn đã nắm được phần lớn mẫu câu. Chơi lại vòng này, tập trung vào những câu sai để đạt 3 sao." : "Đừng nản — nghe tiếng Anh là kỹ năng lên chậm mà chắc. Nghe lại thư viện mẫu câu bên dưới rồi chơi vòng mới.";
-  mascotSay("Vòng luyện xong! Combo cao nhất bạn đạt được: ×" + (G.bestCombo>=5?3:(G.bestCombo>=3?2:1)) + " (" + G.bestCombo + " đúng liên tiếp). Giờ quay lại bản đồ chinh phục chặng tiếp theo nào!");
+  var stars = acc>=75 ? 3 : acc>=45 ? 2 : 1;
+  var title = acc>=75 ? "Ngôi sao tiếng Anh lớp 6! 🌟🏆" : acc>=45 ? "Học rất chắc! 💪" : "Khởi đầu tốt — luyện tiếp nào! 🌱";
+  var msg = acc>=75 ? "Tai nghe nhạy, xếp từ nhanh, nói rõ ràng. Em đang tiến bộ như một học sinh giỏi tiếng Anh rồi đó!" : acc>=45 ? "Em đã nắm được phần lớn các câu. Chơi lại vòng này, luyện thêm những câu sai để đạt 3 sao nhé." : "Đừng nản — nghe tiếng Anh là kỹ năng lên chậm mà chắc. Nghe lại thư viện 18 câu bên dưới rồi chơi vòng mới nhé.";
+  mascotSay("Vòng luyện xong! Combo cao nhất em đạt được: ×" + (G.bestCombo>=5?3:(G.bestCombo>=3?2:1)) + " (" + G.bestCombo + " đúng liên tiếp). Giờ quay lại bản đồ học Unit tiếp theo nào!");
   stage.innerHTML = '<div class="result"><div class="big">🎓</div><h2>'+title+'</h2><div class="stars">'+starStr(stars)+'</div>' +
     '<p style="color:var(--muted)">Tổng điểm: <b style="color:var(--ink)">'+state.xp+' XP</b> • Chuỗi đúng dài nhất: <b style="color:var(--ink)">'+state.bestStreak+' 🔥</b> • Đã luyện <b style="color:var(--ink)">'+Object.keys(state.doneIds).length+'/18</b> mẫu câu</p>' +
     '<p style="max-width:520px;margin:10px auto;color:var(--muted)">'+msg+'</p>' +
@@ -1164,7 +1261,7 @@ function renderLib(){
   var lib = document.getElementById("lib");
   lib.innerHTML = DATA.map(function(d){
     return '<article class="phrase"><div class="top"><div class="en">'+d.en+'</div><span class="tag">'+d.level+' • '+d.topicVi+'</span></div>' +
-    '<div class="vn">🇻🇳 '+d.vi+'</div><div class="focus">💡 '+d.focus.replace("Mẹo: ","")+'</div>' +
+    '<div class="vn">🇻🇳 '+d.vi+'</div><div class="focus">📖 Từ vựng: '+d.vocab+'</div><div class="focus">💡 '+d.focus.replace("Mẹo: ","")+'</div>' +
     '<button class="mini-play" data-audio="'+d.audio+'" data-label="▶ Nghe mẫu — '+d.voice+'">▶ Nghe mẫu — '+d.voice+'</button></article>';
   }).join("");
   lib.querySelectorAll(".mini-play").forEach(function(b){
@@ -1185,6 +1282,28 @@ function syncLibBtns(){
   });
 }
 
+/* ---------- CURRICULUM: GRADE 6 GLOBAL SUCCESS ---------- */
+var UNITS = [
+ {n:1, en:"My New School", vi:"Trường mới của em", vocab:"Trường lớp và đồ dùng học tập: school, classroom, school bag, pen…", grammar:"Thì hiện tại đơn • my / your (của em / của bạn)", inGame:true},
+ {n:2, en:"My House", vi:"Ngôi nhà của em", vocab:"Phòng và đồ đạc trong nhà: living room, kitchen, garden…", grammar:"There is / There are • Giới từ chỉ nơi chốn (in, on, near)", inGame:true},
+ {n:3, en:"My Friends", vi:"Bạn bè của em", vocab:"Ngoại hình và tính cách: tall, kind, funny, friendly…", grammar:"Động từ to be (am / is / are)", inGame:true},
+ {n:4, en:"My Neighbourhood", vi:"Khu phố của em", vocab:"Nơi chốn quanh nhà: park, street, shop, bakery…", grammar:"So sánh hơn của tính từ (bigger, quieter…) • Hỏi đường", inGame:true},
+ {n:5, en:"Natural Wonders of Viet Nam", vi:"Kỳ quan thiên nhiên Việt Nam", vocab:"Thiên nhiên: beach, mountain, bay, island…", grammar:"must / mustn't • Danh từ đếm được và không đếm được", inGame:true},
+ {n:6, en:"Our Tet Holiday", vi:"Tết của chúng ta", vocab:"Ngày Tết: banh chung, lucky money, wish…", grammar:"should / shouldn't • will cho lời chúc đầu năm", inGame:true},
+ {n:7, en:"Television", vi:"Truyền hình", vocab:"Chương trình TV và kênh truyền hình", grammar:"— học kỳ 2 —", inGame:false},
+ {n:8, en:"Sports and Games", vi:"Thể thao và trò chơi", vocab:"Các môn thể thao và trò chơi", grammar:"— học kỳ 2 —", inGame:false},
+ {n:9, en:"Cities of the World", vi:"Các thành phố trên thế giới", vocab:"Thành phố và địa danh nổi tiếng thế giới", grammar:"— học kỳ 2 —", inGame:false},
+ {n:10, en:"Our Houses in the Future", vi:"Ngôi nhà trong tương lai", vocab:"Nhà và thiết bị trong tương lai", grammar:"— học kỳ 2 —", inGame:false},
+ {n:11, en:"Our Greener World", vi:"Thế giới xanh hơn", vocab:"Môi trường, tái chế, tiết kiệm", grammar:"— học kỳ 2 —", inGame:false},
+ {n:12, en:"Robots", vi:"Người máy", vocab:"Robot và công nghệ", grammar:"— học kỳ 2 —", inGame:false}
+];
+function renderUnits(){
+  var el = document.getElementById("units"); if(!el) return;
+  el.innerHTML = UNITS.map(function(u){
+    return '<div class="unit' + (u.inGame ? "" : " soon") + '"><div class="uno">Unit ' + u.n + (u.inGame ? " • ▶ Có trong game — Chặng " + u.n : " • Học kỳ 2 — sắp có") + '</div><b class="t">' + u.en + '</b><p>' + u.vi + '</p><p style="margin-top:6px">📖 Từ vựng: ' + u.vocab + '</p><div class="gr">✏️ Ngữ pháp: ' + u.grammar + '</div></div>';
+  }).join("");
+}
+
 /* ---------- controls ---------- */
 document.querySelectorAll(".mode-btn").forEach(function(b){
   b.addEventListener("click", function(){
@@ -1201,7 +1320,7 @@ document.querySelectorAll("#topics .chip").forEach(function(c){
   });
 });
 
-renderLib(); renderAch(); renderMap(); updateStats(); loadMission(0, false);
+renderLib(); renderAch(); renderMap(); renderUnits(); updateStats(); loadMission(0, false);
 </script>
 </body>
 </html>
