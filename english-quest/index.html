@@ -1092,6 +1092,12 @@ function sfx(kind){
   else if(kind==="win"){ tone(659,0,.16); tone(880,.13,.16); tone(1109,.26,.16); tone(1319,.39,.3); }
   else if(kind==="unlock"){ tone(784,0,.14); tone(1175,.12,.24); }
 }
+/* Khi phát câu mẫu: tạm ngưng WebAudio của beep để 2 luồng âm thanh không tranh
+   nhau (điện thoại hay tự hạ tiếng câu mẫu khi có luồng WebAudio chạy song song).
+   tone() tự resume lại context khi cần phát beep, nên hiệu ứng vẫn kêu như cũ. */
+function muteSfx(){
+  try{ if(window._ac && window._ac.state === "running") window._ac.suspend(); }catch(e){}
+}
 
 /* ---------- mascot & popups ---------- */
 var CHEERS = ["Đúng rồi! Em giỏi quá! 🎉", "Chính xác! Cô tự hào về em!", "Tuyệt vời! Cứ thế này là em nhất lớp luôn!", "Hoan hô! Em nghe rất chuẩn!"];
@@ -1668,6 +1674,8 @@ player.addEventListener("ended", syncPlayUI);
 function startAudio(item){ /* luôn phát lại từ đầu */
   if(loadedSrc !== item.audio){ player.src = item.audio; loadedSrc = item.audio; }
   else { try{ player.currentTime = 0; }catch(e){} }
+  player.volume = 1; /* luôn phát ở âm lượng tối đa — không để kẹt ở mức thấp từ thao tác trước */
+  muteSfx(); /* tạm ngưng luồng beep để điện thoại không tự hạ tiếng câu mẫu */
   player.playbackRate = state.speed; currentAudio = player;
   listenCount++; syncPlayUI();
   var p = player.play();
@@ -1676,6 +1684,7 @@ function startAudio(item){ /* luôn phát lại từ đầu */
 function toggleAudio(item){ /* nút ▶/⏸ chính */
   if(loadedSrc === item.audio && !player.paused && !player.ended){ player.pause(); return; }
   if(loadedSrc === item.audio && player.paused && !player.ended && player.currentTime > 0){
+    player.volume = 1; muteSfx();
     player.playbackRate = state.speed;
     var p = player.play(); if(p && p.catch) p.catch(function(){ syncPlayUI(); });
     return;
@@ -2189,6 +2198,7 @@ function renderLib(){
       if(loadedSrc === src && !player.paused && !player.ended){ player.pause(); return; } /* bấm lần nữa = dừng */
       if(loadedSrc !== src){ player.src = src; loadedSrc = src; }
       else { try{ player.currentTime = 0; }catch(e){} } /* đã nghe xong: bấm lại = nghe lại từ đầu */
+      player.volume = 1; muteSfx();
       player.playbackRate = 1; currentAudio = player;
       var p = player.play(); if(p && p.catch) p.catch(function(){ syncPlayUI(); });
     });
