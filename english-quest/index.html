@@ -1261,6 +1261,60 @@ function resolveCombat(pct){
      kể cả khi trình duyệt chặn tự phát (autoplay) — không còn hiện ⏸ giả. */
 var loadedSrc = null;   /* file đang nạp trong player */
 var listenCount = 0;    /* số lần đã nghe của câu hiện tại */
+
+/* ---------- WEBAUDIO PLAYBACK ROUTE + BÙ ÂM LƯỢNG SAU KHI DÙNG MICRO ----------
+   Bệnh: trên iPhone, ngay khi micro mở cho bài Nói (từ câu 3), iOS chuyển phiên
+   âm thanh sang chế độ thoại và bóp âm lượng phát media xuống — các câu 4, 5, 6
+   nghe nhỏ dần tới mức không nghe được, dù file gốc đo được vẫn đều −17…−18 dB.
+   Thuốc: (1) đưa tiếng câu mẫu qua WebAudio: player → GainNode → Compressor →
+   loa, context được tạo ở tương tác đầu tiên và resume() mỗi lần phát;
+   (2) playBoost tăng lũy tiến sau mỗi câu Nói đã chấm xong (1.7 → 2.2 → 2.6 →
+   trần 3.0) để bù phần iOS bóp xuống; vào chặng mới reset về 1.0. Compressor
+   giữ đỉnh không vỡ tiếng khi boost cao (file gốc đỉnh đã gần 0 dB).
+   Nếu WebAudio không khả dụng: _paFailed = true và phát thẳng như cũ. */
+var playBoost = 1.0;        /* hệ số khuếch đại hiện tại cho tiếng bài tập */
+var _speakScored = 0;       /* số câu Nói đã chấm xong trong chặng/vòng này */
+var _paCtx = null, _paGain = null, _paComp = null, _paSrc = null, _paFailed = false;
+function applyPlayBoost(){
+  if(_paGain && _paCtx){
+    try{ _paGain.gain.setTargetAtTime(playBoost, _paCtx.currentTime, 0.03); }
+    catch(e){ try{ _paGain.gain.value = playBoost; }catch(e2){} }
+  }
+}
+function ensurePlayRoute(){
+  try{ player.volume = 1; }catch(e){}
+  if(_paCtx){
+    if(_paCtx.state === "suspended"){ var rp = _paCtx.resume(); if(rp && rp.catch) rp.catch(function(){}); }
+    applyPlayBoost();
+    return;
+  }
+  if(_paFailed) return;
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC){ _paFailed = true; return; }
+    _paCtx = new AC();
+    _paSrc = _paCtx.createMediaElementSource(player);
+    _paGain = _paCtx.createGain(); _paGain.gain.value = playBoost;
+    _paComp = _paCtx.createDynamicsCompressor();
+    _paComp.threshold.value = -18; _paComp.knee.value = 20; _paComp.ratio.value = 12;
+    _paComp.attack.value = 0.003; _paComp.release.value = 0.25;
+    _paSrc.connect(_paGain); _paGain.connect(_paComp); _paComp.connect(_paCtx.destination);
+    if(_paCtx.state === "suspended"){ var rp2 = _paCtx.resume(); if(rp2 && rp2.catch) rp2.catch(function(){}); }
+  }catch(e){ _paFailed = true; _paCtx = null; _paGain = null; _paComp = null; }
+}
+/* Tạo/resume context ngay ở tương tác đầu tiên (và mọi cái chạm sau đó, vì iOS
+   có thể treo lại context sau khi micro dùng xong) — capture để chạy trước nút bấm. */
+document.addEventListener("pointerdown", ensurePlayRoute, true);
+document.addEventListener("touchend", ensurePlayRoute, true);
+document.addEventListener("click", ensurePlayRoute, true);
+function bumpPlayBoostAfterSpeak(){ /* gọi khi một câu Nói vừa được chấm xong */
+  _speakScored++;
+  var ladder = [1.7, 2.2, 2.6, 3.0];
+  playBoost = ladder[Math.min(_speakScored - 1, ladder.length - 1)];
+  if(playBoost > 3.0) playBoost = 3.0;
+  applyPlayBoost();
+}
+function resetPlayBoost(){ playBoost = 1.0; _speakScored = 0; applyPlayBoost(); }
 function syncPlayUI(){
   var playing = !player.paused && !player.ended;
   var b = document.getElementById("playBtn");
@@ -1275,8 +1329,10 @@ player.addEventListener("play", syncPlayUI);
 player.addEventListener("pause", syncPlayUI);
 player.addEventListener("ended", syncPlayUI);
 function startAudio(item){ /* luôn phát lại từ đầu */
+  ensurePlayRoute();
   if(loadedSrc !== item.audio){ player.src = item.audio; loadedSrc = item.audio; }
   else { try{ player.currentTime = 0; }catch(e){} }
+  player.volume = 1;
   player.playbackRate = state.speed; currentAudio = player;
   listenCount++; syncPlayUI();
   var p = player.play();
@@ -1285,6 +1341,7 @@ function startAudio(item){ /* luôn phát lại từ đầu */
 function toggleAudio(item){ /* nút ▶/⏸ chính */
   if(loadedSrc === item.audio && !player.paused && !player.ended){ player.pause(); return; }
   if(loadedSrc === item.audio && player.paused && !player.ended && player.currentTime > 0){
+    ensurePlayRoute(); player.volume = 1;
     player.playbackRate = state.speed;
     var p = player.play(); if(p && p.catch) p.catch(function(){ syncPlayUI(); });
     return;
@@ -1355,6 +1412,7 @@ function loadMission(i, scroll){
   var gc0 = document.getElementById("gameCard"); if(gc0) gc0.style.display = "";
   G.inMission = true; G.missionIdx = i; G.plan = buildPlan(MISSIONS[i]);
   G.q = 0; G.php = 100; G.shield = false; G.heals = 0; G.enemy = null; G.combo = 0; G.mCorrect = 0; G.mAnswered = 0; state.locked = false; G.rage = 0;
+  resetPlayBoost(); /* vào chặng mới: âm lượng phát trở về mức gốc ×1.0 */
   renderBriefing();
   if(scroll) scrollToExercise();
 }
@@ -1456,6 +1514,7 @@ function startRound(){
   var p = pool();
   state.queue = shuffle(p).slice(0, Math.min(10, p.length));
   state.idx = 0; state.locked = false; G.combo = 0; G.rage = 0;
+  resetPlayBoost(); /* vòng luyện mới: âm lượng phát trở về mức gốc ×1.0 */
   mascotSay("Vào sân tập nào! Nghe bằng tai, xếp từ bằng tay, nói thật to. Sai cũng không mất HP đâu — khiên luyện tập chặn hết, cứ thử hết mình nhé!");
   renderQuestion();
 }
@@ -1504,6 +1563,10 @@ function advance(){
    bấm nút nào cũng đóng popup và qua câu mới (advance) như luồng cũ. */
 var pendingFb = null, fbpIv = null;
 function bindNext(){
+  /* Một câu vừa chấm xong (bindNext được gọi ngay sau scoreQuestion ở cả 3 mode).
+     Nếu đó là câu Nói — tức micro vừa mở, iOS bắt đầu bóp tiếng — tăng playBoost
+     lũy tiến để các lần phát SAU to dần bù lại (1.7 → 2.2 → 2.6 → trần 3.0). */
+  if(G.curMode === "speak") bumpPlayBoostAfterSpeak();
   var fb = document.getElementById("fb"), nb = document.getElementById("nextBtn");
   var rawLabel = nb ? nb.textContent : "";
   pendingFb = {
@@ -1785,8 +1848,10 @@ function renderLib(){
     b.addEventListener("click", function(){
       var src = b.getAttribute("data-audio");
       if(loadedSrc === src && !player.paused && !player.ended){ player.pause(); return; } /* bấm lần nữa = dừng */
+      ensurePlayRoute();
       if(loadedSrc !== src){ player.src = src; loadedSrc = src; }
       else { try{ player.currentTime = 0; }catch(e){} } /* đã nghe xong: bấm lại = nghe lại từ đầu */
+      player.volume = 1;
       player.playbackRate = 1; currentAudio = player;
       var p = player.play(); if(p && p.catch) p.catch(function(){ syncPlayUI(); });
     });
