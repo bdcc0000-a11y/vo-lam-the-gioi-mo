@@ -365,6 +365,30 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
   .battle{min-height:164px}
   .xtab{padding:9px 12px;font-size:13px}
 }
+
+/* ===== v11: COMPACT STATUS BAR (during questions) + POST-ANSWER FIGHT OVERLAY ===== */
+.mini-status{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:10px}
+.ms-side{flex:1;display:flex;align-items:center;gap:9px;min-width:0}
+.ms-side.foe{flex-direction:row-reverse;text-align:right}
+.ms-fig{font-size:32px;line-height:1;flex:0 0 auto}
+.ms-info{flex:1;min-width:0}
+.ms-name{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-hpbar{height:8px;background:var(--surface);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin-top:3px}
+.ms-hpbar i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .6s}
+.ms-hpbar.foe i{background:var(--heart)}
+.ms-hptext{font-size:11px;font-weight:800;color:var(--muted);margin-top:1px}
+.ms-vs{font-size:15px;flex:0 0 auto}
+#fightOverlay{position:fixed;inset:0;z-index:300;background:rgba(5,12,24,.86);align-items:center;justify-content:center;padding:14px}
+.fo-card{width:min(700px,100%);background:var(--surface);border-radius:20px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.5);max-height:94vh;overflow:auto}
+.fo-title{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:20px;text-align:center;margin-bottom:10px}
+.fo-battle{min-height:290px;margin-bottom:10px}
+.fo-battle .b-fig{font-size:100px}
+.fo-battle .b-fig.bossfig{font-size:132px}
+.fo-battle .proj{top:60px}
+.fo-battle .proj.big{top:38px}
+.fo-msg{text-align:center;font-size:15px;min-height:24px;margin:4px 0 12px}
+.fo-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+@media(max-width:560px){.fo-battle{min-height:228px}.fo-battle .b-fig{font-size:74px}.fo-battle .b-fig.bossfig{font-size:98px}.ms-name{font-size:11.5px}.fo-title{font-size:17px}}
 </style>
 </head>
 <body>
@@ -418,7 +442,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
   <!-- JOURNEY MAP -->
   <section aria-label="Bản đồ hành trình">
     <h2 style="font-size:20px">🗺️ Chọn chặng — 6 Unit lớp 6</h2>
-    <p style="color:var(--muted);margin:4px 0 12px;font-size:14px">Qua chặng trước để mở chặng sau — bấm vào chặng là vào trận ngay ở Đấu trường phía trên!</p>
+    <p style="color:var(--muted);margin:4px 0 12px;font-size:14px">Qua chặng trước để mở chặng sau — bấm vào chặng là bắt đầu làm bài ở phía trên, trả lời xong mỗi câu sẽ xem hoạt cảnh đánh nhau với quái!</p>
     <div class="journey" id="journey"></div>
   </section>
 
@@ -495,6 +519,11 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
 
   <footer>English Quest Lớp 6 — Global Success • Giọng Mỹ đọc chậm • Chế độ Nói cần Chrome/Edge + micro • Tiến trình được lưu tự động trên máy này<br><button id="resetProgressBtn" style="margin-top:10px;background:var(--surface);color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;font-size:12.5px;min-height:38px">🔄 Làm mới tiến trình (chơi lại từ đầu)</button></footer>
 </main>
+
+<!-- POST-ANSWER FIGHT ANIMATION OVERLAY -->
+<div id="fightOverlay" style="display:none" role="dialog" aria-modal="true" aria-label="Hoạt cảnh trận đấu sau khi trả lời">
+  <div class="fo-card" id="foCard"></div>
+</div>
 
 <audio id="player" preload="auto"></audio>
 
@@ -820,8 +849,9 @@ function scoreQuestion(pct){
   if(correct) mascotSay(pick(CHEERS) + (mult > 1 ? " Combo ×" + mult + " — XP nhân " + mult + "!" : ""));
   else if(partial) mascotSay("Khá rồi, được một nửa! Nhìn những từ màu đỏ — đó là từ mình cần luyện thêm nhé.");
   else mascotSay(pick(OOPS) + (G.inMission && G.php <= 30 && G.php > 0 ? " Cẩn thận — HP chỉ còn " + G.php + "! Dùng xu mua 🧪 Bình máu để hồi sức nhé!" : ""));
-  if(correct && G.rage >= 100 && G.enemy && G.enemy.hp > 0) mascotSay("🔥 THANH NỘ ĐÃ ĐẦY 100/100! Sang câu tiếp theo, nhớ bấm nút 💥 SIÊU CHIÊU trong đấu trường để tung đòn lửa siêu mạnh vào quái nhé!");
+  if(correct && G.rage >= 100 && G.enemy && G.enemy.hp > 0) mascotSay("🔥 THANH NỘ ĐÃ ĐẦY 100/100! Cuối hoạt cảnh đánh nhau này, bấm nút 💥 TUNG SIÊU CHIÊU để tung đòn lửa siêu mạnh vào quái nhé!");
   updateStats(); updateMHud(); updateRageUI();
+  if(G.lastCombat) showFightOverlay(G.lastCombat);
   return { gained:gained, mult:mult, correct:correct, partial:partial, combat:combat };
 }
 function multNote(res){ return res.mult > 1 ? ' <span style="font-size:14px">(Combo ×' + res.mult + ')</span>' : ''; }
@@ -884,6 +914,7 @@ function killEnemy(e, dmg){
   if(e.boss || roll < 0.30){ G.bag.potion++; lootTxt = " Rơi thêm 🧪 <b>Bình máu ×1</b> vào 🎒 Túi đồ!"; }
   else if(roll < 0.55){ G.bag.shield++; lootTxt = " Rơi thêm 🛡️ <b>Khiên phép ×1</b> vào 🎒 Túi đồ!"; }
   else if(roll < 0.70){ G.coins += 10; lootTxt = " Nhặt thêm 💎 <b>Ngọc quý +10 xu</b>!"; }
+  G.lastLoot = "🎁 Chiến lợi phẩm: +" + bonus + " xu 🪙." + lootTxt;
   setTimeout(function(){ floatNum("enemy", "🎁 CHIẾN LỢI PHẨM!", "loot"); }, 520);
   blog("💥 Đòn đánh " + dmg + " sát thương — <b>HẠ GỤC " + e.name + "!</b> Chiến lợi phẩm: +" + bonus + " xu 🪙." + lootTxt + (e.boss ? " BOSS CHẶNG ĐÃ GỤC NGÃ! 👑" : ""));
   tone(1568,0,.12,"square",.07); tone(2093,.1,.2,"square",.07);
@@ -972,32 +1003,29 @@ function setupBattle(){
     ? stepTag + "👑 <b>BOSS CHẶNG · PHẢN XẠ: " + name + "!</b> Nói to câu mẫu để tung đòn kết liễu. Đừng sợ — Boss chỉ trừ ít HP thôi, đúng 100% là CHÍ MẠNG!"
     : stepTag + "⚔️ <b>" + name + "</b> xuất hiện! Trả lời đúng từ 70% là quái không đánh trả được, đúng 100% là đòn CHÍ MẠNG!");
 }
+/* Compact status bar shown DURING a question — no permanent battle stage.
+   The full fight is presented afterwards in the overlay (showFightOverlay). */
 function renderArena(logText){
   var arena = document.getElementById("arena");
   var e = G.enemy; if(!e) { arena.style.display = "none"; return; }
   var lvl = heroLevel();
   var heroPct = G.inMission ? Math.max(0, G.php) : 100;
-  var theme = G.inMission ? MISSIONS[G.missionIdx].topic : "free";
   arena.innerHTML =
-   '<div class="battle th-' + theme + (e.boss ? " bossfight" : "") + '" id="battleBox">' +
-    '<div class="flash" id="bflash"></div>' +
-    '<div class="b-side"><div class="b-fig" id="heroFig">' + heroEmoji() + '</div><div class="b-shadow"></div><div class="b-name" id="heroName">Bạn • Lv ' + lvl + ' ⚔️' + heroAtk() + (G.shield ? ' 🛡️' : '') + '</div>' +
-    '<div class="b-hp"><i id="heroHp" style="width:' + heroPct + '%"></i></div><div class="b-hptext" id="heroHpTxt">' + (G.inMission ? ("HP " + Math.max(0,G.php) + "/100") : "HP luyện tập ∞") + '</div></div>' +
-    '<div class="b-vs">VS</div>' +
-    '<div class="b-side"><div class="b-fig' + (e.boss ? " bossfig" : "") + '" id="enemyFig">' + e.emoji + '</div><div class="b-shadow' + (e.boss ? " big" : "") + '"></div><div class="b-name">' + (e.boss ? "👑 " : "") + e.name + '</div>' +
-    '<div class="b-hp foe"><i id="enemyHp" style="width:' + Math.max(0, e.hp/e.max*100) + '%"></i></div><div class="b-hptext" id="enemyHpTxt">HP ' + Math.max(0,e.hp) + '/' + e.max + '</div></div>' +
-    '<div class="b-fx" id="bfx"></div></div>' +
-   '<div class="b-log" id="blog">' + logText + '</div>' +
-   '<div class="rage-row"><span class="rage-lab" id="rageTxt">🔥 Nộ ' + G.rage + '/100</span><div class="rage' + (G.rage>=100 ? " full" : "") + '" id="rageBar"><i id="rageFill" style="width:' + G.rage + '%"></i></div><button class="super-btn" id="superBtn">💥 SIÊU CHIÊU</button></div>' +
+   '<div class="mini-status">' +
+    '<div class="ms-side"><span class="ms-fig" id="heroFig">' + heroEmoji() + '</span><div class="ms-info"><div class="ms-name" id="heroName">Bạn • Lv ' + lvl + ' ⚔️' + heroAtk() + (G.shield ? ' 🛡️' : '') + '</div>' +
+    '<div class="ms-hpbar"><i id="heroHp" style="width:' + heroPct + '%"></i></div><div class="ms-hptext" id="heroHpTxt">' + (G.inMission ? ("HP " + Math.max(0,G.php) + "/100") : "HP luyện tập ∞") + '</div></div></div>' +
+    '<div class="ms-vs">⚔️</div>' +
+    '<div class="ms-side foe"><span class="ms-fig" id="enemyFig">' + e.emoji + '</span><div class="ms-info"><div class="ms-name">' + (e.boss ? "👑 " : "") + e.name + '</div>' +
+    '<div class="ms-hpbar foe"><i id="enemyHp" style="width:' + Math.max(0, e.hp/e.max*100) + '%"></i></div><div class="ms-hptext" id="enemyHpTxt">HP ' + Math.max(0,e.hp) + '/' + e.max + '</div></div></div>' +
+   '</div>' +
+   '<div class="b-log" id="blog" style="margin-bottom:10px">' + logText + '</div>' +
+   '<div class="rage-row"><span class="rage-lab" id="rageTxt">🔥 Nộ ' + G.rage + '/100</span><div class="rage' + (G.rage>=100 ? " full" : "") + '" id="rageBar"><i id="rageFill" style="width:' + G.rage + '%"></i></div><span style="font-size:12px;font-weight:700;color:var(--muted)">Đầy Nộ → tung 💥 SIÊU CHIÊU trong hoạt cảnh sau câu trả lời!</span></div>' +
    (G.inMission ? '<div class="b-skills"><span class="b-skill-t">🎒 Túi đồ:</span>' +
      '<button class="b-skill" id="healBtn">🧪 Bình máu</button>' +
      '<button class="b-skill" id="shieldBtn">🛡️ Khiên phép</button></div>' : '');
-  var hb = document.getElementById("healBtn"), sb = document.getElementById("shieldBtn"), sup = document.getElementById("superBtn");
+  var hb = document.getElementById("healBtn"), sb = document.getElementById("shieldBtn");
   if(hb) hb.addEventListener("click", useHeal);
   if(sb) sb.addEventListener("click", useShield);
-  if(sup) sup.addEventListener("click", useSuper);
-  var ef = document.getElementById("enemyFig");
-  if(ef){ ef.classList.add("enter"); setTimeout(function(){ ef.classList.remove("enter"); }, 580); }
   refreshSkillBtns(); updateRageUI();
 }
 function refreshSkillBtns(){
@@ -1041,7 +1069,10 @@ function useShield(){
 }
 function resolveCombat(pct){
   var info = { dmg:0, taken:0, killed:false, crit:false, blocked:false };
-  var e = G.enemy; if(!e) return info;
+  var e = G.enemy; if(!e){ G.lastCombat = null; return info; }
+  var heroBefore = G.inMission ? G.php : 100;
+  var enemyBefore = e.hp;
+  G.lastLoot = null;
   var heroFig = document.getElementById("heroFig"), enemyFig = document.getElementById("enemyFig");
   function lunge(el, cls){ if(!el) return; el.classList.add(cls); setTimeout(function(){ el.classList.remove(cls); }, 480); }
   function hitFx(el){ if(!el) return; el.classList.add("hit"); setTimeout(function(){ el.classList.remove("hit"); }, 480); }
@@ -1085,8 +1116,177 @@ function resolveCombat(pct){
       blog(prefix + "bạn mất <b>-" + edmg + " HP</b> (còn " + G.php + "/100)." + (pct >= 50 ? " Muốn quái không phản công, hãy đúng từ 70% trở lên!" : (G.php <= 30 && G.php > 0 ? " ⚠️ HP nguy cấp — cân nhắc dùng 🧪 Bình máu!" : "")));
     }
   }
+  G.lastCombat = { dmg:info.dmg, taken:info.taken, killed:info.killed, crit:info.crit, blocked:info.blocked, pct:pct,
+    enemyName:e.name, enemyEmoji:e.emoji, boss:e.boss, enemyMax:e.max,
+    enemyBefore:enemyBefore, enemyAfter:Math.max(0,e.hp),
+    heroBefore:heroBefore, heroAfter:(G.inMission ? Math.max(0,G.php) : 100), free:!G.inMission,
+    theme:(G.inMission ? MISSIONS[G.missionIdx].topic : "free"), heroEmoji:heroEmoji(), heroLvl:heroLevel() };
   updateArenaBars(); refreshSkillBtns(); updateRageUI();
   return info;
+}
+
+/* ---------- POST-ANSWER FIGHT ANIMATION OVERLAY ---------- */
+var foTimers = [];
+function foLater(fn, ms){ foTimers.push(setTimeout(fn, ms)); }
+function foClearTimers(){ for(var i=0;i<foTimers.length;i++) clearTimeout(foTimers[i]); foTimers = []; }
+function closeFightOverlay(){
+  foClearTimers();
+  var o = document.getElementById("fightOverlay"); if(o) o.style.display = "none";
+}
+function foFloat(side, text, cls){
+  var fx = document.getElementById("foFx"); if(!fx) return;
+  var s = document.createElement("span");
+  s.className = "dmgnum " + side + (cls ? " " + cls : "");
+  s.textContent = text;
+  fx.appendChild(s);
+  setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 1250);
+}
+function foShoot(fromHero, big){
+  var box = document.getElementById("foStage"); if(!box) return;
+  var s = document.createElement("span");
+  s.className = "proj" + (big ? " big" : "");
+  s.textContent = big ? "🔥" : (fromHero ? "⚡" : "💢");
+  var from = fromHero ? 21 : 65, to = fromHero ? 65 : 21;
+  s.style.left = from + "%";
+  box.appendChild(s);
+  if(s.animate){
+    s.animate([
+      { left: from + "%", transform: "translateY(0)" },
+      { left: ((from+to)/2) + "%", transform: "translateY(-18px)" },
+      { left: to + "%", transform: "translateY(0)" }
+    ], { duration: big ? 480 : 340, easing: "ease-in", fill: "forwards" });
+  } else { s.style.left = to + "%"; }
+  setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, big ? 500 : 360);
+}
+function foSetEnemyBar(pctVal, hpNow, hpMax){
+  var b = document.getElementById("foEnemyHp"), t = document.getElementById("foEnemyHpTxt");
+  if(b) b.style.width = Math.max(0, pctVal) + "%";
+  if(t) t.textContent = "HP " + Math.max(0, hpNow) + "/" + hpMax;
+}
+function foSetHeroBar(hpNow, free){
+  var b = document.getElementById("foHeroHp"), t = document.getElementById("foHeroHpTxt");
+  if(b) b.style.width = Math.max(0, hpNow) + "%";
+  if(t) t.textContent = free ? "HP luyện tập ∞" : ("HP " + Math.max(0, hpNow) + "/100");
+}
+function showFightOverlay(info){
+  var o = document.getElementById("fightOverlay"), card = document.getElementById("foCard");
+  if(!o || !card || !info) return;
+  foClearTimers();
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var foePctB = Math.max(0, info.enemyBefore/info.enemyMax*100);
+  var title = info.killed ? "💥 HẠ GỤC QUÁI!" : (info.crit ? "💥 ĐÒN CHÍ MẠNG!" : (info.dmg > 0 ? "⚔️ Em đánh trúng quái!" : (info.blocked ? "🛡️ Chặn được đòn!" : "😖 Quái phản công!")));
+  card.innerHTML =
+   '<div class="fo-title" id="foTitle">⚔️ Hoạt cảnh trận đấu</div>' +
+   '<div class="battle fo-battle th-' + info.theme + (info.boss ? " bossfight" : "") + '" id="foStage">' +
+    '<div class="flash" id="foFlash"></div>' +
+    '<div class="b-side"><div class="b-fig" id="foHeroFig">' + info.heroEmoji + '</div><div class="b-shadow"></div><div class="b-name">Bạn • Lv ' + info.heroLvl + '</div>' +
+    '<div class="b-hp"><i id="foHeroHp" style="width:' + info.heroBefore + '%"></i></div><div class="b-hptext" id="foHeroHpTxt">' + (info.free ? "HP luyện tập ∞" : ("HP " + info.heroBefore + "/100")) + '</div></div>' +
+    '<div class="b-vs">VS</div>' +
+    '<div class="b-side"><div class="b-fig' + (info.boss ? " bossfig" : "") + '" id="foEnemyFig">' + info.enemyEmoji + '</div><div class="b-shadow' + (info.boss ? " big" : "") + '"></div><div class="b-name">' + (info.boss ? "👑 " : "") + info.enemyName + '</div>' +
+    '<div class="b-hp foe"><i id="foEnemyHp" style="width:' + foePctB + '%"></i></div><div class="b-hptext" id="foEnemyHpTxt">HP ' + Math.max(0, info.enemyBefore) + '/' + info.enemyMax + '</div></div>' +
+    '<div class="b-fx" id="foFx"></div></div>' +
+   '<div class="fo-msg" id="foMsg">Hai bên đối mặt… xem ai ra đòn đây!</div>' +
+   '<div class="fo-actions"><button class="super-btn" id="foSuperBtn" style="display:none">💥 TUNG SIÊU CHIÊU!</button><button class="btn btn-ghost" id="foSkipBtn">Bỏ qua ▸</button></div>';
+  o.style.display = "flex";
+  var skip = document.getElementById("foSkipBtn");
+  if(skip) skip.addEventListener("click", closeFightOverlay);
+  var heroFig = document.getElementById("foHeroFig"), enemyFig = document.getElementById("foEnemyFig");
+  var msgEl = document.getElementById("foMsg"), titleEl = document.getElementById("foTitle");
+  function setMsg(t){ if(msgEl) msgEl.innerHTML = t; }
+  function hit(el){ if(!el) return; el.classList.add("hit"); setTimeout(function(){ el.classList.remove("hit"); }, 480); }
+  function lunge(el, cls){ if(!el) return; el.classList.add(cls); setTimeout(function(){ el.classList.remove(cls); }, 480); }
+  var foePctA = Math.max(0, info.enemyAfter/info.enemyMax*100);
+  if(info.dmg > 0){
+    foLater(function(){
+      lunge(heroFig, "lunge"); foShoot(true, info.crit);
+      if(info.crit){ var f = document.getElementById("foFlash"); if(f){ f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); } }
+      tone(720,0,.08,"square",.05);
+    }, 260);
+    foLater(function(){
+      hit(enemyFig);
+      foFloat("enemy", "-" + info.dmg + (info.crit ? " 💥 CHÍ MẠNG!" : ""), info.crit ? "crit" : "");
+      foSetEnemyBar(foePctA, info.enemyAfter, info.enemyMax);
+      if(titleEl) titleEl.textContent = title;
+      setMsg(info.crit ? "💥 <b>CHÍ MẠNG!</b> Em tung đòn cực mạnh: <b>-" + info.dmg + " HP</b> vào " + info.enemyName + "!" : "⚔️ Em lao vào đánh " + info.enemyName + ": <b>-" + info.dmg + " HP</b>!");
+    }, 690);
+    if(info.killed){
+      foLater(function(){
+        if(enemyFig) enemyFig.classList.add("die");
+        if(titleEl) titleEl.textContent = "💥 HẠ GỤC " + info.enemyName.toUpperCase() + "!";
+        setMsg("🎉 <b>HẠ GỤC " + info.enemyName + "!</b>" + (G.lastLoot ? "<br>" + G.lastLoot : ""));
+        tone(1568,0,.12,"square",.07); tone(2093,.1,.2,"square",.07);
+      }, 1080);
+    }
+  }
+  var counter = (info.taken > 0 || info.blocked) && !info.killed;
+  var ct = info.dmg > 0 ? 1300 : 320;
+  if(counter){
+    foLater(function(){ lunge(enemyFig, "lungeL"); foShoot(false, false); }, ct);
+    foLater(function(){
+      if(info.blocked){
+        foFloat("hero", "🛡️ CHẶN!", "block");
+        if(titleEl && info.dmg <= 0) titleEl.textContent = "🛡️ Chặn được đòn!";
+        setMsg("🛡️ " + info.enemyName + " lao vào đánh em — <b>khiên chặn sạch!</b> Em không mất HP nào.");
+      } else {
+        hit(heroFig);
+        foFloat("hero", "-" + info.taken + " HP", "");
+        foSetHeroBar(info.heroAfter, info.free);
+        var box = document.getElementById("foStage");
+        if(box){ box.classList.add("hurt"); setTimeout(function(){ box.classList.remove("hurt"); }, 460); }
+        if(titleEl && info.dmg <= 0) titleEl.textContent = "😖 Quái đánh trúng em!";
+        setMsg("😖 " + info.enemyName + " phản công — em mất <b>-" + info.taken + " HP</b> (còn " + info.heroAfter + "/100). Đúng từ 70% là quái không đánh trả được đâu!");
+      }
+    }, ct + 430);
+  }
+  var total = counter ? ct + 1150 : (info.killed ? 2250 : 1700);
+  if(reduced) total = 750;
+  foLater(function(){
+    var canSuper = G.rage >= 100 && G.enemy && G.enemy.hp > 0 && !!document.getElementById("nextBtn");
+    var sb = document.getElementById("foSuperBtn");
+    if(canSuper && sb){
+      sb.style.display = "";
+      if(skip) skip.textContent = "Tiếp tục ▸";
+      setMsg("🔥 <b>Thanh Nộ đã đầy 100/100!</b> Bấm 💥 TUNG SIÊU CHIÊU để nện " + info.enemyName + " thêm một đòn lửa thật mạnh — hoặc bấm Tiếp tục.");
+      sb.addEventListener("click", function(){ sb.style.display = "none"; foPlaySuper(info); });
+      foLater(closeFightOverlay, 10000);
+    } else {
+      closeFightOverlay();
+    }
+  }, total);
+}
+function foPlaySuper(info){
+  var e = G.enemy;
+  if(!e || e.hp <= 0 || G.rage < 100){ closeFightOverlay(); return; }
+  G.rage = 0;
+  var dmg = 55 + (heroLevel()-1)*5;
+  e.hp -= dmg;
+  var heroFig = document.getElementById("foHeroFig"), enemyFig = document.getElementById("foEnemyFig");
+  var msgEl = document.getElementById("foMsg"), titleEl = document.getElementById("foTitle");
+  if(heroFig){ heroFig.classList.add("lunge"); setTimeout(function(){ heroFig.classList.remove("lunge"); }, 480); }
+  foShoot(true, true);
+  var f = document.getElementById("foFlash"); if(f){ f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+  tone(392,0,.2,"sawtooth",.1); tone(784,.12,.25,"sawtooth",.09); tone(1568,.24,.3,"square",.07);
+  foLater(function(){
+    if(enemyFig){ enemyFig.classList.add("hit"); setTimeout(function(){ enemyFig.classList.remove("hit"); }, 480); }
+    foFloat("enemy", "-" + dmg + " 💥 SIÊU CHIÊU!", "crit");
+    foSetEnemyBar(Math.max(0, e.hp/e.max*100), Math.max(0, e.hp), e.max);
+    if(titleEl) titleEl.textContent = "💥 SIÊU CHIÊU NỘ KHÍ!";
+  }, 480);
+  if(e.hp <= 0){
+    foLater(function(){
+      if(enemyFig) enemyFig.classList.add("die");
+      killEnemy(e, dmg);
+      if(titleEl) titleEl.textContent = "💥 SIÊU CHIÊU HẠ GỤC!";
+      if(msgEl) msgEl.innerHTML = "💥 <b>SIÊU CHIÊU hạ gục " + e.name + "!</b>" + (G.lastLoot ? "<br>" + G.lastLoot : "");
+      updateArenaBars();
+    }, 720);
+    foLater(closeFightOverlay, 2400);
+  } else {
+    foLater(function(){ if(msgEl) msgEl.innerHTML = "💥 <b>SIÊU CHIÊU!</b> Cầu lửa thiêu đốt " + e.name + ": <b>-" + dmg + " HP</b>! Quái còn " + e.hp + " HP."; }, 560);
+    foLater(closeFightOverlay, 2000);
+  }
+  mascotSay("SIÊU CHIÊU!!! 💥 Đòn lửa mạnh quá đi! Học giỏi thì đánh cũng giỏi — đúng chất game thủ tiếng Anh!");
+  updateArenaBars(); updateRageUI(); updateStats();
 }
 
 /* ---------- audio player ---------- */
