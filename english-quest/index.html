@@ -359,6 +359,31 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin-top:22px}
 .xtab.active{background:#F59E0B;border-color:#F59E0B;color:#1A1200}
 .xpanel{display:none;margin-top:12px!important}
 .xpanel.open{display:block}
+/* ===== NÔNG TRẠI — art gốc tự vẽ bằng SVG ===== */
+.xpanel[data-group="farm"]{scroll-margin-top:90px}
+.farm-res{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.farm-res span{background:var(--amber-bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.farm-pick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.farm-pick button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;min-height:44px}
+.farm-pick button.on{border-color:#16A34A;background:#DCF2E3}
+@media(prefers-color-scheme:dark){.farm-pick button.on{background:#14532D}}
+.farm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.plot{background:var(--surface2);border:2px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}
+.plot .part{width:92px;height:92px}
+.plot .part svg{width:100%;height:100%;display:block}
+.plot .pname{font-weight:800;font-size:14px}
+.plot .psub{font-size:12.5px;color:var(--muted)}
+.plot button{width:100%;min-height:44px;border-radius:10px;border:0;font-weight:800;font-size:14px;background:#16A34A;color:#fff}
+.plot button.water{background:#0284C7}
+.plot button:disabled{opacity:.45}
+.farm-house{background:var(--surface2);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;margin:0 0 12px}
+.farm-house .hart{width:210px;max-width:85%;margin:0 auto}
+.farm-house .hart svg{width:100%;height:auto;display:block}
+.farm-house .hname{font-weight:800;font-size:15px;margin-top:4px}
+.farm-house .hsub{font-size:13px;color:var(--muted);margin:2px 0 8px}
+.farm-house button{border:0;border-radius:10px;background:#B45309;color:#fff;font-weight:800;font-size:14px;padding:12px 18px;min-height:44px}
+.farm-house button.cant{opacity:.55}
+@media(max-width:420px){.plot .part{width:76px;height:76px}.plot{min-height:180px}}
 @media(max-width:560px){
   .journey{grid-template-columns:repeat(2,1fr)}
   .b-fig{font-size:60px}.b-fig.bossfig{font-size:82px}
@@ -502,6 +527,7 @@ html.eq-phone #stage .instruction{scroll-margin-top:205px}
     <button class="xtab" data-group="practice">🏋️ Sân tập tự do</button>
     <button class="xtab" data-group="ach">🏆 Huy hiệu</button>
     <button class="xtab" data-group="lib">📚 Thư viện 36 câu</button>
+    <button class="xtab" data-group="farm">🌻 Nông trại</button>
     <button class="xtab" data-group="prog">📖 Chương trình &amp; bí kíp</button>
   </div>
 
@@ -510,6 +536,17 @@ html.eq-phone #stage .instruction{scroll-margin-top:205px}
     <h2>🎯 Nhiệm vụ săn thưởng</h2>
     <p class="lead">Làm xong nhiệm vụ là bấm <b>Nhận thưởng</b> lấy xu vàng mua vật phẩm đánh Boss. Tiến độ được lưu tự động trên máy này — tắt trang mở lại vẫn còn nguyên.</p>
     <div class="quests" id="quests"></div>
+  </section>
+
+  <!-- FARM -->
+  <section class="section xpanel" data-group="farm">
+    <h2>🌻 Nông trại thư giãn</h2>
+    <p class="lead">Học xong bài là có 💧 nước với 🌱 hạt giống để trồng cây. Gieo hạt → tưới 2 lần là cây lớn, rồi chờ một lúc là thu hoạch được (cây nhiều xu chờ lâu hơn). Cây không bao giờ héo. Thu hoạch được xu, lại học thêm từ tiếng Anh về cây nữa!</p>
+    <div class="farm-res" id="farmRes"></div>
+    <div class="farm-pick" id="farmPick"></div>
+    <div class="farm-house" id="farmHouse"></div>
+    <div class="farm-grid" id="farmGrid"></div>
+    <p class="lead" style="margin:12px 0 0">💡 Trả lời đúng 1 câu được +1 💧 • Xong 1 chặng được +2 🌱 • 🍅 Tomato = cà chua (+12 xu, chờ 45 giây) • 🌽 Corn = ngô (+10 xu, chờ 30 giây) • 🎃 Pumpkin = bí ngô (+15 xu, chờ 60 giây) • 🍍 Pineapple = dứa (+15 xu, chờ 60 giây) • 🍇 Grapes = nho (+18 xu, chờ 90 giây) • 🌻 Sunflower = hoa hướng dương (+12 xu, chờ 45 giây)</p>
   </section>
 
   <!-- FREE PRACTICE -->
@@ -832,7 +869,7 @@ function saveProgress(){
       xp: state.xp, streak: state.streak, bestStreak: state.bestStreak, correct: state.correct, answered: state.answered,
       doneIds: state.doneIds, speed: state.speed,
       coins: G.coins, stars: G.stars, done: G.done, ach: G.ach, bag: G.bag, kills: G.kills, bestCombo: G.bestCombo,
-      qCorrect: Q.correct, qKills: Q.kills, qStages: Q.stages, qClaimed: Q.claimed
+      qCorrect: Q.correct, qKills: Q.kills, qStages: Q.stages, qClaimed: Q.claimed, farm: F
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   }catch(e){ /* trình duyệt/app chặn lưu trữ: game vẫn chạy bình thường, chỉ không lưu được */ }
@@ -848,6 +885,7 @@ function loadProgress(){
     G.bag = (d.bag && typeof d.bag.potion === "number") ? d.bag : G.bag;
     G.kills = d.kills||0; G.bestCombo = d.bestCombo||0;
     Q.correct = d.qCorrect||0; Q.kills = d.qKills||G.kills; Q.stages = d.qStages||0; Q.claimed = d.qClaimed||{};
+    if(d.farm && d.farm.plots && d.farm.plots.length >= 6 && d.farm.plots.length <= 12){ F = d.farm; if(typeof F.water !== "number") F.water = 3; if(typeof F.seeds !== "number") F.seeds = 3; if(!F.picked || !FARM_CROPS[F.picked]) F.picked = "tomato"; if(typeof F.house !== "number" || F.house < 0 || F.house > 3) F.house = 0; while(F.plots.length < 6 + 2*F.house) F.plots.push(null); }
   }catch(e){ /* save hỏng hoặc bị chặn: bắt đầu mới, không lỗi game */ }
 }
 function resetProgress(){
@@ -855,6 +893,7 @@ function resetProgress(){
   state.xp = 0; state.streak = 0; state.bestStreak = 0; state.correct = 0; state.answered = 0; state.doneIds = {};
   G.coins = 0; G.stars = {}; G.done = {}; G.ach = {}; G.bag = { potion:1, shield:0 }; G.kills = 0; G.bestCombo = 0; G.combo = 0; G.rage = 0;
   Q.correct = 0; Q.kills = 0; Q.stages = 0; Q.claimed = {};
+  F = farmDef(); renderFarm();
   exitToFree();
   document.getElementById("arena").style.display = "none";
   document.getElementById("mhud").style.display = "none";
@@ -865,6 +904,228 @@ function resetProgress(){
   renderMap(); renderAch(); renderQuests(); updateStats();
   mascotSay("Đã làm mới tiến trình — mình bắt đầu lại từ Chặng 1 nhé! Chọn chặng ở bản đồ bên dưới để chơi.");
   window.scrollTo({ top:0, behavior:"smooth" });
+}
+/* ===== NÔNG TRẠI — toàn bộ hình cây + nhà là ART GỐC tự vẽ bằng SVG trong code này ===== */
+var FARM_CROPS = {
+  tomato: {en:"Tomato", vi:"cà chua", coins:12, growSecs:45},
+  corn: {en:"Corn", vi:"ngô", coins:10, growSecs:30},
+  pumpkin: {en:"Pumpkin", vi:"bí ngô", coins:15, growSecs:60},
+  pineapple: {en:"Pineapple", vi:"dứa", coins:15, growSecs:60},
+  grapes: {en:"Grapes", vi:"nho", coins:18, growSecs:90},
+  sunflower: {en:"Sunflower", vi:"hoa hướng dương", coins:12, growSecs:45}
+};
+var F = {water:3, seeds:3, house:0, picked:"tomato", plots:[null,null,null,null,null,null]};
+function farmDef(){ return {water:3, seeds:3, house:0, picked:"tomato", plots:[null,null,null,null,null,null]}; }
+/* ----- helpers vẽ SVG ----- */
+function _svgW(inner){ return '<svg viewBox="0 0 100 100" role="img" aria-hidden="true">' + inner + '</svg>'; }
+function _soilSVG(){ return '<ellipse cx="50" cy="91" rx="36" ry="6.5" fill="#9A6A3B"/><ellipse cx="50" cy="89.5" rx="29" ry="4.8" fill="#7C5228"/><circle cx="37" cy="89.5" r="1.5" fill="#5E3D1D"/><circle cx="52" cy="90.5" r="1.5" fill="#5E3D1D"/><circle cx="64" cy="89.5" r="1.5" fill="#5E3D1D"/>'; }
+function _sproutSVG(leaf){
+  return '<path d="M50 90 C50 82 50 76 50 69" stroke="#2F9E44" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+  '<path d="M50 76 C41 77 34 70 34 61 C43 61 49 67 50 76 Z" fill="' + leaf + '"/>' +
+  '<path d="M50 72 C59 73 66 66 66 57 C57 57 51 63 50 72 Z" fill="' + leaf + '"/>';
+}
+function _leafE(cx, cy, rx, ry, rot, fill){ return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + fill + '" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"/>'; }
+/* ----- 6 loại cây × 3 giai đoạn: 0 mầm • 1 cây vừa • 2 cây lớn có quả/hoa ----- */
+function cropArt(key, st){
+  var s = _soilSVG(), b = "";
+  if(key === "tomato"){
+    if(st === 0) return _svgW(s + _sproutSVG("#37B24D"));
+    b = '<path d="M50 90 C50 80 50 72 50 63" stroke="#2F9E44" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      _leafE(33,67,11,6.5,-24,"#37B24D") + _leafE(67,67,11,6.5,24,"#37B24D") + _leafE(50,53,12,7.5,0,"#40C057") +
+      _leafE(29,81,9,5.5,-18,"#2F9E44") + _leafE(71,81,9,5.5,18,"#2F9E44");
+    if(st === 1) return _svgW(s + b + '<circle cx="40" cy="76" r="6" fill="#A9D6A0"/><circle cx="61" cy="71" r="5" fill="#A9D6A0"/><path d="M40 70 l0 -3 M61 66 l0 -3" stroke="#2F9E44" stroke-width="2" stroke-linecap="round"/>');
+    return _svgW(s + b + '<circle cx="38" cy="77" r="8.5" fill="#E03131"/><circle cx="62" cy="73" r="7.5" fill="#E03131"/><circle cx="50" cy="61" r="6.5" fill="#FA5252"/>' +
+      _leafE(38,69,4.2,2.1,-18,"#2F9E44") + _leafE(62,66,3.8,1.9,18,"#2F9E44") + _leafE(50,55,3.4,1.7,0,"#2F9E44") +
+      '<circle cx="35" cy="74" r="2" fill="#FF8787"/><circle cx="59" cy="70" r="1.7" fill="#FF8787"/>');
+  }
+  if(key === "corn"){
+    if(st === 0) return _svgW(s + '<path d="M50 90 C50 83 50 78 50 72" stroke="#2F9E44" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M50 79 C38 77 30 67 31 54 C41 60 48 69 50 79 Z" fill="#40C057"/>' +
+      '<path d="M50 77 C62 75 70 65 69 52 C59 58 52 67 50 77 Z" fill="#37B24D"/>');
+    b = '<path d="M50 90 L50 20" stroke="#2F9E44" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<path d="M50 72 C34 70 24 58 25 42 C39 50 48 60 50 72 Z" fill="#37B24D"/>' +
+      '<path d="M50 62 C66 60 76 48 75 32 C61 40 52 50 50 62 Z" fill="#40C057"/>' +
+      '<path d="M50 40 C40 34 36 24 38 14 C46 20 50 30 50 40 Z" fill="#37B24D"/>';
+    if(st === 1) return _svgW(s + b);
+    return _svgW(s + b +
+      '<g transform="rotate(-16 37 54)"><rect x="31" y="40" width="12" height="24" rx="6" fill="#FFD43B"/><circle cx="37" cy="47" r="1.5" fill="#F0A202"/><circle cx="34.5" cy="53" r="1.5" fill="#F0A202"/><circle cx="39.5" cy="53" r="1.5" fill="#F0A202"/><circle cx="37" cy="59" r="1.5" fill="#F0A202"/></g>' +
+      '<path d="M31 66 C27 56 29 46 35 39 C34 50 35 58 39 65 Z" fill="#2F9E44"/>' +
+      '<g transform="rotate(14 63 60)"><rect x="57" y="47" width="12" height="24" rx="6" fill="#FFD43B"/><circle cx="63" cy="54" r="1.5" fill="#F0A202"/><circle cx="60.5" cy="60" r="1.5" fill="#F0A202"/><circle cx="65.5" cy="60" r="1.5" fill="#F0A202"/><circle cx="63" cy="66" r="1.5" fill="#F0A202"/></g>' +
+      '<path d="M69 72 C73 62 71 52 65 45 C66 56 65 64 61 71 Z" fill="#2F9E44"/>');
+  }
+  if(key === "pumpkin"){
+    if(st === 0) return _svgW(s + _sproutSVG("#37B24D"));
+    b = '<path d="M12 88 C28 80 42 92 58 86 C70 82 79 88 89 84" stroke="#2F9E44" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      _leafE(28,70,11,9,-15,"#37B24D") + _leafE(64,66,12,10,15,"#40C057") + _leafE(44,77,10,8,0,"#2F9E44");
+    if(st === 1) return _svgW(s + b + '<circle cx="78" cy="81" r="9" fill="#8CC084"/><path d="M78 73 C77 79 77 83 78 89 M73 75 C72 80 72 83 73 88 M83 75 C84 80 84 83 83 88" stroke="#6FA963" stroke-width="1.4" fill="none"/><rect x="76" y="70" width="4" height="4" rx="1.5" fill="#7C5228"/>');
+    return _svgW(s + b + '<ellipse cx="50" cy="79" rx="21" ry="15" fill="#F08C00"/>' +
+      '<path d="M41 66 C38 74 38 84 41 92 M50 64 C48 74 48 84 50 94 M59 66 C62 74 62 84 59 92" stroke="#D97A06" stroke-width="1.8" fill="none"/>' +
+      '<rect x="47" y="61" width="6" height="6" rx="2" fill="#7C5228"/>' +
+      '<path d="M58 62 C64 55 72 58 69 64 C67 68 61 67 62 62" stroke="#2F9E44" stroke-width="2.2" fill="none" stroke-linecap="round"/>');
+  }
+  if(key === "pineapple"){
+    var ros1 = '<path d="M50 90 C47 80 43 74 36 68 C44 70 49 79 50 90 Z" fill="#37B24D"/><path d="M50 90 C53 80 57 74 64 68 C56 70 51 79 50 90 Z" fill="#2F9E44"/><path d="M50 90 C49 79 49 72 50 64 C53 72 53 80 50 90 Z" fill="#40C057"/>';
+    if(st === 0) return _svgW(s + ros1);
+    var ros2 = '<path d="M50 91 C45 76 39 66 29 58 C41 61 49 75 50 91 Z" fill="#2F9E44"/><path d="M50 91 C55 76 61 66 71 58 C59 61 51 75 50 91 Z" fill="#37B24D"/><path d="M50 91 C47 74 45 62 38 50 C47 58 51 73 50 91 Z" fill="#37B24D"/><path d="M50 91 C53 74 55 62 62 50 C53 58 49 73 50 91 Z" fill="#2F9E44"/><path d="M50 91 C49 72 49 58 50 46 C54 60 54 75 50 91 Z" fill="#40C057"/>';
+    if(st === 1) return _svgW(s + ros2);
+    return _svgW(s + ros2 +
+      '<ellipse cx="50" cy="60" rx="14.5" ry="18" fill="#F5B93F"/>' +
+      '<path d="M39 50 L61 70 M37 59 L55 76 M42 44 L63 62 M61 50 L39 70 M63 59 L45 76 M58 44 L37 62" stroke="#DE9A1F" stroke-width="1.6"/>' +
+      '<ellipse cx="50" cy="60" rx="14.5" ry="18" fill="none" stroke="#DE9A1F" stroke-width="1.6"/>' +
+      '<path d="M50 44 C48 36 45 31 41 27 C47 29 50 36 50 44 Z" fill="#2F9E44"/><path d="M50 44 C52 36 55 31 59 27 C53 29 50 36 50 44 Z" fill="#37B24D"/><path d="M50 44 C49 35 49 29 50 23 C53 30 53 37 50 44 Z" fill="#40C057"/>');
+  }
+  if(key === "grapes"){
+    if(st === 0) return _svgW(s + _sproutSVG("#37B24D"));
+    b = '<rect x="23" y="26" width="4.5" height="64" fill="#8B5E34"/><rect x="72" y="26" width="4.5" height="64" fill="#8B5E34"/>' +
+      '<rect x="19" y="23" width="62" height="4.5" rx="2" fill="#A9743F"/><rect x="19" y="45" width="62" height="4" rx="2" fill="#A9743F"/>' +
+      '<path d="M27 90 C29 68 38 52 50 42 C60 34 68 29 74 27" stroke="#5B8C3E" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      _leafE(38,42,8,5.5,-20,"#37B24D") + _leafE(58,33,8,5.5,15,"#40C057") + _leafE(68,52,7.5,5,25,"#2F9E44");
+    if(st === 1) return _svgW(s + b + '<circle cx="54" cy="55" r="2.8" fill="#B5D99C"/><circle cx="59" cy="56" r="2.8" fill="#B5D99C"/><circle cx="56.5" cy="60" r="2.8" fill="#A9D18A"/>');
+    var bunch = function(cx, cy){ return '<circle cx="' + (cx-5.5) + '" cy="' + cy + '" r="3.6" fill="#845EF7"/><circle cx="' + cx + '" cy="' + (cy-1.5) + '" r="3.6" fill="#7048B6"/><circle cx="' + (cx+5.5) + '" cy="' + cy + '" r="3.6" fill="#845EF7"/><circle cx="' + (cx-2.8) + '" cy="' + (cy+5.5) + '" r="3.6" fill="#7048B6"/><circle cx="' + (cx+2.8) + '" cy="' + (cy+5.5) + '" r="3.6" fill="#9775FA"/><circle cx="' + cx + '" cy="' + (cy+11) + '" r="3.6" fill="#7048B6"/>'; };
+    return _svgW(s + b + bunch(42, 56) + bunch(64, 62) + _leafE(42,48,6,4,-15,"#37B24D") + _leafE(64,54,6,4,15,"#37B24D"));
+  }
+  /* sunflower */
+  if(st === 0) return _svgW(s + _sproutSVG("#37B24D"));
+  b = '<path d="M50 90 L50 40" stroke="#2F9E44" stroke-width="4" stroke-linecap="round"/>' +
+    _leafE(37,64,10,6,-22,"#37B24D") + _leafE(63,56,10,6,22,"#40C057");
+  if(st === 1) return _svgW(s + b + '<ellipse cx="50" cy="29" rx="7.5" ry="10" fill="#37B24D"/><path d="M50 19 l0 -5 M43 22 l-3.5 -3.5 M57 22 l3.5 -3.5" stroke="#2F9E44" stroke-width="2.5" stroke-linecap="round"/>');
+  var pet = "";
+  for(var a = 0; a < 12; a++){ pet += '<ellipse cx="50" cy="16" rx="4.1" ry="9.5" fill="#FFC91F" transform="rotate(' + (a*30) + ' 50 31)"/>'; }
+  return _svgW(s + b + pet + '<circle cx="50" cy="31" r="8.5" fill="#7A4A21"/><circle cx="46.5" cy="28.5" r="1.2" fill="#5E3A17"/><circle cx="53" cy="30" r="1.2" fill="#5E3A17"/><circle cx="49" cy="34" r="1.2" fill="#5E3A17"/><circle cx="54" cy="34.5" r="1" fill="#5E3A17"/>');
+}
+/* ----- nhà nông trại 3 cấp ----- */
+var HOUSE_COST = [100, 200, 400]; /* xây Lv1, nâng Lv2, nâng Lv3 */
+function houseArt(lv){
+  var g = '<ellipse cx="100" cy="119" rx="94" ry="8" fill="#8ED081"/><ellipse cx="100" cy="120" rx="94" ry="6" fill="#74B963"/>';
+  var door = '<rect x="92" y="86" width="16" height="30" rx="2" fill="#8B5E34"/><circle cx="105" cy="102" r="1.8" fill="#FFD43B"/>';
+  var win = function(x, y){ return '<rect x="' + x + '" y="' + y + '" width="15" height="15" rx="2" fill="#AEE3F5"/><path d="M' + (x+7.5) + ' ' + y + ' l0 15 M' + x + ' ' + (y+7.5) + ' l15 0" stroke="#7FB8CC" stroke-width="1.4"/>'; };
+  if(lv === 1){
+    return '<svg viewBox="0 0 200 130" role="img" aria-label="Nhà cấp 1">' + g +
+      '<rect x="62" y="62" width="76" height="54" rx="3" fill="#FFE8B3"/>' +
+      '<polygon points="50,64 100,28 150,64" fill="#D9622B"/><rect x="50" y="61" width="100" height="5" rx="2.5" fill="#B34A1F"/>' +
+      door + win(70, 74) + win(115, 74) +
+      '<circle cx="52" cy="110" r="7" fill="#37B24D"/><circle cx="148" cy="110" r="7" fill="#37B24D"/></svg>';
+  }
+  if(lv === 2){
+    return '<svg viewBox="0 0 200 130" role="img" aria-label="Nhà cấp 2">' + g +
+      '<rect x="128" y="24" width="13" height="24" fill="#9C6644"/><rect x="125" y="20" width="19" height="6" rx="2" fill="#7C5228"/>' +
+      '<rect x="48" y="58" width="104" height="58" rx="3" fill="#FFE8B3"/>' +
+      '<polygon points="36,60 100,20 164,60" fill="#C24E24"/><rect x="36" y="57" width="128" height="5" rx="2.5" fill="#9E3D1B"/>' +
+      door + win(60, 72) + win(125, 72) +
+      '<rect x="58" y="89" width="19" height="6" rx="2" fill="#D9622B"/><rect x="123" y="89" width="19" height="6" rx="2" fill="#D9622B"/>' +
+      '<circle cx="62" cy="91" r="2.2" fill="#FA5252"/><circle cx="68" cy="90" r="2.2" fill="#FFD43B"/><circle cx="132" cy="91" r="2.2" fill="#FA5252"/><circle cx="138" cy="90" r="2.2" fill="#FFD43B"/>' +
+      '<circle cx="40" cy="110" r="7" fill="#37B24D"/><circle cx="160" cy="110" r="7" fill="#37B24D"/></svg>';
+  }
+  return '<svg viewBox="0 0 200 130" role="img" aria-label="Nhà cấp 3">' + g +
+    '<circle cx="140" cy="8" r="4" fill="#C9CED6" opacity=".8"/><circle cx="148" cy="3" r="5.5" fill="#C9CED6" opacity=".6"/>' +
+    '<rect x="130" y="18" width="14" height="26" fill="#9C6644"/><rect x="127" y="14" width="20" height="6" rx="2" fill="#7C5228"/>' +
+    '<rect x="44" y="34" width="112" height="82" rx="3" fill="#FFF3D6"/>' +
+    '<polygon points="32,38 100,2 168,38" fill="#B4461F"/><rect x="32" y="35" width="136" height="5" rx="2.5" fill="#8F3715"/>' +
+    '<rect x="86" y="86" width="28" height="5" rx="2" fill="#D9622B"/>' + door +
+    win(56, 48) + win(129, 48) + win(56, 76) + win(129, 76) +
+    '<path d="M30 116 l0 -10 M44 116 l0 -10 M156 116 l0 -10 M170 116 l0 -10 M28 108 l16 0 M154 108 l18 0" stroke="#A9743F" stroke-width="3" stroke-linecap="round"/>' +
+    '<circle cx="36" cy="113" r="2.4" fill="#FA5252"/><circle cx="52" cy="114" r="2.4" fill="#FFD43B"/><circle cx="150" cy="114" r="2.4" fill="#9775FA"/><circle cx="164" cy="113" r="2.4" fill="#FA5252"/></svg>';
+}
+function renderFarm(){
+  var res = document.getElementById("farmRes"); if(!res) return;
+  res.innerHTML = "<span>💧 Nước: " + F.water + "</span><span>🌱 Hạt giống: " + F.seeds + "</span><span>🪙 Xu: " + G.coins + "</span>";
+  var hs = document.getElementById("farmHouse");
+  if(hs){
+    var plotsN = 6 + 2*F.house, cost = F.house >= 3 ? 0 : HOUSE_COST[F.house];
+    var hh = "";
+    if(F.house === 0){
+      hh = '<div style="font-size:44px">🏡</div><div class="hname">Chưa có nhà</div><div class="hsub">Xây nhà để mở thêm 2 ô đất nhé! (đang có 6 ô)</div>';
+    } else {
+      hh = '<div class="hart">' + houseArt(F.house) + '</div><div class="hname">🏠 Nhà của bé — Cấp ' + F.house + '/3</div><div class="hsub">Nhà mở thêm ' + (2*F.house) + ' ô đất — đang có ' + plotsN + ' ô</div>';
+    }
+    if(F.house >= 3){
+      hh += '<div class="hsub">✨ Nhà đẹp nhất rồi! (12 ô đất)</div>';
+    } else {
+      var label = F.house === 0 ? "🏠 Xây nhà — 100 xu" : "⬆️ Nâng cấp nhà lên cấp " + (F.house+1) + " — " + cost + " xu";
+      hh += '<button data-act="house"' + (G.coins < cost ? ' class="cant"' : "") + ">" + label + "</button>";
+    }
+    hs.innerHTML = hh;
+    var hb = hs.querySelector("button[data-act=\"house\"]");
+    if(hb) hb.addEventListener("click", function(){
+      var c2 = F.house >= 3 ? 0 : HOUSE_COST[F.house];
+      if(F.house >= 3) return;
+      if(G.coins < c2){
+        mascotSay("Chưa đủ xu! Cần thêm " + (c2 - G.coins) + " xu nữa mới " + (F.house === 0 ? "xây nhà" : "nâng cấp nhà lên cấp " + (F.house+1)) + " được. Học bài với thu hoạch thêm nhé! 💪");
+        return;
+      }
+      G.coins -= c2; F.house++;
+      while(F.plots.length < 6 + 2*F.house) F.plots.push(null);
+      sfx("coin");
+      showPop(F.house === 1 ? "🏠 Đã xây nhà! +2 ô đất" : "⬆️ Nhà lên cấp " + F.house + "! +2 ô đất");
+      mascotSay(F.house === 1 ? "Nhà mới xây xong rồi! Được thêm 2 ô đất để trồng cây nữa nhé 🏠🎉" : "Nhà lên cấp " + F.house + " rồi! Được thêm 2 ô đất nữa nhé 🏠🎉");
+      renderFarm(); updateStats(); saveProgress();
+    });
+  }
+  var pk = document.getElementById("farmPick");
+  pk.innerHTML = Object.keys(FARM_CROPS).map(function(k){
+    var c = FARM_CROPS[k];
+    return '<button data-crop="' + k + '"' + (F.picked===k ? ' class="on"' : "") + ">🌱 " + c.en + " = " + c.vi + " (" + c.growSecs + " giây)</button>";
+  }).join("");
+  pk.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){ F.picked = b.getAttribute("data-crop"); renderFarm(); });
+  });
+  var g = document.getElementById("farmGrid");
+  g.innerHTML = F.plots.map(function(p, i){
+    if(!p) return '<div class="plot"><div style="font-size:44px">🟫</div><div class="pname">Ô đất trống</div><div class="psub">Chọn hạt giống ở trên rồi gieo nhé</div><button data-act="plant" data-i="' + i + '"' + (F.seeds < 1 ? " disabled" : "") + ">🌱 Gieo hạt (1 🌱)</button></div>";
+    var c = FARM_CROPS[p.crop];
+    var art = '<div class="part">' + cropArt(p.crop, Math.min(p.watered, 2)) + "</div>";
+    if(p.watered >= 2){
+      var waitMs = (typeof p.readyAt === "number") ? p.readyAt - Date.now() : 0;
+      if(waitMs > 0){
+        var secs = Math.ceil(waitMs/1000);
+        return '<div class="plot">' + art + '<div class="pname">' + c.en + " = " + c.vi + '</div><div class="psub" data-cd="' + i + '">⏳ Còn ' + secs + ' giây nữa là thu hoạch được</div><button data-act="harvest" data-i="' + i + '" disabled>🧺 Thu hoạch +' + c.coins + ' xu</button></div>';
+      }
+      return '<div class="plot">' + art + '<div class="pname">' + c.en + " = " + c.vi + '</div><div class="psub">Cây đã lớn, thu hoạch thôi!</div><button data-act="harvest" data-i="' + i + '">🧺 Thu hoạch +' + c.coins + ' xu</button></div>';
+    }
+    return '<div class="plot">' + art + '<div class="pname">' + c.en + " = " + c.vi + '</div><div class="psub">Đã tưới ' + p.watered + "/2 lần</div>" +
+      '<button class="water" data-act="water" data-i="' + i + '"' + (F.water < 1 ? " disabled" : "") + ">💧 Tưới (1 💧)</button></div>";
+  }).join("");
+  g.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var i = +b.getAttribute("data-i"), act = b.getAttribute("data-act"), p = F.plots[i];
+      if(act === "plant"){
+        if(F.seeds < 1) return;
+        F.seeds--; F.plots[i] = {crop: F.picked, watered: 0};
+        mascotSay("Đã gieo hạt " + FARM_CROPS[F.picked].en + " (" + FARM_CROPS[F.picked].vi + ")! Tưới 2 lần nước rồi chờ " + FARM_CROPS[F.picked].growSecs + " giây là thu hoạch được nhé ⏳");
+      } else if(act === "water"){
+        if(!p || F.water < 1 || p.watered >= 2) return;
+        F.water--; p.watered++;
+        if(p.watered >= 2){ p.readyAt = Date.now() + FARM_CROPS[p.crop].growSecs*1000; mascotSay("Cây " + FARM_CROPS[p.crop].en + " đã lớn rồi! Chờ " + FARM_CROPS[p.crop].growSecs + " giây nữa là thu hoạch được nhé ⏳"); }
+      } else if(act === "harvest"){
+        if(!p) return;
+        if(typeof p.readyAt === "number" && Date.now() < p.readyAt) return; /* chưa hết giờ chờ */
+        var c = FARM_CROPS[p.crop];
+        G.coins += c.coins; F.plots[i] = null;
+        showPop("🧺 " + c.en + " = " + c.vi + "! +" + c.coins + " xu");
+        sfx("coin");
+        mascotSay(c.en + " là " + c.vi + " đó! Thu hoạch được +" + c.coins + " xu rồi 🎉");
+      }
+      renderFarm(); updateStats(); saveProgress();
+    });
+  });
+}
+/* ===== ĐẾM NGƯỢC LỚN CÂY: chỉ cập nhật chữ đếm ngược, KHÔNG vẽ lại lưới mỗi giây ===== */
+var _farmTick = null;
+function farmTick(){
+  var anyDone = false;
+  for(var i=0;i<F.plots.length;i++){
+    var p = F.plots[i];
+    if(!p || p.watered < 2 || typeof p.readyAt !== "number") continue;
+    var left = p.readyAt - Date.now();
+    if(left > 0){
+      var el = document.querySelector('[data-cd="' + i + '"]');
+      if(el) el.textContent = "⏳ Còn " + Math.ceil(left/1000) + " giây nữa là thu hoạch được";
+    } else {
+      p.readyAt = null; /* hết giờ: xóa mốc để ticker không vẽ lại lưới mỗi giây nữa */
+      anyDone = true;
+    }
+  }
+  if(anyDone){ renderFarm(); updateStats(); saveProgress(); }
 }
 var state = { mode:"listen", topic:"all", queue:[], idx:0, xp:0, streak:0, bestStreak:0, correct:0, answered:0, doneIds:{}, speed:1, locked:false };
 var G = { coins:0, inMission:false, missionIdx:-1, plan:[], q:0, php:100, shield:false, heals:0, enemy:null, combo:0, bestCombo:0, mCorrect:0, mAnswered:0, stars:{}, done:{}, ach:{}, curMode:"listen", rage:0, bag:{ potion:1, shield:0 }, kills:0 };
@@ -984,6 +1245,7 @@ function scoreQuestion(pct){
   state.answered++;
   var correct = pct >= 70, partial = !correct && pct >= 40;
   if(correct){ state.correct++; state.streak++; G.combo++; Q.correct++; G.rage = Math.min(100, G.rage + 34); }
+  if(correct){ F.water++; } /* nông trại: trả lời đúng +1 nước */
   else if(partial){ G.rage = Math.min(100, G.rage + 17); }
   else { state.streak = 0; G.combo = 0; G.rage = Math.max(0, G.rage - 10); }
   renderQuests();
@@ -1612,6 +1874,7 @@ function renderMissionComplete(){
   G.done[G.missionIdx] = true;
   if(!G.stars[G.missionIdx] || stars > G.stars[G.missionIdx]) G.stars[G.missionIdx] = stars;
   var bonus = stars * 15 + 10; G.coins += bonus;
+  F.seeds += 2; /* nông trại: xong chặng +2 hạt giống */
   if(G.php >= 100) unlockAch("perfect");
   if(m.boss) unlockAch("boss");
   var allDone = MISSIONS.every(function(_,i){ return !!G.done[i]; });
@@ -2105,6 +2368,8 @@ if(_htb && _htp) _htb.addEventListener("click", function(){
 });
 
 loadProgress();
+renderFarm();
+if(!_farmTick) _farmTick = setInterval(farmTick, 1000);
 renderLib(); renderAch(); renderMap(); renderUnits(); renderQuests(); updateStats();
 var _rpb = document.getElementById("resetProgressBtn");
 if(_rpb) _rpb.addEventListener("click", function(){
