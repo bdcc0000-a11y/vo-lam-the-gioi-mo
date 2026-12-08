@@ -1254,56 +1254,115 @@ function resolveCombat(pct){
 }
 
 /* ---------- audio player ---------- */
-/* One shared <audio> element, ONE state machine:
-   - Nút ▶/⏸: đang phát thì tạm dừng, đang dừng giữa chừng thì nghe tiếp.
+/* Đường phát CHÍNH là WebAudio BufferSource (xem khối dưới); thẻ <audio> chỉ
+   còn là đường DỰ PHÒNG khi fetch/decode lỗi hoặc WebAudio không khả dụng.
+   - Nút ▶/⏸: đang phát thì dừng, bấm lại thì phát lại từ đầu (BufferSource là
+     one-shot nên không có pause/resume giữa chừng như thẻ <audio> cũ).
    - Nút 🔁 Nghe lại: luôn phát lại từ đầu, bấm bao nhiêu lần cũng được.
-   - Trạng thái nút luôn đồng bộ theo sự kiện play/pause/ended thật của audio,
-     kể cả khi trình duyệt chặn tự phát (autoplay) — không còn hiện ⏸ giả. */
-var loadedSrc = null;   /* file đang nạp trong player */
+   - Trạng thái nút luôn đồng bộ theo trạng thái phát thật (buffer source đang
+     chạy hoặc thẻ <audio> dự phòng đang chạy) — không hiện ⏸ giả. */
+var loadedSrc = null;   /* file đang nạp trong player (đường dự phòng) */
 var listenCount = 0;    /* số lần đã nghe của câu hiện tại */
 
-/* ---------- WEBAUDIO PLAYBACK ROUTE + BÙ ÂM LƯỢNG SAU KHI DÙNG MICRO ----------
+/* ---------- WEBAUDIO BUFFER PLAYBACK + BÙ ÂM LƯỢNG SAU KHI DÙNG MICRO ----------
    Bệnh: trên iPhone, ngay khi micro mở cho bài Nói (từ câu 3), iOS chuyển phiên
-   âm thanh sang chế độ thoại và bóp âm lượng phát media xuống — các câu 4, 5, 6
-   nghe nhỏ dần tới mức không nghe được, dù file gốc đo được vẫn đều −17…−18 dB.
-   Thuốc: (1) đưa tiếng câu mẫu qua WebAudio: player → GainNode → Compressor →
-   loa, context được tạo ở tương tác đầu tiên và resume() mỗi lần phát;
-   (2) playBoost tăng lũy tiến sau mỗi câu Nói đã chấm xong (1.8 → 2.5 → 4.0 →
-   trần 5.0) để bù phần iOS bóp xuống — thang dốc vì test thật cho thấy lần mở
-   micro thứ 3 (trước câu 6 Boss) iOS bóp sâu hơn hẳn, mức 2.6 cũ vẫn nhỏ xíu
-   không nghe được trong khi 1.7/2.2 đã cứu được câu 4/5; vào chặng mới reset
-   về 1.0. Compressor giữ đỉnh không vỡ tiếng khi boost cao (file gốc đỉnh đã
-   gần 0 dB).
-   Nếu WebAudio không khả dụng: _paFailed = true và phát thẳng như cũ. */
+   âm thanh sang chế độ thoại và bóp âm lượng phát của THẺ MEDIA xuống — test
+   thật: thang bù gain qua MediaElementSource cứu được câu 4 nhưng tới câu 5–6
+   tiếng vẫn nhỏ dần tới không nghe được, tăng gain thêm nữa không ăn thua vì
+   iOS bóp chính đường phát của thẻ <audio>.
+   Thuốc ĐỢT NÀY — ĐỔI HẲN ĐƯỜNG PHÁT (không tăng bù nữa): tiếng câu mẫu KHÔNG
+   đi qua thẻ <audio> nữa. Mỗi file được fetch → decodeAudioData → AudioBuffer
+   (cache theo URL, mỗi file giải mã đúng 1 lần) rồi phát bằng
+   AudioBufferSourceNode → GainNode (giữ thang playBoost 1.8 → 2.5 → 4.0, trần
+   5.0 như cũ) → DynamicsCompressor → loa. Đường buffer không qua pipeline
+   media của thẻ <audio> nên không bị iOS bóp. File của câu hiện tại được tải
+   trước + giải mã ngay khi câu hỏi hiện ra (prefetch trong bindPlayer) để bấm
+   nghe là phát ngay. Compressor giữ đỉnh không vỡ tiếng khi boost cao.
+   Fallback: file nào fetch/decode lỗi, hoặc WebAudio không khả dụng
+   (_bufFailed), thì phát qua thẻ <audio> như trước — không mất tiếng hoàn toàn. */
 var playBoost = 1.0;        /* hệ số khuếch đại hiện tại cho tiếng bài tập */
 var _speakScored = 0;       /* số câu Nói đã chấm xong trong chặng/vòng này */
-var _paCtx = null, _paGain = null, _paComp = null, _paSrc = null, _paFailed = false;
+var _bufCtx = null, _bufGain = null, _bufComp = null, _bufFailed = false;
+var _bufCache = {}, _bufPending = {}, _bufBad = {};   /* url -> AudioBuffer / Promise / cờ lỗi (đi đường dự phòng) */
+var _bufSrc = null, _bufUrl = null, _bufToken = 0;    /* source đang phát + url của nó + mã chống race khi chuyển câu */
 function applyPlayBoost(){
-  if(_paGain && _paCtx){
-    try{ _paGain.gain.setTargetAtTime(playBoost, _paCtx.currentTime, 0.03); }
-    catch(e){ try{ _paGain.gain.value = playBoost; }catch(e2){} }
+  if(_bufGain && _bufCtx){
+    try{ _bufGain.gain.setTargetAtTime(playBoost, _bufCtx.currentTime, 0.03); }
+    catch(e){ try{ _bufGain.gain.value = playBoost; }catch(e2){} }
   }
 }
-function ensurePlayRoute(){
-  try{ player.volume = 1; }catch(e){}
-  if(_paCtx){
-    if(_paCtx.state === "suspended"){ var rp = _paCtx.resume(); if(rp && rp.catch) rp.catch(function(){}); }
+function ensureBufCtx(){
+  if(_bufCtx){
+    if(_bufCtx.state === "suspended"){ var rp = _bufCtx.resume(); if(rp && rp.catch) rp.catch(function(){}); }
     applyPlayBoost();
-    return;
+    return true;
   }
-  if(_paFailed) return;
+  if(_bufFailed) return false;
   try{
     var AC = window.AudioContext || window.webkitAudioContext;
-    if(!AC){ _paFailed = true; return; }
-    _paCtx = new AC();
-    _paSrc = _paCtx.createMediaElementSource(player);
-    _paGain = _paCtx.createGain(); _paGain.gain.value = playBoost;
-    _paComp = _paCtx.createDynamicsCompressor();
-    _paComp.threshold.value = -18; _paComp.knee.value = 20; _paComp.ratio.value = 12;
-    _paComp.attack.value = 0.003; _paComp.release.value = 0.25;
-    _paSrc.connect(_paGain); _paGain.connect(_paComp); _paComp.connect(_paCtx.destination);
-    if(_paCtx.state === "suspended"){ var rp2 = _paCtx.resume(); if(rp2 && rp2.catch) rp2.catch(function(){}); }
-  }catch(e){ _paFailed = true; _paCtx = null; _paGain = null; _paComp = null; }
+    if(!AC){ _bufFailed = true; return false; }
+    _bufCtx = new AC();
+    _bufGain = _bufCtx.createGain(); _bufGain.gain.value = playBoost;
+    _bufComp = _bufCtx.createDynamicsCompressor();
+    _bufComp.threshold.value = -18; _bufComp.knee.value = 20; _bufComp.ratio.value = 12;
+    _bufComp.attack.value = 0.003; _bufComp.release.value = 0.25;
+    _bufGain.connect(_bufComp); _bufComp.connect(_bufCtx.destination);
+    if(_bufCtx.state === "suspended"){ var rp2 = _bufCtx.resume(); if(rp2 && rp2.catch) rp2.catch(function(){}); }
+    return true;
+  }catch(e){ _bufFailed = true; _bufCtx = null; _bufGain = null; _bufComp = null; return false; }
+}
+function ensurePlayRoute(){ ensureBufCtx(); }
+function loadBuffer(url){
+  if(_bufCache[url]) return Promise.resolve(_bufCache[url]);
+  if(_bufPending[url]) return _bufPending[url];
+  if(!ensureBufCtx()) return Promise.reject(new Error("WebAudio unavailable"));
+  var p = fetch(url).then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+    .then(function(ab){
+      return new Promise(function(res, rej){
+        var done = false;
+        function ok(b){ if(!done){ done = true; res(b); } }
+        function bad(e){ if(!done){ done = true; rej(e || new Error("decode failed")); } }
+        try{
+          var pr = _bufCtx.decodeAudioData(ab, ok, bad);
+          if(pr && pr.catch) pr.catch(bad);
+        }catch(e){ bad(e); }
+      });
+    })
+    .then(function(buf){ _bufCache[url] = buf; delete _bufPending[url]; return buf; })
+    .catch(function(e){ delete _bufPending[url]; throw e; });
+  _bufPending[url] = p;
+  return p;
+}
+function prefetchAudio(item){ if(item && item.audio && !_bufBad[item.audio] && !_bufFailed){ loadBuffer(item.audio).catch(function(){}); } }
+function stopBufferPlayback(){
+  if(_bufSrc){ var s = _bufSrc; _bufSrc = null; _bufUrl = null; try{ s.onended = null; s.stop(); }catch(e){} }
+}
+function playBufferNow(url, buf, rate){
+  stopBufferPlayback();
+  try{ player.pause(); }catch(e){}
+  var src = _bufCtx.createBufferSource();
+  src.buffer = buf;
+  try{ src.playbackRate.value = rate || 1; }catch(e){}
+  src.connect(_bufGain);
+  src.onended = function(){ if(_bufSrc === src){ _bufSrc = null; _bufUrl = null; syncPlayUI(); } };
+  _bufSrc = src; _bufUrl = url;
+  src.start(0);
+  syncPlayUI();
+}
+function audioIsPlaying(){
+  if(_bufSrc) return true;
+  return !player.paused && !player.ended;
+}
+function playingUrl(){
+  if(_bufSrc) return _bufUrl;
+  if(!player.paused && !player.ended) return loadedSrc;
+  return null;
+}
+function stopAllPlayback(){
+  _bufToken++;
+  stopBufferPlayback();
+  try{ player.pause(); }catch(e){}
+  syncPlayUI();
 }
 /* Tạo/resume context ngay ở tương tác đầu tiên (và mọi cái chạm sau đó, vì iOS
    có thể treo lại context sau khi micro dùng xong) — capture để chạy trước nút bấm. */
@@ -1319,7 +1378,7 @@ function bumpPlayBoostAfterSpeak(){ /* gọi khi một câu Nói vừa được 
 }
 function resetPlayBoost(){ playBoost = 1.0; _speakScored = 0; applyPlayBoost(); }
 function syncPlayUI(){
-  var playing = !player.paused && !player.ended;
+  var playing = audioIsPlaying();
   var b = document.getElementById("playBtn");
   if(b){ b.textContent = playing ? "⏸" : "▶"; b.classList.toggle("playing", playing); }
   var w = document.querySelector(".wave");
@@ -1331,20 +1390,44 @@ function syncPlayUI(){
 player.addEventListener("play", syncPlayUI);
 player.addEventListener("pause", syncPlayUI);
 player.addEventListener("ended", syncPlayUI);
-function startAudio(item){ /* luôn phát lại từ đầu */
-  ensurePlayRoute();
+function startAudioElement(item){ /* ĐƯỜNG DỰ PHÒNG qua thẻ <audio> — chỉ dùng khi buffer lỗi */
   if(loadedSrc !== item.audio){ player.src = item.audio; loadedSrc = item.audio; }
   else { try{ player.currentTime = 0; }catch(e){} }
-  player.volume = 1;
+  try{ player.volume = 1; }catch(e){}
   player.playbackRate = state.speed; currentAudio = player;
-  listenCount++; syncPlayUI();
   var p = player.play();
   if(p && p.catch) p.catch(function(){ syncPlayUI(); }); /* bị chặn tự phát: nút tự về ▶ để bé bấm nghe */
+  syncPlayUI();
+}
+function playLibraryElement(src){ /* ĐƯỜNG DỰ PHÒNG cho nút nghe trong Thư viện */
+  if(loadedSrc !== src){ player.src = src; loadedSrc = src; }
+  else { try{ player.currentTime = 0; }catch(e){} } /* đã nghe xong: bấm lại = nghe lại từ đầu */
+  try{ player.volume = 1; }catch(e){}
+  player.playbackRate = 1; currentAudio = player;
+  var p = player.play(); if(p && p.catch) p.catch(function(){ syncPlayUI(); });
+  syncPlayUI();
+}
+function startAudio(item){ /* luôn phát lại từ đầu — đường CHÍNH là WebAudio buffer */
+  ensurePlayRoute();
+  stopBufferPlayback();
+  try{ player.pause(); }catch(e){}
+  var my = ++_bufToken;
+  listenCount++; syncPlayUI();
+  if(_bufFailed || _bufBad[item.audio]){ startAudioElement(item); return; }
+  loadBuffer(item.audio).then(function(buf){
+    if(my !== _bufToken) return; /* đã chuyển câu hoặc đã bấm dừng trong lúc tải */
+    playBufferNow(item.audio, buf, state.speed);
+  }).catch(function(){
+    if(my !== _bufToken) return;
+    _bufBad[item.audio] = true; /* file này lỗi giải mã/tải: từ nay đi đường dự phòng */
+    startAudioElement(item);
+  });
 }
 function toggleAudio(item){ /* nút ▶/⏸ chính */
-  if(loadedSrc === item.audio && !player.paused && !player.ended){ player.pause(); return; }
-  if(loadedSrc === item.audio && player.paused && !player.ended && player.currentTime > 0){
-    ensurePlayRoute(); player.volume = 1;
+  if(_bufSrc && _bufUrl === item.audio){ _bufToken++; stopBufferPlayback(); syncPlayUI(); return; } /* đang phát buffer: bấm nữa = dừng */
+  if(loadedSrc === item.audio && !player.paused && !player.ended){ player.pause(); return; } /* đang phát dự phòng: bấm nữa = dừng */
+  if(loadedSrc === item.audio && _bufBad[item.audio] && player.paused && !player.ended && player.currentTime > 0){
+    ensurePlayRoute(); try{ player.volume = 1; }catch(e){}
     player.playbackRate = state.speed;
     var p = player.play(); if(p && p.catch) p.catch(function(){ syncPlayUI(); });
     return;
@@ -1362,12 +1445,13 @@ function playerHTML(item){
 }
 function bindPlayer(item){
   listenCount = 0;
+  prefetchAudio(item); /* tải trước + giải mã file của câu này ngay khi câu hỏi hiện ra */
   var b = document.getElementById("playBtn");
   if(b) b.addEventListener("click", function(){ toggleAudio(item); });
   var rb = document.getElementById("listenAgainBtn");
   if(rb) rb.addEventListener("click", function(){ startAudio(item); });
   var sp = document.querySelectorAll(".speeds button");
-  for(var i=0;i<sp.length;i++){ sp[i].addEventListener("click", function(){ state.speed = parseFloat(this.getAttribute("data-speed")); player.playbackRate = state.speed; for(var j=0;j<sp.length;j++) sp[j].classList.remove("active"); this.classList.add("active"); }); }
+  for(var i=0;i<sp.length;i++){ sp[i].addEventListener("click", function(){ state.speed = parseFloat(this.getAttribute("data-speed")); player.playbackRate = state.speed; if(_bufSrc){ try{ _bufSrc.playbackRate.value = state.speed; }catch(e){} } for(var j=0;j<sp.length;j++) sp[j].classList.remove("active"); this.classList.add("active"); }); }
   syncPlayUI();
   setTimeout(function(){ startAudio(item); }, 350);
 }
@@ -1424,7 +1508,7 @@ function exitToFree(){
 }
 function renderBriefing(){
   var m = MISSIONS[G.missionIdx];
-  if(currentAudio) currentAudio.pause();
+  stopAllPlayback(); /* dừng cả buffer lẫn thẻ <audio> dự phòng */
   document.getElementById("arena").style.display = "none";
   document.getElementById("qMeta").textContent = (m.boss ? "👑 BOSS BATTLE" : "🗺️ CHẶNG " + (G.missionIdx+1)) + " — " + m.place.toUpperCase();
   document.getElementById("qCount").textContent = "Nhiệm vụ chờ xuất phát";
@@ -1441,7 +1525,7 @@ function renderBriefing(){
 }
 function renderMissionComplete(){
   var m = MISSIONS[G.missionIdx];
-  if(currentAudio) currentAudio.pause();
+  stopAllPlayback(); /* dừng cả buffer lẫn thẻ <audio> dự phòng */
   document.getElementById("arena").style.display = "none";
   var stars = G.php >= 70 ? 3 : (G.php >= 35 ? 2 : 1);
   var firstTime = !G.done[G.missionIdx];
@@ -1478,7 +1562,7 @@ function renderMissionComplete(){
 }
 function renderMissionFail(){
   var m = MISSIONS[G.missionIdx];
-  if(currentAudio) currentAudio.pause();
+  stopAllPlayback(); /* dừng cả buffer lẫn thẻ <audio> dự phòng */
   document.getElementById("arena").style.display = "none";
   sfx("bad");
   document.getElementById("qMeta").textContent = "💔 MISSION FAILED — HP VỀ 0";
@@ -1824,7 +1908,7 @@ function renderResult(){
   document.getElementById("qProg").style.width = "100%";
   document.getElementById("qPlane").style.left = "98%";
   document.getElementById("qMeta").textContent = "🏁 RESULT — KẾT QUẢ VÒNG LUYỆN";
-  if(currentAudio) currentAudio.pause();
+  stopAllPlayback(); /* dừng cả buffer lẫn thẻ <audio> dự phòng */
   var acc = state.answered ? Math.round(state.correct/state.answered*100) : 0;
   var stars = acc>=75 ? 3 : acc>=45 ? 2 : 1;
   var title = acc>=75 ? "Ngôi sao tiếng Anh lớp 6! 🌟🏆" : acc>=45 ? "Học rất chắc! 💪" : "Khởi đầu tốt — luyện tiếp nào! 🌱";
@@ -1850,19 +1934,26 @@ function renderLib(){
   lib.querySelectorAll(".mini-play").forEach(function(b){
     b.addEventListener("click", function(){
       var src = b.getAttribute("data-audio");
-      if(loadedSrc === src && !player.paused && !player.ended){ player.pause(); return; } /* bấm lần nữa = dừng */
+      if(playingUrl() === src){ stopAllPlayback(); return; } /* bấm lần nữa = dừng */
       ensurePlayRoute();
-      if(loadedSrc !== src){ player.src = src; loadedSrc = src; }
-      else { try{ player.currentTime = 0; }catch(e){} } /* đã nghe xong: bấm lại = nghe lại từ đầu */
-      player.volume = 1;
-      player.playbackRate = 1; currentAudio = player;
-      var p = player.play(); if(p && p.catch) p.catch(function(){ syncPlayUI(); });
+      stopBufferPlayback();
+      try{ player.pause(); }catch(e){}
+      var my = ++_bufToken;
+      if(_bufFailed || _bufBad[src]){ playLibraryElement(src); return; }
+      loadBuffer(src).then(function(buf){
+        if(my !== _bufToken) return;
+        playBufferNow(src, buf, 1);
+      }).catch(function(){
+        if(my !== _bufToken) return;
+        _bufBad[src] = true;
+        playLibraryElement(src);
+      });
     });
   });
 }
 function syncLibBtns(){
   document.querySelectorAll(".mini-play").forEach(function(b){
-    var active = loadedSrc === b.getAttribute("data-audio") && !player.paused && !player.ended;
+    var active = playingUrl() === b.getAttribute("data-audio");
     b.textContent = active ? "🔊 Đang phát… bấm để dừng" : b.getAttribute("data-label");
   });
 }
